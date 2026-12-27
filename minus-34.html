@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="−34°">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>−34° · Ралли и спринт · v112 · Pioneer</title>
+<title>−34° · Ралли и спринт · v113 · Pioneer</title>
 <script>
 // Set up touch handling before parsing the game bundle and compiling shaders.
 (()=>{
@@ -2404,6 +2404,7 @@ const menuText={
 // Source labels are Russian. Translation order: en, de, fr, es, pt-BR, ar, ja, zh-Hans.
 // Distances include their units. The caller supplies formatted time and numeric values.
 const raceText={
+ 'На дорогу':['Back on road','Zur Straße','Sur la route','A la pista','Voltar à pista','إلى الطريق','コースに戻る','返回赛道'],
  'сек':['s','s','s','s','s','ث','秒','秒'],
  'м':['m','m','m','m','m','م','m','米'],
  'км':['km','km','km','km','km','كم','km','公里'],
@@ -3103,7 +3104,7 @@ const phoneText={
    if(column>=0)for(const [k,row] of Object.entries(dictionary))words[k]=row[column];
    root.lang=languages[active][2];
    decimal=new Intl.NumberFormat(root.lang,{numberingSystem:'latn'}).formatToParts(1.1).find(x=>x.type==='decimal')?.value||'.';
-   document.title='−34° · '+tr('Ралли и спринт')+' · v112 · Pioneer';
+   document.title='−34° · '+tr('Ралли и спринт')+' · v113 · Pioneer';
    document.getElementById('load').textContent=tr('Подготовка трассы…');
  }
  function select(code){
@@ -67855,14 +67856,46 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         keys.clear();
         readyGas = false;
         document.querySelectorAll(".down").forEach((b) => b.classList.remove("down"));
+      }, recoverFreeDrive = function() {
+        const { s, distance, t, maxSlide, bestAngle, recoveryUnlocked } = car;
+        const centre = roadX(s), side = car.x < centre ? -1 : 1;
+        streamAround(s);
+        const edge = Math.min(...[-2.4, 0, 2.4].map((d) => roadSurface(s + d, side).edge));
+        const pose = newCar(distance);
+        Object.assign(pose, {
+          s,
+          x: centre + side * Math.max(0, edge - 1.65),
+          body: Math.atan(roadSlope(s)),
+          t,
+          maxSlide,
+          bestAngle,
+          recoveryUnlocked
+        });
+        roadAttitude(pose);
+        car = pose;
+        clearKeys();
+        resetSelector();
+        drag = null;
+        waitForTriggers = true;
+        userYaw = lookUp = userRoll = 0;
+        lastNote = -1;
+        for (const sample of tracker) put(sample, car);
+        updateCar.reset();
+        updSnow.reset();
+        audioDrive.reset();
+        get("crashDistance").textContent = "";
+        returnMode = "run";
+        setMode("run");
+        refresh();
       }, restartGrid = function() {
-        if (mode === "ready" || tuning(mode) || mode === "pause" && returnMode === "ready") return;
+        if (mode === "ready" || tuning(mode) || mode === "pause" && returnMode === "ready" || movie.blocked) return;
+        const reset = isFreeDrive() ? recoverFreeDrive : () => restart(true);
         if (movie.active) {
           movie.stop();
-          get("moviePanel").addEventListener("close", () => restart(true), { once: true, signal: lifetime.signal });
+          get("moviePanel").addEventListener("close", reset, { once: true, signal: lifetime.signal });
           return;
         }
-        restart(true);
+        reset();
       }, restart = function(toGrid = false, from = 0) {
         if (movie.active) {
           movie.stop();
@@ -68966,7 +68999,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           input.read();
         }
         function labels() {
-          for (const n of controls.querySelectorAll("[data-pad-label]")) set(n, tr(n.dataset.padLabel));
+          for (const n of controls.querySelectorAll("[data-pad-label]")) set(n, tr(n.dataset.padLabel === "\u0420\u0435\u0441\u0442\u0430\u0440\u0442" && isFreeDrive() ? "\u041D\u0430 \u0434\u043E\u0440\u043E\u0433\u0443" : n.dataset.padLabel));
           for (const k in ranges) rangePaint(k);
           if (state) refresh2(state, true);
         }
@@ -68996,7 +69029,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         }, get capturing() {
           return input.capturing;
         } };
-      }, makeShiftKeys = function(list, onChange) {
+      }, makeShiftKeys = function(list, onChange, roadReset = () => false) {
         const definitions = [
           ["gas", "KeyW", "\u0413\u0430\u0437"],
           ["gasAlt", "ArrowUp", "\u0413\u0430\u0437"],
@@ -69197,7 +69230,9 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           }
         }
         function render(message = "") {
-          for (const [el, key] of texts) el.textContent = tr(key);
+          const restart2 = roadReset() ? "\u041D\u0430 \u0434\u043E\u0440\u043E\u0433\u0443" : "\u0420\u0435\u0441\u0442\u0430\u0440\u0442";
+          labels.restart = restart2;
+          for (const [el, key] of texts) el.textContent = tr(key === "\u0420\u0435\u0441\u0442\u0430\u0440\u0442" ? restart2 : key);
           for (const [id, b] of buttons) {
             const value = caption(bindings[id]), active = capture === id;
             const name = tr(labels[id]) + (id.endsWith("Alt") ? " \xB7 " + tr("\u0414\u043E\u043F. \u043A\u043B\u0430\u0432\u0438\u0448\u0430") : "");
@@ -69887,7 +69922,12 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         opts.addEventListener("pointerenter", hideQualityTip, { signal: lifetime.signal, once: true });
         opts.addEventListener("focus", hideQualityTip, { signal: lifetime.signal, once: true });
         get("actions").append(hint);
+      }, syncReturnLabels = function() {
+        const label = tr(isFreeDrive() ? "\u041D\u0430 \u0434\u043E\u0440\u043E\u0433\u0443" : "\u041D\u0430 \u0441\u0442\u0430\u0440\u0442");
+        get("crashStart").lastChild.data = " " + label;
+        if (phoneLayout) get("resetRun").textContent = label;
       }, syncDesktopMenu = function(m) {
+        if (m === "crash" || m === "pause") syncReturnLabels();
         languagePicker?.move(m);
         if (m !== "ready") hideQualityTip();
         const home = m === "ready", startView = home || returnMode === "ready" && (m === "pause" || m === "audio");
@@ -69905,6 +69945,8 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         get("keySheet").hidden = true;
         get("pauseMain").hidden = false;
         if (m === "pause") {
+          gearKeys?.render();
+          desktopPad?.labels();
           const atLaunch = returnMode === "ready";
           get("menuTitle").textContent = tr(returnMode === "run" ? "\u041F\u0430\u0443\u0437\u0430" : "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438");
           get("resume").textContent = tr(returnMode === "run" ? "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C" : "\u041D\u0430\u0437\u0430\u0434");
@@ -70303,7 +70345,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
             audioDrive.labels();
             movie.modeChanged();
             fullscreen();
-          });
+          }, isFreeDrive);
         }
         driverDesk = buildDriverMenu({
           get,
@@ -89970,7 +90012,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         }, get capturing() {
           return input.capturing;
         } };
-      }, makeShiftKeys = function(list, onChange) {
+      }, makeShiftKeys = function(list, onChange, roadReset = () => false) {
         const definitions = [
           ["gas", "KeyW", "\u0413\u0430\u0437"],
           ["gasAlt", "ArrowUp", "\u0413\u0430\u0437"],
@@ -90171,7 +90213,9 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           }
         }
         function render(message = "") {
-          for (const [el, key] of texts) el.textContent = tr(key);
+          const restart2 = roadReset() ? "\u041D\u0430 \u0434\u043E\u0440\u043E\u0433\u0443" : "\u0420\u0435\u0441\u0442\u0430\u0440\u0442";
+          labels.restart = restart2;
+          for (const [el, key] of texts) el.textContent = tr(key === "\u0420\u0435\u0441\u0442\u0430\u0440\u0442" ? restart2 : key);
           for (const [id, b] of buttons) {
             const value = caption(bindings[id]), active = capture === id;
             const name = tr(labels[id]) + (id.endsWith("Alt") ? " \xB7 " + tr("\u0414\u043E\u043F. \u043A\u043B\u0430\u0432\u0438\u0448\u0430") : "");
