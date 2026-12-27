@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="−34°">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>−34° · Ралли и спринт · v108 · Pioneer</title>
+<title>−34° · Ралли и спринт · v109 · Pioneer</title>
 <script>
 // Set up touch handling before parsing the game bundle and compiling shaders.
 (()=>{
@@ -3120,7 +3120,7 @@ const phoneText={
    if(column>=0)for(const [k,row] of Object.entries(dictionary))words[k]=row[column];
    root.lang=languages[active][2];
    decimal=new Intl.NumberFormat(root.lang,{numberingSystem:'latn'}).formatToParts(1.1).find(x=>x.type==='decimal')?.value||'.';
-   document.title='−34° · '+tr('Ралли и спринт')+' · v108 · Pioneer';
+   document.title='−34° · '+tr('Ралли и спринт')+' · v109 · Pioneer';
    document.getElementById('load').textContent=tr('Подготовка трассы…');
  }
  function select(code){
@@ -55434,10 +55434,14 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
       return JSON.parse(localStorage.getItem(lookKey) ?? localStorage.getItem("plus34.look.v1"));
     }
     const fieldStyle = { value: new T.Vector3(1, 1, 1) };
+    const fireBaseline = [{ "amount": 0.6, "density": 0.5, "scale": 1, "variation": 0.65, "glint": 1, "dustColor": "#bb9974", "dash": 0.9, "doors": 1, "windshield": 0.85, "side": 1, "spread": 0.55, "shift": 0.43, "height": 0, "seed": 7, "materialColor": "#ffffff", "reflect": 0.29, "rough": 0.96, "texture": 1.02 }, { "temp": 6500, "tint": 0, "saturation": 1, "vibrance": 0, "exposure": 0, "contrast": 1, "high": 0, "shadow": 0, "white": 0, "black": 0, "gamma": 1, "vignette": 1, "grain": 1, "curves": { "rgb": [[0, 0], [1, 1]], "r": [[0, 0], [1, 1]], "g": [[0, 0], [1, 1]], "b": [[0, 0], [1, 1]] } }, { "tail": 0.8, "brakePower": 1, "tintTail": "#ff2416", "tailReach": 1, "tailWidth": 1, "prism": 1, "wetShine": 1, "fireContrast": 1, "embers": 0.18, "firePower": 1, "spill": 1 }, { "fieldGlow": 1, "fieldFray": 1, "hitRate": 1, "hitForce": 1, "hitVariation": 0.65, "hitThreshold": 100, "roadFog": 0.6, "roadAsh": 0.54, "roadPocket": 0.86, "wrapGain": 0.2, "wrapTail": 0.4, "wrapFlow": 1.08, "wrapScale": 1.02, "wrapSides": 0.37, "wrapLift": 1.32, "wrapGate": 0.79, "wrapAmber": 1.69, "wrapAsh": 0.96 }, { "rainAmount": 0.26, "rainFront": 2, "rainSide": 2, "rainAuto": 1, "rainInterval": 4, "autoRate": 10, "autoOverlap": 0.6, "musicSync": 1, "musicGate": 0.5, "musicChance": 0.5, "sector": 24, "charge": 1.15, "bolt": 2, "width": 0.3, "forks": 1.43, "corona": 1.92, "offset": 0, "tint": "#a3e8ff", "sky": 1.5, "cabin": 0.9, "spread": 0.94, "terrain": 0.58, "wet": 0.96, "mist": 0.38, "angle": 30, "delay": 0.54, "tempo": 1.24, "decay": 0.97 }, { "beamReach": 2.1, "beamPitch": 0, "beamWidth": 1, "beamPower": 1.02, "beamTint": "#ffd9a8", "beamFocus": 1.65, "beamKick": 1.05, "beamSoft": 1.06, "beamFringe": 0.27, "beamWet": 0, "beamAir": 0.27 }, { "sparkNear": 0.57, "sparkAhead": 34, "sparkBehind": 61, "sparkEdge": 0.72, "sparkFar": 0.26, "sparkField": 1, "sparkWidth": 0.96, "sparkLight": 0.42, "sparkLength": 1.52 }, { "dialHalo": 0.48, "dialRadius": 0.58, "radioHalo": 0.14, "radioRadius": 2.5, "dropFront": 0.44, "dropSide": 1, "dropSize": 0.66, "dropFine": 0.64, "dropShine": 0.41, "dropBend": 1.07, "dropRim": 1, "barkHalo": 0.96, "crownHalo": 1, "treeRadius": 1, "barkHeat": 1, "crownHeat": 1, "treeSparks": 1, "treeAsh": 1, "flameHalo": 0, "fireNearHalo": 1, "fireWideHalo": 1, "airHalo": 0, "strikeHalo": 1, "lampHalo": 1, "lampRays": 0.2 }, { "sound": 2, "bass": 0, "lowMid": 9.5, "mid": -6.5, "presence": -18, "high": -18, "cut": 2e4, "landing": 0.43, "rise": 0, "fastShare": 0.03, "speed": 0.86, "travel": 1.24, "height": 1.42, "spread": 1.65, "spray": 1.8, "mist": 3, "transmission": 0, "bend": 0.68, "shade": 1.31, "shine": 0.51, "reflect": 1.7, "ripple": 1.99, "driver": 2.5, "driverSize": 1.24, "front": 2, "centre": 0.72, "side": 1, "size": 1.65, "linger": 0.67, "delay": 2.1 }];
+    if (fireBaseline) lookSections.forEach((section, i) => {
+      for (const [, rows] of section) for (const row of rows) row[2] = fireBaseline[i][row[0]];
+    });
     function lookDefaults(i) {
       const p = {};
       for (const [, rows] of lookSections[i]) for (const [k, , v] of rows) p[k] = v;
-      if (i === 1) p.curves = Object.fromEntries(["rgb", "r", "g", "b"].map((c) => [c, [[0, 0], [1, 1]]]));
+      if (i === 1) p.curves = fireBaseline ? JSON.parse(JSON.stringify(fireBaseline[1].curves)) : Object.fromEntries(["rgb", "r", "g", "b"].map((c) => [c, [[0, 0], [1, 1]]]));
       return p;
     }
     function checkedLook(raw) {
@@ -64894,6 +64898,13 @@ ${phoneLayout ? `   vec3 through=outside+cameraScatter(uv,drops.xy+slope*.58,str
         renderer2.render(pass, quadCam);
       };
     }
+    document.getElementById("speedFocal").max = "14";
+    document.getElementById("focalLength").defaultValue = "14";
+    document.getElementById("seatZ").defaultValue = "10";
+    document.getElementById("seatPitch").defaultValue = "6.5";
+    document.getElementById("speedStart").defaultValue = "75";
+    document.getElementById("speedEnd").defaultValue = "120";
+    document.getElementById("speedFocal").defaultValue = "14";
     const driverCamera = { lean: 1, shake: 1, focal: 18, x: 0, y: 0, forward: 0, pitch: Number(document.getElementById("seatPitch").defaultValue) };
     const speedLens = { enabled: true, start: 75, end: 120, wide: 16 };
     let previewKmh = null, activeFocal = 18;
@@ -66387,6 +66398,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
       const studioMixer = false;
       const byId = (id) => document.getElementById(id);
       const key = "plus34.audio.";
+      const fireMixDefaults = { "fireVolume": 24, "thunderVolume": 90, "thunderCutHz": 750, "thunderBass": 6.5, "thunderMid": -4.5, "thunderTreble": -9, "thunderVariation": 10, "thunderTail": 100 };
       const saved = (k, d) => {
         try {
           return localStorage.getItem(key + k) ?? d;
@@ -66430,6 +66442,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
         return el;
       }
       function range(parent, id, label, home, lo = 0, hi = 100, step = 1, suffix = "%", signed = false) {
+        home = fireMixDefaults[id] ?? home;
         const row = add(parent, "div", "mixRange"), caption = add(row, "label", "", label);
         caption.htmlFor = id;
         const el = add(row, "input"), out = add(row, "output");
@@ -66578,7 +66591,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
           release: [230, 40, 1200]
         };
         for (const [id, [home, lo, hi]] of Object.entries(mixValues)) {
-          const value = Number(saved(id, home));
+          const value = Number(saved(id, fireMixDefaults[id] ?? home));
           settings[id] = Number.isFinite(value) ? Math.min(hi, Math.max(lo, value)) : home;
         }
       }
