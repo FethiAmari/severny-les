@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="−34°">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>−34° · Ралли и спринт · v110 · Pioneer</title>
+<title>−34° · Ралли и спринт · v111 · Pioneer</title>
 <script>
 // Set up touch handling before parsing the game bundle and compiling shaders.
 (()=>{
@@ -2117,167 +2117,6 @@ html.handheld body.north.home.driverPage #intro h1[dir]{
  html:not(.handheld) .north.fireMenu #finish>div{padding-bottom:46px}
  html:not(.handheld) .north #finish #finishMenu{padding-block:6px}
 }
-
-/* Local cockpit and colour controls */
-.look-editor,.look-quick{
- --lk-accent:#ffad63;--lk-cream:#efebe4;--lk-muted:#b2aaa1;--lk-rule:#ffffff18;
- font:13px/1.26 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
- font-variant-numeric:tabular-nums;letter-spacing:0;text-transform:none;text-shadow:none;
- color:var(--lk-cream);color-scheme:dark;pointer-events:auto;
-}
-.look-editor{
- position:fixed;inset:16px auto auto 16px;width:min(352px,calc(100vw - 32px));z-index:18;
- height:min(888px,calc(100dvh - 32px));max-height:calc(100vh - 32px);
- display:flex;flex-direction:column;text-align:left;background:linear-gradient(155deg,#1d1b19fa,#131314f5 51%,#161515fa);
- border:1px solid #ffffff24;border-radius:17px;box-shadow:0 12px 50px #0007;overflow:hidden;
-}
-.look-editor.lk-right{right:16px;left:auto}
-.look-editor.lk-right [data-look=dock] svg{transform:scaleX(-1)}
-#burnTitle .look-quick{position:fixed;left:var(--gutter);top:clamp(16px,3.8vh,64px);display:flex;gap:14px}
-.look-editing #burnTitle .look-quick,.look-editing #burnTitle .burnSig,.look-editing.look-right #burnTitle .playRow,
-.handheld #burnTitle .look-quick{display:none}
-.look-editing #burnTitle{justify-content:flex-end}
-.look-editor :is(.lk-btn,.lk-tab,.lk-styles button,.lk-number),#burnTitle .look-quick .lk-tab{
- display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--lk-muted);
- height:30px;font:inherit;line-height:1;background:none;border:0;border-radius:7px;letter-spacing:0;
- padding:0 7px;transition:background .12s,color .12s;touch-action:manipulation;cursor:pointer
-}
-#burnTitle .look-quick .lk-tab{font-size:13px;gap:8px;color:#d4c7b9;padding:0 2px;text-shadow:0 1px 5px #000}
-#burnTitle .look-quick .lk-tab:hover{color:var(--lk-accent)}
-.look-editor .lk-tab kbd,#burnTitle .look-quick kbd{font:500 10.5px/1 -apple-system,BlinkMacSystemFont,Arial,sans-serif;letter-spacing:0;margin:0;border:1px solid #cebba155;padding:3px 4px;color:inherit;border-radius:4px;white-space:nowrap}
-.look-editor :is(.lk-btn,.lk-tab,.lk-styles button,.lk-number):hover{background-color:#ffffff12;color:white}
-.look-editor :is(button,input,summary):focus-visible{outline:1px solid var(--lk-accent);outline-offset:1px}
-.look-editor :is(.lk-btn,.lk-tab,summary) svg{width:16px;height:16px;flex-shrink:0;stroke-width:1.75}
-.look-editor :is(.lk-head,.lk-tools,.lk-foot,.lk-styles){display:flex;gap:4px;align-items:center;flex:none}
-.look-editor .lk-head{padding:10px 10px 9px;border-bottom:1px solid var(--lk-rule)}
-#look-storm .lk-storm{padding:9px 0;border-bottom:1px solid var(--lk-rule)}
-@media(min-height:560px){
- #look-storm .lk-storm{position:sticky;top:0;z-index:1;background:#191919}
-}
-#look-storm .lk-storm>div{display:flex;align-items:center;gap:5px}
-#look-storm .lk-storm button{flex:1;gap:4px;padding-inline:4px;border:1px solid var(--lk-rule);font-size:12px;white-space:nowrap}
-#look-storm .lk-storm [data-look=strikeInstant]{color:#b2ecff;flex:none;padding-inline:9px}
-#look-storm .lk-storm [data-look=strikeRestart]{flex:none;width:31px}
-#look-storm .lk-storm [data-look=strikePause]{flex:2}
-#look-storm .lk-storm button[aria-pressed=true]{color:#b2ecff;background:#54c6db18;border-color:#80dce84d}
-#look-storm .lk-storm :disabled{opacity:.42;cursor:default}
-#look-stormTime{width:0;flex:1;margin:0 4px 0 0;height:30px;accent-color:#b2ecff;touch-action:none;cursor:pointer}
-#look-storm .lk-time{font-size:11.5px;letter-spacing:.01em;color:#bedce5;white-space:nowrap}
-#look-lights [data-look=street]{width:100%;margin-top:7px;border:1px solid var(--lk-rule)}
-#look-lights [data-look=street]::before{content:'';width:7px;height:7px;border-radius:50%;background:#72665f}
-#look-lights [data-look=street][aria-pressed=true]{color:#ffcb90;border-color:#ffb66c55;background:#ffa35417}
-#look-lights [data-look=street][aria-pressed=true]::before{background:#ffbf78;box-shadow:0 0 8px #f89b42}
-#look-lights [data-look=brake]{width:100%;margin:7px 0 2px;color:#ffaea1;border:1px solid #ff82644d;background:#f9513720}
-#look-lights [data-look=brake]::before{content:'';width:7px;height:7px;border-radius:50%;background:#a44c41}
-#look-lights [data-look=brake][aria-pressed=true]{color:#fff3ea;border-color:#ff715f99;background:#ad342b80}
-#look-lights [data-look=brake][aria-pressed=true]::before{background:#ff6555;box-shadow:0 0 8px #f51c00}
-.look-editor .lk-tab{height:34px;gap:4px;padding:0 3px;font-size:13px;font-weight:510;flex:1}
-.look-editor .lk-tab[aria-pressed=true]{background:#ffad6319;color:#ffbd82}
-.look-editor .lk-tools{padding:9px 14px 0}
-.look-editor .lk-tools .lk-btn{height:31px;border:1px solid #ffffff18;background:#ffffff06;color:#ddd5cd;font-size:12px}
-.look-editor .lk-tools .lk-btn:not(:last-child){flex:1}
-.look-editor .lk-tools .lk-btn:hover{background:#ffffff15}
-.look-editor .lk-tools .lk-btn[aria-pressed=true]{border-color:#ffad6359;background:#ffad6312;color:var(--lk-accent)}
-.look-editor .lk-styles{gap:4px;margin:9px 0 3px;padding:3px;border-radius:8px;background:#0003}
-.look-editor .lk-styles button{height:25px;flex:1;font-size:12px}
-.look-editor .lk-scroll{padding:0 15px 12px;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-color:#ffffff35 transparent;scrollbar-width:thin;flex:1}
-.look-editor .lk-scroll::-webkit-scrollbar{width:4px}
-.look-editor .lk-scroll::-webkit-scrollbar-thumb{background:#ffffff32;border-radius:3px}
-.look-editor details+details{border-top:1px solid var(--lk-rule);margin-top:7px}
-.look-editor summary{display:flex;align-items:center;justify-content:space-between;font-size:13.5px;font-weight:540;line-height:18px;padding:9px 1px 6px;cursor:pointer;list-style-type:none;color:#f6eee7}
-.look-editor summary::-webkit-details-marker{display:none}
-.look-editor summary svg{color:#998c7f}
-.look-editor details:not([open]) summary svg{transform:rotate(-90deg)}
-.look-editor .lk-line{min-height:clamp(27px,calc(4vh - 7px),31px);display:grid;grid-template-columns:42% 1fr 54px;align-items:center;gap:6px;font-size:12.5px}
-.look-editor .lk-music{width:100%;margin:2px 0 5px;height:29px;font-size:12px;border:1px solid #ffffff20;background:#ffffff06}
-.look-editor .lk-music[aria-pressed=true]{color:#ccf2ff;background:#83ddff12;border-color:#94dff957}
-.look-editor .lk-line label{color:#c7c1bc;line-height:1.12;cursor:pointer}
-.look-editor .lk-line input{min-width:0;width:100%;margin:0;accent-color:var(--lk-accent);cursor:pointer}
-.look-editor .lk-line input[type=range]{
- background:linear-gradient(#fff7,#fff7) var(--lk-home) center/1px 8px no-repeat,
- linear-gradient(90deg,#ffffff33 var(--lk-low),#e19a5e var(--lk-low),#e19a5e var(--lk-high),#ffffff33 var(--lk-high)) center/100% 3px no-repeat;
- touch-action:none;height:26px;appearance:none;-webkit-appearance:none;padding:0;border:0
-}
-.look-editor #look-temp,.look-editor #look-tint{background:linear-gradient(#fff9,#fff9) 50% center/1px 8px no-repeat,linear-gradient(90deg,var(--lk-from),#ebebdf,var(--lk-to)) center/100% 3px no-repeat}
-.look-editor #look-temp{--lk-from:#79aff5;--lk-to:#ff9951}
-.look-editor #look-tint{--lk-from:#69be8a;--lk-to:#cd73bb}
-.look-editor .lk-line input::-webkit-slider-thumb{-webkit-appearance:none;background:#ffe1c1;width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1px #0004,0 1px 4px #0009}
-.look-editor .lk-line input::-moz-range-thumb{background:#ffe1c1;width:12px;height:12px;border:0;border-radius:50%}
-.look-editor .lk-line .lk-number{justify-content:end;font-size:12px;font-variant-numeric:tabular-nums;padding:0 3px;color:#c5bcb4}
-.look-editor .lk-line .lk-number.lk-new{color:var(--lk-accent)}
-.look-editor .lk-line.lk-colour{grid-template-columns:42% 1fr 66px}
-.look-editor .lk-ford-eq .lk-line{grid-template-columns:40% 1fr 67px}
-.look-editor .lk-ford-eq #fordFlat{margin:6px 0;color:#ffca96;border:1px solid #ffbd8640}
-.look-editor .lk-ford-eq #fordFlat:hover{background:#ffad6315}
-.look-editor .lk-line input[type=color]{height:19px;border:1px solid #ffffff1f;border-radius:5px;overflow:hidden;padding:0;background:none}
-.look-editor input[type=color]::-webkit-color-swatch-wrapper{padding:0}
-.look-editor input[type=color]::-webkit-color-swatch{border:0}
-.look-editor .lk-foot{padding:7px 10px;justify-content:space-between;border-top:1px solid var(--lk-rule)}
-.look-editor .lk-foot button{font-size:12px}
-.look-editor .lk-status{flex:1;text-align:center;color:#aba198;font-size:11.5px}
-@media (max-width:820px),(max-height:520px){
- .look-editor{inset:6px auto auto 6px;max-height:calc(100dvh - 12px);width:min(340px,calc(100vw - 12px))}
- .look-editor.lk-right{right:6px}
- .look-editor .lk-tab svg{display:none}
- .look-editor .lk-head,.look-editor .lk-foot{padding-block:3px}
- .look-editor .lk-tools{padding-top:5px}
- .look-editing #burnTitle .playRow{display:none}
-}
-@media(max-width:430px){#burnTitle .look-quick{left:10px;gap:6px}.look-editor .lk-tab kbd{display:none}}
-
-.look-editor .lk-head .lk-tab{height:42px;flex-direction:column;gap:4px;padding:3px;font-size:12px;flex:1 0 auto}
-.look-editor .lk-head .lk-tab kbd{padding:0;border:0;font-size:10px;opacity:.76}
-.look-editor .lk-wrap-actions{display:flex;gap:6px;margin:3px 0 7px}
-.look-editor .lk-wrap-actions button{border:1px solid #ffffff20;background:#ffffff06;font-size:12px}
-.look-editor [data-look=wrap]{flex:1;color:#ffbd82}
-.look-editor [data-look=wrap][aria-pressed=true]{background:#ffad6324;border-color:#ffad6366;color:#ffce9d}
-.look-editor .lk-wrap-demo .lk-line,.look-editor .lk-hits .lk-line{grid-template-columns:37% 1fr 64px}
-.look-editor .lk-head .lk-tab[data-tab="3"]{white-space:nowrap}
-.look-editor .lk-speeds .lk-btn{flex:1;height:26px;color:#edc399}
-.look-editor .lk-hits summary{color:#ffbd82}
-@media(max-width:520px){
- #burnTitle .look-quick{flex-wrap:wrap;max-width:calc(100vw - 32px);gap:4px 10px}
- #burnTitle .look-quick .lk-tab{font-size:12px;gap:4px}
- .look-editor .lk-head .lk-tab{height:31px}
- .look-editor .lk-head .lk-tab kbd{display:none}
-}
-@media(max-width:700px){
- #burnTitle .look-quick{flex-wrap:wrap;max-width:calc(100vw - 32px);gap:4px 10px}
- #burnTitle .look-quick kbd{display:none}
-}
-@media(max-width:360px){
- .look-editor .lk-head{gap:2px;padding-inline:5px}
- .look-editor .lk-head .lk-tab span span{display:none}
- .look-editor .lk-scroll{padding-inline:9px}
- .look-editor .lk-foot{padding-inline:5px;gap:2px}
- .look-editor .lk-foot button{padding-inline:4px}
-}
-
-/* Keep the nine shortcuts in two full rows, even in a short viewport. */
-.look-editor .lk-head{flex-wrap:wrap;gap:3px 4px;padding:7px 10px}
-.look-editor .lk-head .lk-tab{height:36px;font-size:12px;gap:3px;flex:1 0 calc(20% - 4px);min-width:0}
-.look-editor .lk-tools [data-look=dock],.look-editor .lk-tools [data-look=close]{flex:0 0 31px;padding-inline:0}
-.look-editor .lk-tools [data-look=compare],.look-editor .lk-tools [data-look=freeze]{flex:1 1 auto;padding-inline:3px;white-space:nowrap}
-.look-editor .lk-tip{font-size:12px;color:var(--lk-muted);line-height:1.42;margin:10px 0}
-#burnTitle .look-quick{max-width:calc(100vw - 2*var(--gutter));flex-wrap:wrap;row-gap:2px}
-.handheld body:not(.look-editing) #burnTitle .look-quick{position:static;display:flex;flex:none}
-.handheld #burnTitle .look-quick .lk-tab:not([data-tab="8"]),.handheld #burnTitle .look-quick kbd{display:none}
-.handheld #burnTitle .look-quick .lk-tab[data-tab="8"]{height:38px;padding:0 12px;color:#ffbd82;border:1px solid #ffbd824d;background:#131314a8}
-@media(max-width:420px){
- .handheld body:not(.look-editing) #burnTitle .look-quick{position:absolute;inset:100% 12px auto auto}
-}
-@media(max-height:560px),(max-width:520px){
- .look-editor .lk-head{padding-block:4px}
- .look-editor .lk-head .lk-tab{height:26px}
- .look-editor .lk-head .lk-tab kbd{display:none}
-}
-@media(pointer:coarse){
- #look-fords .lk-line{min-height:36px}
- #look-fords .lk-line input[type=range]{height:34px}
- #look-fords .lk-line input::-webkit-slider-thumb{width:16px;height:16px}
- #look-fords .lk-line input::-moz-range-thumb{width:16px;height:16px}
- #look-fords .lk-styles button{height:32px}
-}
 </style><style>.fireMenu #winterTools{display:contents}
 .fireMenu #intro #homeShift{
  position:absolute;z-index:3;top:calc(clamp(16px,4.2vh,46px) + 56px);right:var(--gutter);
@@ -3206,7 +3045,7 @@ const phoneText={
    if(column>=0)for(const [k,row] of Object.entries(dictionary))words[k]=row[column];
    root.lang=languages[active][2];
    decimal=new Intl.NumberFormat(root.lang,{numberingSystem:'latn'}).formatToParts(1.1).find(x=>x.type==='decimal')?.value||'.';
-   document.title='−34° · '+tr('Ралли и спринт')+' · v110 · Pioneer';
+   document.title='−34° · '+tr('Ралли и спринт')+' · v111 · Pioneer';
    document.getElementById('load').textContent=tr('Подготовка трассы…');
  }
  function select(code){
@@ -53587,15 +53426,10 @@ float fireStrength(float s,float side){
     const stormMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const storm = {
       on: !stormMotion.matches,
-      preview: -1,
       manual: null,
-      trial: null,
       automatic: null,
       accent: null,
-      event: null,
-      get until() {
-        return lookStorm.delay + stormSpan(this.trial, this.preview - lookStorm.delay);
-      }
+      event: null
     };
     function stormDuration(cue, elapsed) {
       const fed = cue ? cue.heldFor ?? elapsed : 0;
@@ -53861,13 +53695,13 @@ float fireStrength(float s,float side){
       return true;
     }
     let accentChannel;
-    function drawStormTails(cue, st, elapsed, preview, index) {
+    function drawStormTails(cue, st, elapsed, index) {
       if (cue?.tails) for (const tail of cue.tails) {
         const t = tail.age + Math.max(0, elapsed);
         if (t >= stormDuration(tail.cue, t)) continue;
         const channel = skyAfterglows[index] ?? (skyAfterglows[index] = makeStormChannel(true));
         index++;
-        const event = drawStormCue(channel, st, tail.cue, t, preview);
+        const event = drawStormCue(channel, st, tail.cue, t);
         if (event?.grounded) {
           if (!storm.event) storm.event = event;
           else (storm.event.others ??= []).push(event);
@@ -53876,9 +53710,9 @@ float fireStrength(float s,float side){
       return index;
     }
     function updateStorm(st) {
-      const light = stormUniforms.stormFlash.value, o = lookStorm, preview = storm.preview >= 0;
-      const cue = preview ? storm.trial : storm.manual || storm.automatic;
-      const elapsed = preview ? storm.preview - o.delay : cue ? st.t - cue.at : 0;
+      const light = stormUniforms.stormFlash.value;
+      const cue = storm.manual || storm.automatic;
+      const elapsed = cue ? st.t - cue.at : 0;
       const axis = stormUniforms.stormAxis.value;
       light.set(0, 0, 0);
       axis.set(0, 0, 0);
@@ -53888,22 +53722,22 @@ float fireStrength(float s,float side){
       if (accentChannel) accentChannel.visible = false;
       for (const channel of skyAfterglows) channel.visible = false;
       skyChannel.visible = !skyChannel.userData.warmed;
-      if (storm.on && !storm.compare && (preview || cue)) {
-        storm.event = drawStormCue(skyChannel, st, cue, elapsed, preview);
-        if (!preview || elapsed >= 0) glowIndex = drawStormTails(cue, st, elapsed, preview, glowIndex);
+      if (storm.on && cue) {
+        storm.event = drawStormCue(skyChannel, st, cue, elapsed);
+        glowIndex = drawStormTails(cue, st, elapsed, glowIndex);
       }
-      if (!preview && storm.on && !storm.compare && storm.accent) {
+      if (storm.on && storm.accent) {
         const accent = storm.accent;
         const channel = accentChannel ?? (accentChannel = makeStormChannel(true));
-        const event = drawStormCue(channel, st, accent, st.t - accent.at, false);
+        const event = drawStormCue(channel, st, accent, st.t - accent.at);
         if (!storm.event) storm.event = event;
         else if (event?.grounded) (storm.event.others ??= []).push(event);
-        drawStormTails(accent, st, st.t - accent.at, false, glowIndex);
+        drawStormTails(accent, st, st.t - accent.at, glowIndex);
       }
       if (axis.lengthSq() > 1e-12) axis.normalize();
       else axis.set(0, 0, -1);
     }
-    function drawStormCue(channel, st, cue, elapsed, preview) {
+    function drawStormCue(channel, st, cue, elapsed) {
       const o = lookStorm, light = stormUniforms.stormFlash.value, u2 = channel.material.uniforms;
       const duration = stormDuration(cue, elapsed);
       if (elapsed <= 0 || elapsed >= duration - 1e-6) return null;
@@ -53934,7 +53768,7 @@ float fireStrength(float s,float side){
       const twinHit = !!twin && live >= field.travel + twin.delay;
       const twinCurrent = twinHit ? 1 + 0.17 * energy : 0;
       u2.stormTwin.value.set(twinAge, twinCurrent);
-      const event = preview ? null : {
+      const event = {
         seed: cue?.seed ?? 87359,
         index: field.index,
         age,
@@ -54711,7 +54545,6 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
       tailTint: { value: new T.Color() },
       stopSignal: { value: 0 }
     };
-    let previewStops = false;
     function syncTailLights() {
       const l = lookLightSettings;
       tailUniforms.tailFlux.value.set(l.tail, l.brakePower, l.tailReach, l.tailWidth);
@@ -54770,19 +54603,7 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
    return tailTint*intensity*pair*fade*(gritLight*tilt+tailPattern.y*wetLight);
  }
 `;
-    const toneKeys = ["r", "g", "b", "rgb"], toneStep = 1 / 255, toneLimit = 24;
-    function validToneCurves(curves) {
-      return !!curves && toneKeys.every((key) => {
-        const points = curves[key];
-        if (!Array.isArray(points) || points.length < 2 || points.length > toneLimit) return false;
-        let previous = -1;
-        for (const p of points) {
-          if (!Array.isArray(p) || p.length !== 2 || !p.every((n) => Number.isFinite(n) && n >= 0 && n <= 1) || p[0] - previous < toneStep - 1e-10) return false;
-          previous = p[0];
-        }
-        return points[0][0] === 0 && previous === 1;
-      });
-    }
+    const toneKeys = ["r", "g", "b", "rgb"];
     function toneSamples(points, visit) {
       const slopes = points.slice(1).map(([x, y], i) => (y - points[i][1]) / (x - points[i][0]));
       const tangent = points.map((_, i) => {
@@ -54803,193 +54624,6 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
         bytes[4 * i + c] = Math.round(255 * y);
       }));
       return bytes;
-    }
-    function makeToneCurves(parent, grade, onChange) {
-      const box = document.createElement("div");
-      box.className = "tone-curves";
-      const colours = { rgb: "#efebe4", r: "#ff796d", g: "#71dba5", b: "#7fb3ff" };
-      const labels = { rgb: "\u041E\u0431\u0449\u0430\u044F \u043A\u0440\u0438\u0432\u0430\u044F", r: "\u041A\u0440\u0430\u0441\u043D\u044B\u0439", g: "\u0417\u0435\u043B\u0451\u043D\u044B\u0439", b: "\u0421\u0438\u043D\u0438\u0439" };
-      box.innerHTML = `
- <style>
- .look-editor .tone-curves{display:grid;min-width:0;gap:7px;line-height:1.2;color:#efebe4}
- .look-editor .tone-curves .tc-row{display:flex;align-items:center;gap:4px;min-width:0;flex-wrap:wrap}
- .look-editor .tone-curves button{display:inline-flex;align-items:center;justify-content:center;min-width:0;width:auto;height:26px;padding:0 7px;font-family:inherit;font-size:11px;font-weight:500;line-height:1;letter-spacing:normal;text-transform:none;color:#efebe4;background:#ffffff08;border:1px solid #ffffff17;border-radius:6px;cursor:pointer;touch-action:manipulation}
- .look-editor .tone-curves button[data-curve]{min-width:30px;font-weight:600;color:var(--tc-channel)}
- .look-editor .tone-curves button:disabled{opacity:.42;cursor:default}
- .look-editor .tone-curves button:enabled:hover:not([aria-pressed=true]){background:#ffffff14}
- .look-editor .tone-curves button[aria-pressed=true]{border-color:var(--tc-channel);background:var(--tc-channel);color:#161413}
- .look-editor .tone-curves .tc-value{margin-left:auto;font:11px var(--mono,monospace);white-space:nowrap;color:var(--tc-active)}
- .look-editor .tone-curves .tc-field{height:154px;position:relative;cursor:crosshair;touch-action:none;border-radius:7px;background:linear-gradient(140deg,#111216,#17181b);box-shadow:inset 0 0 0 1px #ffffff18}
- .look-editor .tone-curves .tc-field:focus-visible{outline:2px solid #ffad63;outline-offset:2px}
- .look-editor .tone-curves .tc-field svg{width:100%;height:100%;stroke:none;fill:none;pointer-events:none}
- .look-editor .tone-curves .tc-field:after{content:"";position:absolute;bottom:4px;left:3.125%;right:3.125%;height:3px;border-radius:2px;background:linear-gradient(90deg,#010101,var(--tc-active));pointer-events:none}
- .look-editor .tone-curves .tc-hint{margin-right:auto;font-size:11px;color:#a39d98}
- </style>
- <div class="tc-row">${Object.keys(colours).map((key) => `<button type="button" data-curve="${key}" aria-label="${labels[key]}" title="${labels[key]}" style="--tc-channel:${colours[key]}">${key.toUpperCase()}</button>`).join("")}<span class="tc-value" title="\u0412\u0445\u043E\u0434 \u2192 \u0432\u044B\u0445\u043E\u0434"></span></div>
- <div class="tc-field" tabindex="0" role="group" aria-label="\u0422\u043E\u043D\u043E\u0432\u0430\u044F \u043A\u0440\u0438\u0432\u0430\u044F. \u0421\u0442\u0440\u0435\u043B\u043A\u0438 \u043F\u0435\u0440\u0435\u043C\u0435\u0449\u0430\u044E\u0442 \u0442\u043E\u0447\u043A\u0443, Delete \u0443\u0434\u0430\u043B\u044F\u0435\u0442, Enter \u0434\u043E\u0431\u0430\u0432\u043B\u044F\u0435\u0442.">
-  <svg viewBox="0 0 288 154" preserveAspectRatio="none" aria-hidden="true">
-   <path d="M9 10H279V139H9Z M76.5 10V139 M144 10V139 M211.5 10V139 M9 42.25H279 M9 74.5H279 M9 106.75H279" stroke="#fff" opacity=".12" stroke-width="1"/>
-   <path d="M9 139L279 10" stroke="#fff" opacity=".31" stroke-width="1" stroke-dasharray="3 4"/>
-   <g></g>
-  </svg>
- </div>
- <div class="tc-row"><span class="tc-hint">\u041A\u043B\u0438\u043A \u043F\u043E \u0441\u0435\u0442\u043A\u0435 \u2014 \u0442\u043E\u0447\u043A\u0430</span><button type="button" class="tc-delete">\u0423\u0434\u0430\u043B\u0438\u0442\u044C</button><button type="button" class="tc-reset">\u0421\u0431\u0440\u043E\u0441 \u043A\u0430\u043D\u0430\u043B\u0430</button></div>`;
-      parent.append(box);
-      const field = box.querySelector(".tc-field"), plot = field.querySelector("g"), readout = box.querySelector(".tc-value");
-      const channels = [...box.querySelectorAll("button[data-curve]")], remove = box.querySelector(".tc-delete");
-      let channel = "rgb", selected = -1, drag = null;
-      const current = () => grade.curves[channel];
-      const clamp01 = (v) => Math.min(1, Math.max(0, v));
-      const location2 = ([x, y]) => [9 + 270 * x, 139 - 129 * y];
-      function draw() {
-        const points = current(), colour = colours[channel];
-        box.style.setProperty("--tc-active", colour);
-        for (const button of channels) button.setAttribute("aria-pressed", String(button.dataset.curve === channel));
-        remove.disabled = selected <= 0 || selected >= points.length - 1;
-        readout.textContent = points[selected] ? points[selected].map((v) => Math.round(255 * v)).join(" \u2192 ") : "\u0412\u0445\u043E\u0434 \u2192 \u0432\u044B\u0445\u043E\u0434";
-        let path = "";
-        toneSamples(points, (i, y) => {
-          const [px2, py2] = location2([i / 255, y]);
-          path += (i ? "L" : "M") + px2.toFixed(2) + " " + py2.toFixed(2);
-        });
-        let shapes = '<path d="' + path + '" stroke="' + colour + '" stroke-width="1.8" vector-effect="non-scaling-stroke"/>';
-        points.forEach((p, i) => {
-          const [x, y] = location2(p), active = selected === i;
-          shapes += `<circle cx="${x}" cy="${y}" r="${active ? 4.8 : 3.7}" stroke="${active ? "#ffad63" : colour}" stroke-width="1.8" fill="${active ? "#ffad63" : "#151517"}"/>`;
-        });
-        plot.innerHTML = shapes;
-      }
-      function changed() {
-        draw();
-        onChange();
-      }
-      function refresh() {
-        drag = null;
-        selected = -1;
-        draw();
-      }
-      for (const button of channels) button.onclick = () => {
-        channel = button.dataset.curve;
-        refresh();
-      };
-      box.querySelector(".tc-reset").onclick = () => {
-        grade.curves[channel] = [[0, 0], [1, 1]];
-        refresh();
-        onChange();
-      };
-      remove.onclick = () => {
-        if (remove.disabled) return;
-        current().splice(selected, 1);
-        selected = -1;
-        changed();
-      };
-      function addPoint(x, y) {
-        const points = current();
-        if (points.length >= toneLimit) {
-          draw();
-          return;
-        }
-        selected = points.findIndex((p) => Math.abs(p[0] - x) < toneStep - 1e-10);
-        if (selected < 0) {
-          selected = points.findIndex((p) => p[0] > x);
-          points.splice(selected, 0, [x, y]);
-        } else points[selected][1] = y;
-        changed();
-      }
-      function movePoint(x, y) {
-        const points = current(), p = points[selected];
-        if (!p) return;
-        if (selected > 0 && selected < points.length - 1)
-          p[0] = Math.max(points[selected - 1][0] + toneStep, Math.min(points[selected + 1][0] - toneStep, x));
-        p[1] = clamp01(y);
-        changed();
-      }
-      function coords(e) {
-        const r = field.getBoundingClientRect();
-        return [((e.clientX - r.left) * 288 / r.width - 9) / 270, (139 - (e.clientY - r.top) * 154 / r.height) / 129];
-      }
-      function hit(e) {
-        const r = field.getBoundingClientRect(), [x, y] = coords(e);
-        let nearest = -1, distance = e.pointerType === "touch" ? 17 : 10;
-        current().forEach(([px2, py2], i) => {
-          const d = Math.hypot((px2 - x) * r.width * 270 / 288, (py2 - y) * r.height * 129 / 154);
-          if (d < distance) {
-            distance = d;
-            nearest = i;
-          }
-        });
-        return nearest;
-      }
-      field.onpointerdown = (e) => {
-        if (e.button !== 0 || drag) return;
-        e.preventDefault();
-        field.focus({ preventScroll: true });
-        const [x, y] = coords(e);
-        selected = hit(e);
-        if (selected < 0) addPoint(clamp01(x), clamp01(y));
-        else draw();
-        if (selected < 0) return;
-        const [px2, py2] = current()[selected];
-        drag = { id: e.pointerId, dx: px2 - x, dy: py2 - y };
-        field.setPointerCapture(e.pointerId);
-      };
-      field.onpointermove = (e) => {
-        if (!drag) {
-          field.style.cursor = hit(e) >= 0 ? "grab" : "crosshair";
-          return;
-        }
-        if (drag.id !== e.pointerId) return;
-        field.style.cursor = "grabbing";
-        const [x, y] = coords(e);
-        movePoint(x + drag.dx, y + drag.dy);
-      };
-      field.onpointerup = field.onpointercancel = field.onlostpointercapture = (e) => {
-        if (drag?.id === e.pointerId) {
-          drag = null;
-          field.style.cursor = "crosshair";
-        }
-      };
-      field.oncontextmenu = (e) => {
-        e.preventDefault();
-        if (drag) return;
-        selected = hit(e);
-        draw();
-        remove.click();
-      };
-      field.onkeydown = (e) => {
-        if (drag || e.ctrlKey || e.altKey || e.metaKey) return;
-        const key = e.key, delta = (e.shiftKey ? 10 : 1) * toneStep;
-        if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Delete", "Backspace", "Enter", "Home", "End"].includes(key)) return;
-        e.preventDefault();
-        e.stopPropagation();
-        const points = current();
-        if (key === "Delete" || key === "Backspace") {
-          remove.click();
-          return;
-        }
-        if (key === "Enter") {
-          let gap = 1;
-          for (let i = 2; i < points.length; i++) if (points[i][0] - points[i - 1][0] > points[gap][0] - points[gap - 1][0]) gap = i;
-          const a = points[gap - 1], b = points[gap];
-          addPoint((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
-          return;
-        }
-        if (key === "Home" || key === "End" || selected < 0) {
-          selected = key === "End" ? points.length - 1 : 0;
-          draw();
-          return;
-        }
-        if (key === "ArrowLeft" || key === "ArrowRight") {
-          const dir = key === "ArrowLeft" ? -1 : 1;
-          if (e.shiftKey) movePoint(points[selected][0] + dir * delta, points[selected][1]);
-          else {
-            selected = Math.max(0, Math.min(points.length - 1, selected + dir));
-            draw();
-          }
-        } else movePoint(points[selected][0], points[selected][1] + (key === "ArrowUp" ? delta : -delta));
-      };
-      refresh();
-      return refresh;
     }
     const cabinDustUniforms = {
       deposit: { value: new T.Vector4() },
@@ -55116,7 +54750,7 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
         last: -1,
         station: 0
       });
-      const driveState = state(), previewState = state();
+      const driveState = state();
       uni.wrapNose = { value: driveState.nose };
       uni.wrapRim = { value: driveState.rim };
       uni.wrapSide = { value: driveState.side };
@@ -55124,39 +54758,32 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
       uni.wrapStyle = { value: new T.Vector4() };
       uni.wrapColour = { value: new T.Vector2() };
       return (st) => {
-        const demo = wrapDemo.on, active = demo ? previewState : driveState;
-        const { nose, rim, side, air, last, station } = active;
+        const { nose, rim, side, air, last, station } = driveState;
         uni.wrapAir.value = air;
         uni.wrapNose.value = nose;
         uni.wrapRim.value = rim;
         uni.wrapSide.value = side;
         uni.wrapStyle.value.set(opts.wrapGain, opts.wrapScale, opts.wrapSides, opts.wrapLift);
         uni.wrapColour.value.set(opts.wrapAmber, opts.wrapAsh);
-        const t = demo ? wrapDemo.time : st.t, dt = t - last;
+        const t = st.t, dt = t - last;
         const reset = last < 0 || dt < 0 || dt > 0.35 || abs(st.s - station) > 12;
         if (dt === 0 && !reset) return;
-        active.last = t;
-        active.station = st.s;
+        driveState.last = t;
+        driveState.station = st.s;
         wind.set(-1.48, 0.29, 0.37).applyQuaternion(inverseBody.copy(bodyOrientation).invert());
-        const forward = demo ? wrapDemo.speed / 3.6 : max(0, st.u + wind.z);
-        const cross = demo ? -wrapDemo.slip * forward * 0.65 : wind.x - st.v;
+        const forward = max(0, st.u + wind.z);
+        const cross = wind.x - st.v;
         const speed = Math.hypot(forward, cross), drive = smoothEdge(1.7, 9, speed);
         const skew = Math.max(-0.85, Math.min(0.85, cross / max(7, forward)));
         const rate = (0.38 + 0.081 * min(speed, 40)) * opts.wrapFlow, flush = 0.53 + 0.026 * min(speed, 42);
-        air.x = reset ? demo ? 0 : t * rate : air.x + dt * rate;
+        air.x = reset ? t * rate : air.x + dt * rate;
         air.y = reset ? skew : mix(air.y, skew, 1 - Math.exp(-dt * 13));
         air.z = reset ? 0 : air.z + dt * (0.19 + 0.106 * min(speed, 40));
         const sn = sin(st.body), cs = cos(st.body);
         for (let i = 0; i < 3; i++) {
           const off = (i - 1) * 0.81;
           const x = st.x + 2.01 * sn + off * cs, s = st.s + 2.01 * cs - off * sn;
-          let a;
-          if (demo) {
-            const at2 = t - 0.13 * off * skew, exit = 1.1 + min(1.18, 13 / max(6, forward));
-            const plume = smoothEdge(0.29, 0.64, at2) * (1 - smoothEdge(exit, exit + 0.24, at2));
-            const strength = wrapDemo.depth * plume * (0.86 + 0.12 * cos(5 * at2 + off * 2) - 0.18 * skew * off);
-            a = drive * sat(strength * opts.wrapGate);
-          } else a = drive * sample(x, s, 1.14, t + fireEpoch);
+          const a = drive * sample(x, s, 1.14, t + fireEpoch);
           const prev = nose.getComponent(i);
           const tau = a > prev ? 0.042 : (0.085 + 0.216 * prev) * opts.wrapTail / 0.5;
           const fresh = reset ? a : mix(prev, a, 1 - Math.exp(-dt * flush / tau));
@@ -55257,312 +54884,8 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
    float ash=smoothstep(.937,.994,mote)*vein*density*wrapColour.y*wrapStyle.x;
    return mix(background,tint,opacity)+ash*(.033+.106*key)*vec3(1.,.51,.19);
  }`;
-    const fordAudioRows = [
-      ["sound", "\u0413\u0440\u043E\u043C\u043A\u043E\u0441\u0442\u044C \u043B\u0443\u0436", 1, 0, 2],
-      ["bass", "\u041D\u0438\u0437 \xB7 100 \u0413\u0446", 0, -18, 12, 0.5, " \u0434\u0411"],
-      ["lowMid", "\u0422\u0435\u043B\u043E \xB7 300 \u0413\u0446", 0, -18, 12, 0.5, " \u0434\u0411"],
-      ["mid", "\u0421\u0435\u0440\u0435\u0434\u0438\u043D\u0430 \xB7 900 \u0413\u0446", 0, -18, 12, 0.5, " \u0434\u0411"],
-      ["presence", "\u0428\u0438\u043F\u0435\u043D\u0438\u0435 \xB7 2,5 \u043A\u0413\u0446", 0, -18, 12, 0.5, " \u0434\u0411"],
-      ["high", "\u0412\u0435\u0440\u0445 \xB7 6 \u043A\u0413\u0446", 0, -18, 12, 0.5, " \u0434\u0411"],
-      ["cut", "\u0421\u0440\u0435\u0437 \u0432\u0435\u0440\u0445\u043E\u0432", 2e4, 350, 2e4, 50, " \u0413\u0446"]
-    ];
-    const lookSections = [
-      [
-        ["\u0421\u0443\u0445\u0430\u044F \u043F\u044B\u043B\u044C", [
-          ["amount", "\u041A\u043E\u043B\u0438\u0447\u0435\u0441\u0442\u0432\u043E", 0.6, 0, 2],
-          ["density", "\u041F\u043B\u043E\u0442\u043D\u043E\u0441\u0442\u044C", 0.5, 0, 1],
-          ["scale", "\u0420\u0430\u0437\u043C\u0435\u0440 \u0447\u0430\u0441\u0442\u0438\u0446", 1, 0.25, 4, 0.01, "\xD7"],
-          ["variation", "\u041D\u0435\u043E\u0434\u043D\u043E\u0440\u043E\u0434\u043D\u043E\u0441\u0442\u044C", 0.65, 0, 1],
-          ["glint", "\u0411\u043B\u0435\u0441\u043A \u043F\u044B\u043B\u0438", 1, 0, 2],
-          ["dustColor", "\u0426\u0432\u0435\u0442 \u043F\u044B\u043B\u0438", "#bb9974"]
-        ]],
-        ["\u0420\u0430\u0441\u043F\u0440\u0435\u0434\u0435\u043B\u0435\u043D\u0438\u0435", [
-          ["dash", "\u0422\u043E\u0440\u043F\u0435\u0434\u043E \u0438 \u043A\u043E\u0437\u044B\u0440\u0451\u043A", 1, 0, 2],
-          ["doors", "\u0412\u0435\u0440\u0445 \u0434\u0432\u0435\u0440\u0435\u0439", 1, 0, 2],
-          ["windshield", "\u041B\u043E\u0431\u043E\u0432\u043E\u0435 \u0441\u0442\u0435\u043A\u043B\u043E", 0.85, 0, 2],
-          ["side", "\u0411\u043E\u043A\u043E\u0432\u044B\u0435 \u0441\u0442\u0451\u043A\u043B\u0430", 1, 0, 2],
-          ["spread", "\u041F\u043B\u043E\u0449\u0430\u0434\u044C \u043F\u043E\u043A\u0440\u044B\u0442\u0438\u044F", 0.55, 0, 1],
-          ["shift", "\u0421\u0434\u0432\u0438\u0433 \u0432\u0431\u043E\u043A", 0, -1, 1],
-          ["height", "\u0412\u044B\u0441\u043E\u0442\u0430 \u043D\u0430 \u0441\u0442\u0451\u043A\u043B\u0430\u0445", 0, -1, 1],
-          ["seed", "\u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0440\u0438\u0441\u0443\u043D\u043A\u0430", 7, 0, 99, 1, ""]
-        ]],
-        ["\u041C\u0430\u0442\u0435\u0440\u0438\u0430\u043B \u043E\u0442\u0434\u0435\u043B\u043A\u0438", [
-          ["materialColor", "\u0422\u043E\u043D \u043F\u043B\u0430\u0441\u0442\u0438\u043A\u0430", "#ffffff"],
-          ["reflect", "\u0421\u0438\u043B\u0430 \u043E\u0442\u0440\u0430\u0436\u0435\u043D\u0438\u0439", 1, 0, 2],
-          ["rough", "\u0428\u0435\u0440\u043E\u0445\u043E\u0432\u0430\u0442\u043E\u0441\u0442\u044C", 1, 0, 2],
-          ["texture", "\u0420\u0435\u043B\u044C\u0435\u0444 \u043F\u043B\u0430\u0441\u0442\u0438\u043A\u0430", 1, 0, 2]
-        ]]
-      ],
-      [
-        ["\u041A\u0440\u0438\u0432\u044B\u0435", []],
-        ["\u0411\u0430\u043B\u0430\u043D\u0441 \u0431\u0435\u043B\u043E\u0433\u043E", [
-          ["temp", "\u0422\u0435\u043C\u043F\u0435\u0440\u0430\u0442\u0443\u0440\u0430", 6500, 2500, 10500, 50, " K"],
-          ["tint", "\u041E\u0442\u0442\u0435\u043D\u043E\u043A", 0, -1, 1]
-        ]],
-        ["\u0426\u0432\u0435\u0442", [
-          ["saturation", "\u041D\u0430\u0441\u044B\u0449\u0435\u043D\u043D\u043E\u0441\u0442\u044C", 1, 0, 2],
-          ["vibrance", "\u041A\u0440\u0430\u0441\u043E\u0447\u043D\u043E\u0441\u0442\u044C", 0, -1, 1]
-        ]],
-        ["\u0421\u0432\u0435\u0442", [
-          ["exposure", "\u042D\u043A\u0441\u043F\u043E\u0437\u0438\u0446\u0438\u044F", 0, -3, 3, 0.05, " EV"],
-          ["contrast", "\u041A\u043E\u043D\u0442\u0440\u0430\u0441\u0442", 1, 0.25, 2],
-          ["high", "\u0421\u0432\u0435\u0442\u0430", 0, -1, 1],
-          ["shadow", "\u0422\u0435\u043D\u0438", 0, -1, 1],
-          ["white", "\u0411\u0435\u043B\u044B\u0435", 0, -1, 1],
-          ["black", "\u0427\u0451\u0440\u043D\u044B\u0435", 0, -1, 1],
-          ["gamma", "\u0413\u0430\u043C\u043C\u0430", 1, 0.5, 2, 0.01, "\xD7"]
-        ]],
-        ["\u041E\u043F\u0442\u0438\u043A\u0430", [
-          ["vignette", "\u0412\u0438\u043D\u044C\u0435\u0442\u043A\u0430", 1, 0, 2],
-          ["grain", "\u0417\u0435\u0440\u043D\u043E", 1, 0, 3]
-        ]]
-      ],
-      [
-        ["\u0417\u0430\u0434\u043D\u0438\u0435 \u0444\u043E\u043D\u0430\u0440\u0438", [
-          ["tail", "\u0413\u0430\u0431\u0430\u0440\u0438\u0442\u044B", 1, 0, 2],
-          ["brakePower", "\u0421\u0442\u043E\u043F-\u0441\u0438\u0433\u043D\u0430\u043B\u044B", 1, 0, 2],
-          ["tintTail", "\u0426\u0432\u0435\u0442 \u0444\u043E\u043D\u0430\u0440\u0435\u0439", "#ff2416"],
-          ["tailReach", "\u0414\u0430\u043B\u044C\u043D\u043E\u0441\u0442\u044C", 1, 0.45, 2, 0.01, "\xD7"],
-          ["tailWidth", "\u0428\u0438\u0440\u0438\u043D\u0430", 1, 0.45, 2, 0.01, "\xD7"],
-          ["prism", "\u0420\u0430\u0441\u0441\u0435\u0438\u0432\u0430\u0442\u0435\u043B\u044C", 1, 0, 2],
-          ["wetShine", "\u0411\u043B\u0438\u043A\u0438 \u043D\u0430 \u0433\u0440\u0443\u043D\u0442\u0435", 1, 0, 2]
-        ]],
-        ["\u041E\u0433\u043E\u043D\u044C \u0432\u0434\u043E\u043B\u044C \u0442\u0440\u0430\u0441\u0441\u044B", [
-          ["fireContrast", "\u041A\u043E\u043D\u0442\u0440\u0430\u0441\u0442 \u0441\u0442\u043E\u0440\u043E\u043D", 1, 0, 2],
-          ["embers", "\u0422\u043B\u0435\u043D\u0438\u0435 \u0432 \u0442\u0435\u043D\u0438", 0.18, 0, 1],
-          ["firePower", "\u042F\u0440\u043A\u043E\u0441\u0442\u044C \u043F\u043E\u0436\u0430\u0440\u0430", 1, 0, 2],
-          ["spill", "\u0421\u0432\u0435\u0442 \u043D\u0430 \u0433\u0440\u0443\u043D\u0442\u0435", 1, 0, 2]
-        ]]
-      ],
-      [
-        ["\u0414\u044B\u043C \u043D\u0430 \u0441\u0442\u0430\u0440\u0442\u0435", [
-          ["fieldGlow", "\u0422\u043B\u0435\u043D\u0438\u0435 \u0432 \u0434\u044B\u043C\u0443", 1, 0, 2],
-          ["fieldFray", "\u0420\u0430\u0437\u0440\u044B\u0432\u044B \u0438 \u043F\u0440\u044F\u0434\u0438", 1, 0, 1.5]
-        ]],
-        ["\u0423\u0434\u0430\u0440\u044B \u0443\u0433\u043E\u043B\u044C\u043A\u043E\u0432", [
-          ["hitRate", "\u0427\u0430\u0441\u0442\u043E\u0442\u0430", 1, 0, 2],
-          ["hitForce", "\u0421\u0438\u043B\u0430 \u0443\u0434\u0430\u0440\u0430", 1, 0, 2],
-          ["hitVariation", "\u0420\u0430\u0437\u0431\u0440\u043E\u0441 \u0441\u0438\u043B\u044B", 0.65, 0, 1],
-          ["hitThreshold", "\u0421\u0438\u043B\u044C\u043D\u044B\u0439 \u0443\u0434\u0430\u0440 \u043E\u0442", 100, 60, 150, 1, " \u043A\u043C/\u0447"]
-        ]],
-        ["\u041D\u0430\u0434 \u0434\u043E\u0440\u043E\u0433\u043E\u0439", [
-          ["roadFog", "\u041D\u0438\u0437\u043A\u0438\u0439 \u0434\u044B\u043C", 0.6, 0, 1.4],
-          ["roadAsh", "\u041F\u043E\u0437\u0451\u043C\u043A\u0430", 0.54, 0, 1.4],
-          ["roadPocket", "\u041F\u043B\u043E\u0442\u043D\u044B\u0435 \u0443\u0447\u0430\u0441\u0442\u043A\u0438", 0.86, 0, 1.4]
-        ]],
-        ["\u041E\u0431\u0442\u0435\u043A\u0430\u043D\u0438\u0435", [
-          ["wrapGain", "\u0421\u0438\u043B\u0430 \u044D\u0444\u0444\u0435\u043A\u0442\u0430", 1, 0, 2.5],
-          ["wrapTail", "\u0412\u0440\u0435\u043C\u044F \u0440\u0430\u0441\u0441\u0435\u0438\u0432\u0430\u043D\u0438\u044F", 0.5, 0.1, 1.5, 0.01, " \u0441"],
-          ["wrapFlow", "\u0421\u043A\u043E\u0440\u043E\u0441\u0442\u044C \u043F\u043E\u0442\u043E\u043A\u0430", 1, 0.25, 2, 0.01, "\xD7"],
-          ["wrapScale", "\u0420\u0430\u0437\u043C\u0435\u0440 \u043A\u043B\u0443\u0431\u043E\u0432", 1, 0.4, 2, 0.01, "\xD7"],
-          ["wrapSides", "\u041F\u043E \u0431\u043E\u043A\u0430\u043C", 1, 0, 2],
-          ["wrapLift", "\u041F\u043E\u0434\u044A\u0451\u043C \u0434\u044B\u043C\u0430", 1, 0.25, 2],
-          ["wrapGate", "\u0427\u0443\u0432\u0441\u0442\u0432\u0438\u0442\u0435\u043B\u044C\u043D\u043E\u0441\u0442\u044C", 1, 0.3, 2]
-        ]],
-        ["\u0421\u0432\u0435\u0442 \u0438 \u043F\u0435\u043F\u0435\u043B", [
-          ["wrapAmber", "\u0417\u0430\u0440\u0435\u0432\u043E", 1, 0, 2],
-          ["wrapAsh", "\u041F\u0435\u043F\u0435\u043B", 1, 0, 2]
-        ]]
-      ],
-      [
-        ["\u0414\u043E\u0436\u0434\u044C \u043C\u0435\u0436\u0434\u0443 \u043E\u0447\u0430\u0433\u0430\u043C\u0438", [
-          ["rainAmount", "\u0412 \u0441\u0432\u0435\u0442\u0435 \u0444\u0430\u0440", 1, 0, 2],
-          ["rainFront", "\u041D\u0430 \u043B\u043E\u0431\u043E\u0432\u043E\u043C", 1, 0, 2],
-          ["rainSide", "\u041D\u0430 \u0431\u043E\u043A\u043E\u0432\u044B\u0445", 1, 0, 2],
-          ["rainAuto", "\u0410\u0432\u0442\u043E\u0432\u0437\u043C\u0430\u0445 \u0432 \u0434\u043E\u0436\u0434\u044C", 1, 0, 1, 1],
-          ["rainInterval", "\u0418\u043D\u0442\u0435\u0440\u0432\u0430\u043B \u0432\u0437\u043C\u0430\u0445\u043E\u0432", 4, 2, 12, 0.25, " \u0441"]
-        ]],
-        ["\u0413\u0440\u043E\u0437\u0430 \u0432 \u0437\u0430\u0435\u0437\u0434\u0435", [
-          ["autoRate", "\u0427\u0430\u0441\u0442\u043E\u0442\u0430 \u0441\u0435\u0440\u0438\u0439", 4, 0, 10, 1, "/\u043C\u0438\u043D"],
-          ["autoOverlap", "\u041D\u0430\u043B\u043E\u0436\u0435\u043D\u0438\u0435", 0.3, 0, 1]
-        ]],
-        ["\u041C\u0430\u0433\u043D\u0438\u0442\u043E\u043B\u0430", [
-          ["musicSync", "\u0421\u0432\u044F\u0437\u044C \u0441 \u043C\u0443\u0437\u044B\u043A\u043E\u0439", 1, 0, 1, 1],
-          ["musicGate", "\u041F\u043E\u0440\u043E\u0433 \u0430\u043A\u0446\u0435\u043D\u0442\u0430", 0.5, 0.1, 1],
-          ["musicChance", "\u0428\u0430\u043D\u0441 \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0445", 0.5, 0, 1]
-        ]],
-        ["\u0423\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0439 0 \u0434\u043B\u044F \u0443\u0441\u0438\u043B\u0435\u043D\u0438\u044F", [
-          ["sector", "\u0420\u0430\u0437\u0431\u0440\u043E\u0441 \u043F\u043E \u0443\u0433\u043B\u0443", 46, 0, 50, 1, "\xB0"],
-          ["charge", "\u0421\u0438\u043B\u0430 \u0437\u0430\u0440\u044F\u0434\u0430", 1, 0.3, 1.5]
-        ]],
-        ["\u0420\u0430\u0437\u0440\u044F\u0434", [
-          ["bolt", "\u042F\u0440\u043A\u043E\u0441\u0442\u044C \u043B\u0438\u043D\u0438\u0438", 1, 0, 2],
-          ["width", "\u0422\u043E\u043B\u0449\u0438\u043D\u0430", 1, 0.3, 2],
-          ["forks", "\u0412\u0435\u0442\u0432\u0438", 1, 0, 2],
-          ["corona", "\u041E\u0440\u0435\u043E\u043B", 1, 0, 2],
-          ["offset", "\u0421\u0434\u0432\u0438\u0433 \u0432\u0431\u043E\u043A", 0, -12, 12, 0.25, "\xB0"]
-        ]],
-        ["\u0421\u0432\u0435\u0442", [
-          ["tint", "\u0426\u0432\u0435\u0442", "#b2ecff"],
-          ["sky", "\u041D\u0435\u0431\u043E", 1, 0, 2],
-          ["cabin", "\u0422\u043E\u0440\u043F\u0435\u0434\u043E", 1, 0, 2],
-          ["spread", "\u0428\u0438\u0440\u0438\u043D\u0430 \u0431\u043B\u0438\u043A\u0430", 1, 0.55, 1.35],
-          ["terrain", "\u0413\u0440\u0443\u043D\u0442", 1, 0, 2],
-          ["wet", "\u0411\u043B\u0438\u043A\u0438 \u0432 \u043A\u043E\u043B\u0435\u0435", 1, 0, 2],
-          ["mist", "\u0414\u044B\u043C", 1, 0, 2],
-          ["angle", "\u0423\u0433\u043E\u043B \u0441\u0432\u0435\u0442\u0430", 14, 6, 30, 0.5, "\xB0"]
-        ]],
-        ["\u0412\u0440\u0435\u043C\u044F", [
-          ["delay", "\u0414\u043E \u0432\u0441\u043F\u044B\u0448\u043A\u0438", 0.54, 0, 3, 0.01, " \u0441"],
-          ["tempo", "\u0422\u0435\u043C\u043F \u0438\u043C\u043F\u0443\u043B\u044C\u0441\u043E\u0432", 1, 0.5, 1.4, 0.01, "\xD7"],
-          ["decay", "\u0417\u0430\u0442\u0443\u0445\u0430\u043D\u0438\u0435", 0.55, 0.18, 1.6, 0.01, " \u0441"]
-        ]]
-      ],
-      [
-        ["\u041F\u0443\u0447\u043E\u043A \u0441\u0432\u0435\u0442\u0430", [
-          ["beamReach", "\u0414\u0430\u043B\u044C\u043D\u043E\u0441\u0442\u044C", 1.45, 0.65, 2.1, 0.01, "\xD7"],
-          ["beamPitch", "\u041D\u0430\u043A\u043B\u043E\u043D", 0.15, -1.4, 1.4, 0.05, "\xB0"],
-          ["beamWidth", "\u0428\u0438\u0440\u0438\u043D\u0430", 1, 0.65, 1.55],
-          ["beamPower", "\u041C\u043E\u0449\u043D\u043E\u0441\u0442\u044C", 1, 0, 2],
-          ["beamTint", "\u0426\u0432\u0435\u0442", "#ffdbac"]
-        ]],
-        ["\u041E\u043F\u0442\u0438\u043A\u0430", [
-          ["beamFocus", "\u042F\u0440\u043A\u043E\u0441\u0442\u044C \u0446\u0435\u043D\u0442\u0440\u0430", 1, 0, 1.65],
-          ["beamKick", "\u041F\u043E\u0434\u044A\u0451\u043C \u0441\u043F\u0440\u0430\u0432\u0430", 1, 0, 1.6],
-          ["beamSoft", "\u041C\u044F\u0433\u043A\u043E\u0441\u0442\u044C \u0433\u0440\u0430\u043D\u0438\u0446\u044B", 1, 0.45, 2],
-          ["beamFringe", "\u0426\u0432\u0435\u0442\u043D\u0430\u044F \u043A\u0430\u0439\u043C\u0430", 0.32, 0, 1.5]
-        ]],
-        ["\u041F\u043E\u0432\u0435\u0440\u0445\u043D\u043E\u0441\u0442\u0438 \u0438 \u0432\u043E\u0437\u0434\u0443\u0445", [
-          ["beamWet", "\u0411\u043B\u0438\u043A\u0438 \u043D\u0430 \u0433\u0440\u0443\u043D\u0442\u0435", 0.92, 0, 1.8],
-          ["beamAir", "\u0421\u0432\u0435\u0442 \u0432 \u0434\u044B\u043C\u0443", 0.72, 0, 1.6]
-        ]]
-      ],
-      [
-        ["\u041E\u0442 \u043E\u0447\u0430\u0433\u0430 \u0434\u043E \u0442\u0435\u043C\u043D\u043E\u0442\u044B", [
-          ["sparkNear", "\u0427\u0430\u0441\u0442\u043E\u0442\u0430 \u0443 \u043E\u0433\u043D\u044F", 0.82, 0, 2],
-          ["sparkAhead", "\u0414\u043E \u043E\u0447\u0430\u0433\u0430", 58, 0, 120, 1, " \u043C"],
-          ["sparkBehind", "\u041F\u043E\u0441\u043B\u0435 \u043E\u0447\u0430\u0433\u0430", 28, 0, 120, 1, " \u043C"],
-          ["sparkEdge", "\u041C\u044F\u0433\u043A\u043E\u0441\u0442\u044C \u0433\u0440\u0430\u043D\u0438\u0446\u044B", 0.72, 0, 1],
-          ["sparkFar", "\u0427\u0430\u0441\u0442\u043E\u0442\u0430 \u0432 \u0442\u0435\u043C\u043D\u043E\u0442\u0435", 0.05, 0, 1],
-          ["sparkField", "\u0418\u0441\u043A\u0440\u044B \u0432 \u043F\u043E\u043B\u0435", 1, 0, 2]
-        ]],
-        ["\u0420\u0438\u0441\u0443\u043D\u043E\u043A \u0438\u0441\u043A\u0440", [
-          ["sparkWidth", "\u0422\u043E\u043B\u0449\u0438\u043D\u0430", 0.84, 0.25, 2],
-          ["sparkLight", "\u042F\u0440\u043A\u043E\u0441\u0442\u044C", 1, 0, 2.5],
-          ["sparkLength", "\u0414\u043B\u0438\u043D\u0430 \u0441\u043B\u0435\u0434\u0430", 1, 0.15, 2.5]
-        ]]
-      ],
-      [
-        ["\u041F\u0440\u0438\u0431\u043E\u0440\u044B \u0438 \u043A\u043E\u043D\u0441\u043E\u043B\u044C", [
-          ["dialHalo", "\u041E\u0440\u0435\u043E\u043B \u0448\u043A\u0430\u043B", 1, 0, 2.5],
-          ["dialRadius", "\u0420\u0430\u0434\u0438\u0443\u0441 \u0443 \u0448\u043A\u0430\u043B", 1, 0.4, 2.5],
-          ["radioHalo", "\u041E\u0440\u0435\u043E\u043B \u043A\u043E\u043D\u0441\u043E\u043B\u0438", 1, 0, 2.5],
-          ["radioRadius", "\u0420\u0430\u0434\u0438\u0443\u0441 \u0443 \u043A\u043D\u043E\u043F\u043E\u043A", 1, 0.4, 2.5]
-        ]],
-        ["\u041A\u0430\u043F\u043B\u0438 \u043D\u0430 \u0441\u0442\u0451\u043A\u043B\u0430\u0445", [
-          ["dropFront", "\u041D\u0430 \u043B\u043E\u0431\u043E\u0432\u043E\u043C", 1, 0, 1],
-          ["dropSide", "\u041D\u0430 \u0431\u043E\u043A\u043E\u0432\u044B\u0445", 1, 0, 1],
-          ["dropSize", "\u0420\u0430\u0437\u043C\u0435\u0440 \u043A\u0430\u043F\u0435\u043B\u044C", 1, 0.45, 1.6],
-          ["dropFine", "\u041C\u0435\u043B\u043A\u0438\u0435 \u043A\u0430\u043F\u043B\u0438", 1, 0, 2],
-          ["dropShine", "\u0411\u043B\u0438\u043A\u0438 \u043A\u0430\u043F\u0435\u043B\u044C", 1, 0, 2.5],
-          ["dropBend", "\u041F\u0440\u0435\u043B\u043E\u043C\u043B\u0435\u043D\u0438\u0435", 1, 0, 2],
-          ["dropRim", "\u0421\u0432\u0435\u0447\u0435\u043D\u0438\u0435 \u0443 \u043A\u0440\u0430\u044F", 1, 0, 2]
-        ]],
-        ["\u0422\u043B\u0435\u044E\u0449\u0438\u0435 \u0434\u0435\u0440\u0435\u0432\u044C\u044F", [
-          ["barkHalo", "\u041E\u0440\u0435\u043E\u043B \u0441\u0442\u0432\u043E\u043B\u043E\u0432", 1, 0, 2.5],
-          ["crownHalo", "\u041E\u0440\u0435\u043E\u043B \u043A\u0440\u043E\u043D", 1, 0, 2.5],
-          ["treeRadius", "\u0420\u0430\u0434\u0438\u0443\u0441 \u043E\u0440\u0435\u043E\u043B\u0430", 1, 0.4, 2],
-          ["barkHeat", "\u0422\u043B\u0435\u043D\u0438\u0435 \u043A\u043E\u0440\u044B", 1, 0, 2],
-          ["crownHeat", "\u0416\u0430\u0440 \u0432\u0435\u0442\u0432\u0435\u0439", 1, 0, 2],
-          ["treeSparks", "\u0418\u0441\u043A\u0440\u044B \u0434\u0435\u0440\u0435\u0432\u044C\u0435\u0432", 1, 0, 2],
-          ["treeAsh", "\u041F\u0430\u0434\u0430\u044E\u0449\u0438\u0439 \u043F\u0435\u043F\u0435\u043B", 1, 0, 2]
-        ]],
-        ["\u041F\u043B\u0430\u043C\u044F \u0438 \u0432\u043E\u0437\u0434\u0443\u0445", [
-          ["flameHalo", "\u0412\u043E\u043A\u0440\u0443\u0433 \u043F\u043B\u0430\u043C\u0435\u043D\u0438", 1, 0, 2.5],
-          ["fireNearHalo", "\u0411\u043B\u0438\u0436\u043D\u0438\u0439 \u043E\u0440\u0435\u043E\u043B", 1, 0, 2.5],
-          ["fireWideHalo", "\u0414\u0430\u043B\u044C\u043D\u0435\u0435 \u0441\u0432\u0435\u0447\u0435\u043D\u0438\u0435", 1, 0, 2.5]
-        ]],
-        ["\u0418\u0441\u043A\u0440\u044B \u0438 \u0444\u043E\u043D\u0430\u0440\u0438", [
-          ["airHalo", "\u0418\u0441\u043A\u0440\u044B \u0432 \u0432\u043E\u0437\u0434\u0443\u0445\u0435", 1, 0, 2.5],
-          ["strikeHalo", "\u0423\u0434\u0430\u0440\u044B \u043E \u0441\u0442\u0435\u043A\u043B\u043E", 1, 0, 2.5],
-          ["lampHalo", "\u041E\u0440\u0435\u043E\u043B \u0444\u043E\u043D\u0430\u0440\u0435\u0439", 1, 0, 2.5],
-          ["lampRays", "\u041B\u0443\u0447\u0438 \u0438 \u0431\u043B\u0438\u043A\u0438", 1, 0, 2.5]
-        ]]
-      ],
-      [
-        ["\u042D\u043A\u0432\u0430\u043B\u0430\u0439\u0437\u0435\u0440 \u0431\u0440\u044B\u0437\u0433", fordAudioRows],
-        ["\u041F\u043E\u043F\u0430\u0434\u0430\u043D\u0438\u0435 \u043D\u0430 \u043B\u043E\u0431\u043E\u0432\u043E\u0435", [
-          ["landing", "\u0412\u044B\u0441\u043E\u0442\u0430 \u043F\u043E\u043F\u0430\u0434\u0430\u043D\u0438\u044F", 0.26, 0.1, 0.85],
-          ["rise", "\u0421\u043A\u043E\u0440\u043E\u0441\u0442\u044C \u043F\u043E\u0434\u044A\u0451\u043C\u0430", 0.24, 0, 1.5],
-          ["fastShare", "\u0414\u043E\u043B\u044F \u0431\u044B\u0441\u0442\u0440\u044B\u0445 \u043A\u0430\u043F\u0435\u043B\u044C", 0.16, 0, 1]
-        ]],
-        ["\u0412\u0435\u0435\u0440 \u043E\u0442 \u043A\u043E\u043B\u0451\u0441", [
-          ["speed", "\u0421\u043A\u043E\u0440\u043E\u0441\u0442\u044C \u0441\u0442\u0440\u0443\u0439", 1, 0.6, 1.6],
-          ["travel", "\u0412\u0440\u0435\u043C\u044F \u0436\u0438\u0437\u043D\u0438", 1, 0.65, 1.8],
-          ["height", "\u0412\u044B\u0441\u043E\u0442\u0430", 1, 0.45, 1.6],
-          ["spread", "\u0428\u0438\u0440\u0438\u043D\u0430", 1, 0.45, 1.65],
-          ["spray", "\u0413\u0443\u0441\u0442\u043E\u0442\u0430 \u0432\u0435\u0435\u0440\u0430", 1, 0, 1.8],
-          ["mist", "\u041C\u0435\u043B\u043A\u0430\u044F \u0432\u0437\u0432\u0435\u0441\u044C", 1, 0, 3]
-        ]],
-        ["\u0421\u0432\u0435\u0442 \u0441\u043A\u0432\u043E\u0437\u044C \u0431\u0440\u044B\u0437\u0433\u0438", [
-          ["transmission", "\u041F\u0440\u043E\u0437\u0440\u0430\u0447\u043D\u043E\u0441\u0442\u044C", 0.84, 0, 1],
-          ["bend", "\u041F\u0440\u0435\u043B\u043E\u043C\u043B\u0435\u043D\u0438\u0435", 1, 0, 2],
-          ["shade", "\u0422\u0435\u043D\u0438 \u0432 \u0432\u043E\u0434\u0435", 1, 0, 2],
-          ["shine", "\u0411\u043B\u0438\u043A\u0438 \u0432\u043E\u0434\u044B", 1, 0, 2]
-        ]],
-        ["\u041F\u043E\u0432\u0435\u0440\u0445\u043D\u043E\u0441\u0442\u044C \u043B\u0443\u0436\u0438", [
-          ["reflect", "\u041E\u0442\u0440\u0430\u0436\u0435\u043D\u0438\u044F", 1, 0, 1.7],
-          ["ripple", "\u0420\u044F\u0431\u044C", 1, 0, 2.5]
-        ]],
-        ["\u041F\u0435\u0440\u0435\u0434 \u0432\u043E\u0434\u0438\u0442\u0435\u043B\u0435\u043C \xB7 \u043B\u0435\u0432\u043E\u0435 \u043A\u043E\u043B\u0435\u0441\u043E", [
-          ["driver", "\u041A\u043E\u043B\u0438\u0447\u0435\u0441\u0442\u0432\u043E \u043A\u0430\u043F\u0435\u043B\u044C", 1, 0, 2.5],
-          ["driverSize", "\u0420\u0430\u0437\u043C\u0435\u0440 \u043A\u0430\u043F\u0435\u043B\u044C", 1, 0.45, 1.85]
-        ]],
-        ["\u0412\u043E\u0434\u0430 \u043D\u0430 \u0441\u0442\u0451\u043A\u043B\u0430\u0445", [
-          ["front", "\u041D\u0430 \u043B\u043E\u0431\u043E\u0432\u043E\u043C", 1, 0, 2],
-          ["centre", "\u0414\u043E \u0446\u0435\u043D\u0442\u0440\u0430 \u0441\u0442\u0435\u043A\u043B\u0430", 1, 0, 1.65],
-          ["side", "\u041D\u0430 \u0431\u043E\u043A\u043E\u0432\u044B\u0445", 1, 0, 2],
-          ["size", "\u0420\u0430\u0437\u043C\u0435\u0440 \u0431\u0440\u044B\u0437\u0433", 1, 0.5, 1.65],
-          ["linger", "\u0418\u043D\u0435\u0440\u0446\u0438\u044F \u043A\u0430\u043F\u0435\u043B\u044C", 1, 0.5, 2],
-          ["delay", "\u0417\u0430\u0434\u0435\u0440\u0436\u043A\u0430 \u0432\u0437\u043C\u0430\u0445\u0430", 1, 0.4, 2.5]
-        ]]
-      ]
-    ];
-    const wrapDemo = { on: false, time: 0, speed: 80, depth: 1, slip: 0 };
-    const lookKey = "plus34.look.fieldGlow.v1";
-    function readFieldLook() {
-      return JSON.parse(localStorage.getItem(lookKey) ?? localStorage.getItem("plus34.look.v1"));
-    }
     const fieldStyle = { value: new T.Vector3(1, 1, 1) };
-    const fireBaseline = [{ "amount": 0.6, "density": 0.5, "scale": 1, "variation": 0.65, "glint": 1, "dustColor": "#bb9974", "dash": 0.9, "doors": 1, "windshield": 0.85, "side": 1, "spread": 0.55, "shift": 0.43, "height": 0, "seed": 7, "materialColor": "#ffffff", "reflect": 0.29, "rough": 0.96, "texture": 1.02 }, { "temp": 6500, "tint": 0, "saturation": 1, "vibrance": 0, "exposure": 0, "contrast": 1, "high": 0, "shadow": 0, "white": 0, "black": 0, "gamma": 1, "vignette": 1, "grain": 1, "curves": { "rgb": [[0, 0], [1, 1]], "r": [[0, 0], [1, 1]], "g": [[0, 0], [1, 1]], "b": [[0, 0], [1, 1]] } }, { "tail": 0.8, "brakePower": 1, "tintTail": "#ff2416", "tailReach": 1, "tailWidth": 1, "prism": 1, "wetShine": 1, "fireContrast": 1, "embers": 0.18, "firePower": 1, "spill": 1 }, { "fieldGlow": 1, "fieldFray": 1, "hitRate": 1, "hitForce": 1, "hitVariation": 0.65, "hitThreshold": 100, "roadFog": 0.6, "roadAsh": 0.54, "roadPocket": 0.86, "wrapGain": 0.2, "wrapTail": 0.4, "wrapFlow": 1.08, "wrapScale": 1.02, "wrapSides": 0.37, "wrapLift": 1.32, "wrapGate": 0.79, "wrapAmber": 1.69, "wrapAsh": 0.96 }, { "rainAmount": 0.26, "rainFront": 2, "rainSide": 2, "rainAuto": 1, "rainInterval": 4, "autoRate": 10, "autoOverlap": 0.6, "musicSync": 1, "musicGate": 0.5, "musicChance": 0.5, "sector": 24, "charge": 1.15, "bolt": 2, "width": 0.3, "forks": 1.43, "corona": 1.92, "offset": 0, "tint": "#a3e8ff", "sky": 1.5, "cabin": 0.9, "spread": 0.94, "terrain": 0.58, "wet": 0.96, "mist": 0.38, "angle": 30, "delay": 0.54, "tempo": 1.24, "decay": 0.97 }, { "beamReach": 2.1, "beamPitch": 0, "beamWidth": 1, "beamPower": 1.02, "beamTint": "#ffd9a8", "beamFocus": 1.65, "beamKick": 1.05, "beamSoft": 1.06, "beamFringe": 0.27, "beamWet": 0, "beamAir": 0.27 }, { "sparkNear": 0.57, "sparkAhead": 34, "sparkBehind": 61, "sparkEdge": 0.72, "sparkFar": 0.26, "sparkField": 1, "sparkWidth": 0.96, "sparkLight": 0.42, "sparkLength": 1.52 }, { "dialHalo": 0.48, "dialRadius": 0.58, "radioHalo": 0.14, "radioRadius": 2.5, "dropFront": 0.44, "dropSide": 1, "dropSize": 0.66, "dropFine": 0.64, "dropShine": 0.41, "dropBend": 1.07, "dropRim": 1, "barkHalo": 0.96, "crownHalo": 1, "treeRadius": 1, "barkHeat": 1, "crownHeat": 1, "treeSparks": 1, "treeAsh": 1, "flameHalo": 0, "fireNearHalo": 1, "fireWideHalo": 1, "airHalo": 0, "strikeHalo": 1, "lampHalo": 1, "lampRays": 0.2 }, { "sound": 2, "bass": 0, "lowMid": 9.5, "mid": -6.5, "presence": -18, "high": -18, "cut": 2e4, "landing": 0.43, "rise": 0, "fastShare": 0.03, "speed": 0.86, "travel": 1.24, "height": 1.42, "spread": 1.65, "spray": 1.8, "mist": 3, "transmission": 0, "bend": 0.68, "shade": 1.31, "shine": 0.51, "reflect": 1.7, "ripple": 1.99, "driver": 2.5, "driverSize": 1.24, "front": 2, "centre": 0.72, "side": 1, "size": 1.65, "linger": 0.67, "delay": 2.1 }];
-    if (fireBaseline) lookSections.forEach((section, i) => {
-      for (const [, rows] of section) for (const row of rows) row[2] = fireBaseline[i][row[0]];
-    });
-    function lookDefaults(i) {
-      const p = {};
-      for (const [, rows] of lookSections[i]) for (const [k, , v] of rows) p[k] = v;
-      if (i === 1) p.curves = fireBaseline ? JSON.parse(JSON.stringify(fireBaseline[1].curves)) : Object.fromEntries(["rgb", "r", "g", "b"].map((c) => [c, [[0, 0], [1, 1]]]));
-      return p;
-    }
-    function checkedLook(raw) {
-      if (!raw || raw.v !== 1) throw Error("\u0424\u043E\u0440\u043C\u0430\u0442 \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043A");
-      return ["dust", "grade", "lights", "wrap", "storm", "beams", "sparks", "halos", "fords"].map((key, i) => {
-        const original = raw[key], result = lookDefaults(i);
-        if (i >= 2 && original === void 0) return result;
-        for (const [, rows] of lookSections[i]) for (const [key2, , def, low, high] of rows) {
-          if (i === 3 && (key2.startsWith("hit") || key2.startsWith("road") || key2.startsWith("field")) && !Object.hasOwn(original, key2)) continue;
-          if (i === 4 && (key2 === "sector" || key2 === "charge" || key2 === "autoRate" || key2 === "autoOverlap" || key2.startsWith("music") || key2.startsWith("rain")) && !Object.hasOwn(original, key2)) continue;
-          if (i === 6 && key2 === "sparkField" && !Object.hasOwn(original, key2)) continue;
-          if (i === 8 && !Object.hasOwn(original, key2)) continue;
-          const x = original[key2];
-          if ((key2 === "musicSync" || key2 === "rainAuto") && x !== 0 && x !== 1) throw Error("\u041F\u0430\u0440\u0430\u043C\u0435\u0442\u0440 " + key2);
-          if (typeof def === "number" ? !Number.isFinite(x) || x < low || x > high : typeof x !== "string" || !/^#[0-9a-f]{6}$/i.test(x)) throw Error("\u041F\u0430\u0440\u0430\u043C\u0435\u0442\u0440 " + key2);
-          result[key2] = x;
-        }
-        if (i === 1) {
-          if (!validToneCurves(original.curves)) throw Error("\u041A\u0440\u0438\u0432\u044B\u0435");
-          result.curves = original.curves;
-        }
-        return result;
-      });
-    }
-    const [lookDust, lookGrade, lookLightSettings, lookWrap, lookStorm, lookBeams, lookSparks, lookHalos, lookFords] = (() => {
-      try {
-        return checkedLook(readFieldLook());
-      } catch {
-        return lookSections.map((_, i) => lookDefaults(i));
-      }
-    })();
+    const [lookDust, lookGrade, lookLightSettings, lookWrap, lookStorm, lookBeams, lookSparks, lookHalos, lookFords] = [{ "amount": 0.6, "density": 0.5, "scale": 1, "variation": 0.65, "glint": 1, "dustColor": "#bb9974", "dash": 0.9, "doors": 1, "windshield": 0.85, "side": 1, "spread": 0.55, "shift": 0.43, "height": 0, "seed": 7, "materialColor": "#ffffff", "reflect": 0.29, "rough": 0.96, "texture": 1.02 }, { "temp": 6500, "tint": 0, "saturation": 1, "vibrance": 0, "exposure": 0, "contrast": 1, "high": 0, "shadow": 0, "white": 0, "black": 0, "gamma": 1, "vignette": 1, "grain": 1, "curves": { "rgb": [[0, 0], [1, 1]], "r": [[0, 0], [1, 1]], "g": [[0, 0], [1, 1]], "b": [[0, 0], [1, 1]] } }, { "tail": 0.8, "brakePower": 1, "tintTail": "#ff2416", "tailReach": 1, "tailWidth": 1, "prism": 1, "wetShine": 1, "fireContrast": 1, "embers": 0.18, "firePower": 1, "spill": 1 }, { "fieldGlow": 1, "fieldFray": 1, "hitRate": 1, "hitForce": 1, "hitVariation": 0.65, "hitThreshold": 100, "roadFog": 0.6, "roadAsh": 0.54, "roadPocket": 0.86, "wrapGain": 0.2, "wrapTail": 0.4, "wrapFlow": 1.08, "wrapScale": 1.02, "wrapSides": 0.37, "wrapLift": 1.32, "wrapGate": 0.79, "wrapAmber": 1.69, "wrapAsh": 0.96 }, { "rainAmount": 0.26, "rainFront": 2, "rainSide": 2, "rainAuto": 1, "rainInterval": 4, "autoRate": 10, "autoOverlap": 0.6, "musicSync": 1, "musicGate": 0.5, "musicChance": 0.5, "sector": 24, "charge": 1.15, "bolt": 2, "width": 0.3, "forks": 1.43, "corona": 1.92, "offset": 0, "tint": "#a3e8ff", "sky": 1.5, "cabin": 0.9, "spread": 0.94, "terrain": 0.58, "wet": 0.96, "mist": 0.38, "angle": 30, "delay": 0.54, "tempo": 1.24, "decay": 0.97 }, { "beamReach": 2.1, "beamPitch": 0, "beamWidth": 1, "beamPower": 1.02, "beamTint": "#ffd9a8", "beamFocus": 1.65, "beamKick": 1.05, "beamSoft": 1.06, "beamFringe": 0.27, "beamWet": 0, "beamAir": 0.27 }, { "sparkNear": 0.57, "sparkAhead": 34, "sparkBehind": 61, "sparkEdge": 0.72, "sparkFar": 0.26, "sparkField": 1, "sparkWidth": 0.96, "sparkLight": 0.42, "sparkLength": 1.52 }, { "dialHalo": 0.48, "dialRadius": 0.58, "radioHalo": 0.14, "radioRadius": 2.5, "dropFront": 0.44, "dropSide": 1, "dropSize": 0.66, "dropFine": 0.64, "dropShine": 0.41, "dropBend": 1.07, "dropRim": 1, "barkHalo": 0.96, "crownHalo": 1, "treeRadius": 1, "barkHeat": 1, "crownHeat": 1, "treeSparks": 1, "treeAsh": 1, "flameHalo": 0, "fireNearHalo": 1, "fireWideHalo": 1, "airHalo": 0, "strikeHalo": 1, "lampHalo": 1, "lampRays": 0.2 }, { "sound": 2, "bass": 0, "lowMid": 9.5, "mid": -6.5, "presence": -18, "high": -18, "cut": 2e4, "landing": 0.43, "rise": 0, "fastShare": 0.03, "speed": 0.86, "travel": 1.24, "height": 1.42, "spread": 1.65, "spray": 1.8, "mist": 3, "transmission": 0, "bend": 0.68, "shade": 1.31, "shine": 0.51, "reflect": 1.7, "ripple": 1.99, "driver": 2.5, "driverSize": 1.24, "front": 2, "centre": 0.72, "side": 1, "size": 1.65, "linger": 0.67, "delay": 2.1 }];
     const lookBytes = new Uint8Array(256 * 4);
     const lookLut = new T.DataTexture(lookBytes, 256, 1, T.RGBAFormat, T.UnsignedByteType);
     lookLut.name = "Display curves \xB7 RGB + master";
@@ -63220,18 +62543,18 @@ ${phoneLayout ? `   vec3 through=outside+cameraScatter(uv,drops.xy+slope*.58,str
       const at = (d) => Math.max(fireStrength(d, 1), 0.86 * fireStrength(d, -1));
       return at(s) * 0.61 + at(s + 11) * 0.39;
     }
-    function paneEvents(st, seconds, attributes, demo = false) {
+    function paneEvents(st, seconds, attributes) {
       const options = wrapOptions, smooth = MathUtils.smoothstep;
-      const velocity = demo ? wrapDemo.speed / 3.6 : Math.max(0, st.u);
+      const velocity = Math.max(0, st.u);
       const events = attributes ? null : [];
       if (attributes) attributes.fill(0);
       if (!options.hitRate || !options.hitForce || velocity <= 1.2) return events;
-      const time = demo ? wrapDemo.time : st.t + fireEpoch;
+      const time = st.t + fireEpoch;
       const s = st.s + 0.53 * Math.cos(st.body);
       const fuel = fireCoverage(s);
       const early = 0.055 + 0.19 * fireCoverage(s + 68) + 0.28 * fireCoverage(s + 35);
       const carried = emberRange(s) * (early + (1 - early) * fuel);
-      const supply = demo ? 1 : (0.24 + 0.76 * paneHeat(st.s)) * Math.max(fuel, 0.34 * carried);
+      const supply = (0.24 + 0.76 * paneHeat(st.s)) * Math.max(fuel, 0.34 * carried);
       const incidence = smooth(velocity, 1.2, 5) * (0.28 + 0.72 * smooth(velocity, 5.5, 20.5));
       if (supply * incidence <= 0.035) return events;
       const ratio = Math.min(1.4, velocity * 3.6 / options.hitThreshold);
@@ -63287,7 +62610,6 @@ ${phoneLayout ? `   vec3 through=outside+cameraScatter(uv,drops.xy+slope*.58,str
         sparkBorder: { value: new T.Vector4() },
         sparkShape: { value: new T.Vector4() },
         impactVariation: { value: 0 },
-        trialClock: { value: -1 },
         centreline: { value: snowProfileMap(T, roadX) }
       };
       let sequence = 879153;
@@ -63516,7 +62838,6 @@ ${phoneLayout ? `   vec3 through=outside+cameraScatter(uv,drops.xy+slope*.58,str
    attribute vec4 paneHit;
    attribute float paneX;
    uniform float impactVariation;
-   uniform float trialClock; // negative during a real drive
    const vec3 along=vec3(1.,0.,0.);
    const vec3 upPane=vec3(0.,${cos(paneTilt)},${sin(paneTilt)});
    const vec3 outward=vec3(0.,${sin(paneTilt)},-${cos(paneTilt)});
@@ -63545,7 +62866,7 @@ ${phoneLayout ? `   vec3 through=outside+cameraScatter(uv,drops.xy+slope*.58,str
      float t=stage.x;
      if(t>1.55){hide();return;}
      float id=stage.y;
-     float supply=trialClock<0.?emberSupply(-car.z+3.):1.;
+     float supply=emberSupply(-car.z+3.);
      float gate=smoothstep(3.,11.,approach)*smoothstep(0.,.20,supply-.78*hash(id+1.));
      if(gate<.002){hide();return;}
      float side=hash(id+8.)<.59?-1.:1.;
@@ -63959,17 +63280,16 @@ ${phoneLayout ? `   vec3 through=outside+cameraScatter(uv,drops.xy+slope*.58,str
         uni.time.value = st.t + fireEpoch;
         uni.rainfall.value = rainAt(st.s) * lookStorm.rainAmount;
         weather.geometry.instanceCount = grains + Math.round(drops * uni.rainfall.value);
-        const demo = wrapDemo.on, forward = demo ? wrapDemo.speed / 3.6 : max(0, st.u);
+        const forward = max(0, st.u);
         uni.approach.value = forward;
-        uni.trialClock.value = demo ? wrapDemo.time : -1;
         const opts = wrapOptions;
         uni.impactVariation.value = opts.hitVariation;
         uni.paneClose.value = st.titleShot ? 1 : 0;
-        paneEvents(st, 0, paneData.array, demo);
+        paneEvents(st, 0, paneData.array);
         paneData.needsUpdate = true;
-        const crosswind = demo ? -wrapDemo.slip * forward * 0.65 : -1.48 * cos(st.body) - st.v;
+        const crosswind = -1.48 * cos(st.body) - st.v;
         uni.emberCross.value = T.MathUtils.clamp(crosswind / max(7, forward), -0.85, 0.85);
-        const flow = demo ? (forward + 1.6) * wrapDemo.time : trackDistance(st.s) - approachLength + uni.time.value * 1.6;
+        const flow = trackDistance(st.s) - approachLength + uni.time.value * 1.6;
         const seeds = hits.geometry.attributes.seed.array;
         for (let j = 0; j < skims; j++) {
           const k = 4 * (impactSlots + j), pitch = 60 + 16 * seeds[k + 2];
@@ -65340,7 +64660,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
     }
     const updateLanternWords = createLanternWords(T, world);
     function updateScene(st) {
-      tailUniforms.stopSignal.value = previewStops ? 1 : T.MathUtils.smoothstep(st.brake || 0, 0.045, 0.58);
+      tailUniforms.stopSignal.value = T.MathUtils.smoothstep(st.brake || 0, 0.045, 0.58);
       if (lastLantern) {
         presentLanternArc(st);
         selectLanternCurve(lanternArc.value.w > 0);
@@ -66273,7 +65593,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
         // Repeat recent arrivals across frames in case an update is skipped.
         // Their id permits exactly one audible contact per incoming fragment.
         embers: emberContacts(c, 0.085),
-        strike: storm.preview < 0 && storm.on ? storm.event : null
+        strike: storm.on ? storm.event : null
       };
     }
     function createExteriorLayer(fs, bank) {
@@ -68277,755 +67597,6 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         handbrake: 0
       };
     }
-    function createLookEditor({ signal, grid, recordChange, strikeNow, releaseStorm, trialCue, redraw, canOpen, freeze, frozen, onGrid, paused }) {
-      const el = document.createElement("aside");
-      el.className = "look-editor";
-      el.hidden = true;
-      el.lang = "ru";
-      el.dir = "ltr";
-      el.setAttribute("aria-label", "\u0420\u0435\u0434\u0430\u043A\u0442\u043E\u0440 \u043A\u0430\u0434\u0440\u0430");
-      const fordPane = 8, fordSettings = { ...lookFords };
-      const panes = [lookDust, lookGrade, lookLightSettings, lookWrap, lookStorm, lookBeams, lookSparks, lookHalos, fordSettings];
-      const glyph = {
-        close: "M6 6l12 12M6 18 18 6",
-        dock: "M4 4h16v16H4z M14 4v16 M7 12h4m-2-2 2 2-2 2",
-        stop: "M8 5v14m8-14v14",
-        play: "M6 4v16l13-8Z",
-        reset: "M4 10a8 8 0 1 1 2 8 M4 4v6h6",
-        eye: "M2 12Q12 -2 22 12Q12 26 2 12Z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z",
-        save: "M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5",
-        load: "M4 15v5h16v-5M12 15V3m-5 5 5-5 5 5",
-        arrow: "M7 10l5 5 5-5",
-        dust: "M3 7h18M3 17h18M8 4v6M16 14v6",
-        color: "M3 18C17 18 7 6 21 6M3 5v16h18"
-      };
-      const icon = (k) => '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="' + glyph[k] + '"/></svg>';
-      const btn = (id, k, name, label = "") => '<button type="button" class="lk-btn" data-look="' + id + '" title="' + name + '" aria-label="' + name + '">' + icon(k) + label + "</button>";
-      const tabs = ["\u041F\u044B\u043B\u044C \u0438 \u0441\u0430\u043B\u043E\u043D", "\u0426\u0432\u0435\u0442", "\u0424\u043E\u043D\u0430\u0440\u0438", "\u0414\u044B\u043C", "\u0413\u0440\u043E\u0437\u0430", "\u0424\u0430\u0440\u044B", "\u0418\u0441\u043A\u0440\u044B", "\u041E\u0440\u0435\u043E\u043B\u044B", "\u041B\u0443\u0436\u0438"], digits = [1, 2, 3, 5, 6, 7, 8, 9, 4];
-      const order = tabs.map((_, i) => i).sort((a, b) => digits[a] - digits[b]);
-      const switcher = (quick) => order.map((i) => {
-        const name = tabs[i], digit = digits[i];
-        return '<button type="button" class="lk-tab" data-tab="' + i + '" aria-keyshortcuts="Control+' + digit + " " + digit + '" title="' + name + " \xB7 Ctrl+" + digit + " \u0438\u043B\u0438 " + digit + '">' + (quick || i ? name : "\u0421\u0430\u043B\u043E\u043D") + "<kbd>Ctrl " + digit + "</kbd></button>";
-      }).join("");
-      const dock = document.createElement("div");
-      dock.className = "look-quick";
-      dock.dir = "ltr";
-      dock.innerHTML = switcher(true);
-      grid.append(dock);
-      el.innerHTML = `
-  <div class="lk-head">` + switcher(false) + `</div>
-  <div class="lk-tools">` + btn("freeze", "stop", "\u0421\u0442\u043E\u043F-\u043A\u0430\u0434\u0440") + btn("compare", "eye", "\u0421\u0440\u0430\u0432\u043D\u0438\u0442\u044C \u0441 \u0438\u0441\u0445\u043E\u0434\u043D\u044B\u043C \u0432\u0438\u0434\u043E\u043C \u0442\u0435\u043A\u0443\u0449\u0435\u0439 \u0432\u043A\u043B\u0430\u0434\u043A\u0438", "\u0421\u0440\u0430\u0432\u043D\u0438\u0442\u044C") + btn("dock", "dock", "\u041F\u0435\u0440\u0435\u043C\u0435\u0441\u0442\u0438\u0442\u044C \u043F\u0430\u043D\u0435\u043B\u044C") + btn("close", "close", "\u0417\u0430\u043A\u0440\u044B\u0442\u044C \xB7 Esc") + `</div>
-  <div class="lk-scroll" id="look-dust" role="region" aria-label="\u041F\u044B\u043B\u044C \u0438 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B \u0441\u0430\u043B\u043E\u043D\u0430"></div>
-  <div class="lk-scroll" id="look-grade" role="region" aria-label="\u0426\u0432\u0435\u0442\u043E\u043A\u043E\u0440\u0440\u0435\u043A\u0446\u0438\u044F"></div>
-  <div class="lk-scroll" id="look-lights" role="region" aria-label="\u0417\u0430\u0434\u043D\u0438\u0435 \u0444\u043E\u043D\u0430\u0440\u0438 \u0438 \u043F\u043E\u0436\u0430\u0440"></div>
-  <div class="lk-scroll" id="look-wrap" role="region" aria-label="\u0414\u044B\u043C \u0438 \u0443\u0434\u0430\u0440\u044B \u0443\u0433\u043E\u043B\u044C\u043A\u043E\u0432"></div>
-  <div class="lk-scroll" id="look-storm" role="region" aria-label="\u0413\u0440\u043E\u0437\u0430"></div>
-  <div class="lk-scroll" id="look-beams" role="region" aria-label="\u041F\u0435\u0440\u0435\u0434\u043D\u0438\u0435 \u0444\u0430\u0440\u044B"></div>
-  <div class="lk-scroll" id="look-sparks" role="region" aria-label="\u041B\u0435\u0442\u044F\u0449\u0438\u0435 \u0438\u0441\u043A\u0440\u044B"></div>
-  <div class="lk-scroll" id="look-halos" role="region" aria-label="\u041E\u0440\u0435\u043E\u043B\u044B \u0438 \u043A\u0430\u043F\u043B\u0438"></div>
-  <div class="lk-scroll" id="look-fords" role="region" aria-label="\u041B\u0443\u0436\u0438 \u0438 \u0431\u0440\u044B\u0437\u0433\u0438"></div>
-  <div class="lk-foot">` + btn("reset", "reset", "\u0412\u0435\u0440\u043D\u0443\u0442\u044C \u0438\u0441\u0445\u043E\u0434\u043D\u044B\u0435 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u044D\u0442\u043E\u0439 \u0432\u043A\u043B\u0430\u0434\u043A\u0438", "\u0421\u0431\u0440\u043E\u0441") + `
-  <span class="lk-status" role="status"></span>` + btn("load", "load", "\u0417\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0438\u0437 \u0444\u0430\u0439\u043B\u0430") + btn("save", "save", "\u0421\u043A\u0430\u0447\u0430\u0442\u044C \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0432\u0441\u0435\u0445 \u0432\u043A\u043B\u0430\u0434\u043E\u043A") + `
-  <input type="file" accept=".json,application/json" hidden></div>`;
-      document.body.append(el);
-      const pick = (sel) => el.querySelector(sel);
-      const action = (k) => pick('[data-look="' + k + '"]');
-      const areas = [...el.querySelectorAll(".lk-scroll")], controls = areas.map(() => []);
-      let active = 0, comparing = false, fromPause = false, refreshCurves, noticeTimer, storage = true;
-      const status = pick(".lk-status");
-      function statusText(msg) {
-        clearTimeout(noticeTimer);
-        status.textContent = msg || (storage ? "\u0410\u0432\u0442\u043E\u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u0438\u0435" : "\u0422\u043E\u043B\u044C\u043A\u043E \u0432 \u044D\u0442\u043E\u0439 \u0432\u043A\u043B\u0430\u0434\u043A\u0435");
-        if (msg) noticeTimer = setTimeout(() => statusText(), 2600);
-      }
-      let archivedSky;
-      try {
-        archivedSky = readFieldLook()?.sky;
-      } catch {
-      }
-      function serialise() {
-        return JSON.stringify({
-          v: 1,
-          dust: lookDust,
-          grade: lookGrade,
-          lights: lookLightSettings,
-          wrap: lookWrap,
-          storm: lookStorm,
-          beams: lookBeams,
-          sparks: lookSparks,
-          halos: lookHalos,
-          fords: fordSettings,
-          sky: archivedSky
-        });
-      }
-      function save() {
-        try {
-          localStorage.setItem(lookKey, serialise());
-          storage = true;
-        } catch {
-          storage = false;
-        }
-        statusText(storage ? "\u0421\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u043E" : "");
-      }
-      function showComparison(yes) {
-        comparing = yes;
-        const control = action("compare");
-        control.title = yes ? "\u0412\u0435\u0440\u043D\u0443\u0442\u044C \u043F\u0440\u0430\u0432\u043A\u0438" : "\u0421\u0440\u0430\u0432\u043D\u0438\u0442\u044C \u0441 \u0438\u0441\u0445\u043E\u0434\u043D\u044B\u043C \u0432\u0438\u0434\u043E\u043C \u0442\u0435\u043A\u0443\u0449\u0435\u0439 \u0432\u043A\u043B\u0430\u0434\u043A\u0438";
-        control.setAttribute("aria-pressed", String(yes));
-        control.innerHTML = icon("eye") + (yes ? "\u0418\u0441\u0445\u043E\u0434\u043D\u0438\u043A" : "\u0421\u0440\u0430\u0432\u043D\u0438\u0442\u044C");
-        if (active === 4) {
-          storm.compare = yes;
-          redraw();
-          return;
-        }
-        if (active === fordPane) {
-          Object.assign(lookFords, yes ? lookDefaults(fordPane) : fordSettings);
-          redraw();
-          return;
-        }
-        if (active === 3) {
-          fieldStyle.value.z = yes ? 0 : 1;
-          redraw();
-          return;
-        }
-        const state = panes[active];
-        if (yes) {
-          const current = { ...state };
-          if (active === 5) Object.assign(state, lookDefaults(5), presets[5][0][1]);
-          else if (active === 6) state.sparkLight = 0;
-          else Object.assign(state, lookDefaults(active));
-          if (!active) state.amount = 0;
-          if (active === 2) Object.assign(state, { tail: 0, brakePower: 0, fireContrast: 0, spill: 0 });
-          try {
-            syncLook();
-          } finally {
-            Object.assign(state, current);
-          }
-        } else syncLook();
-        redraw();
-      }
-      function changed() {
-        if (comparing) showComparison(false);
-        Object.assign(lookFords, fordSettings);
-        recordChange();
-        syncLook();
-        stormTime();
-        redraw();
-        save();
-      }
-      function format(v, unit) {
-        if (unit === " \u0434\u0411") return (v > 0 ? "+" : "") + String(v).replace(".", ",") + unit;
-        if (unit === "%") return Math.round(v * 100) + "%";
-        if (unit === "\xB0") return (v > 0 ? "+" : "") + String(v).replace(".", ",") + unit;
-        return (unit === "\xD7" || unit === " EV" || unit === " \u0441" ? v.toFixed(2).replace(".", ",") : v) + unit;
-      }
-      const presets = [
-        [["\u0427\u0438\u0441\u0442\u043E", { amount: 0 }], ["\u041B\u0451\u0433\u043A\u0430\u044F", { amount: 0.6 }], ["\u041F\u0435\u043F\u0435\u043B", { amount: 1.55, density: 0.78, variation: 0.85, spread: 0.83, scale: 1.28, glint: 1.23, dustColor: "#b9ada1", seed: 25 }]],
-        [["\u041D\u0435\u0439\u0442\u0440\u0430\u043B\u044C\u043D\u043E", {}], ["\u041A\u0438\u043D\u043E", { temp: 6850, contrast: 1.08, saturation: 0.91, shadow: 0.08, black: 0.2, high: -0.2, grain: 1.3 }], ["\u041D\u043E\u0447\u044C", { temp: 4950, saturation: 0.84, shadow: -0.15, exposure: -0.25, vignette: 1.22 }]],
-        [
-          ["\u041C\u044F\u0433\u043A\u043E", { tail: 0.64, brakePower: 0.74, tailWidth: 1.3, prism: 0.5, fireContrast: 0.5, embers: 0.35 }],
-          ["\u041A\u043E\u043D\u0442\u0440\u0430\u0441\u0442", { fireContrast: 1.56, embers: 0.06, prism: 1.21, wetShine: 1.38, spill: 1.26 }],
-          ["\u0423\u0433\u043B\u0438", { tail: 0.85, brakePower: 1.18, fireContrast: 2, embers: 0, firePower: 0.68, spill: 0.69 }]
-        ],
-        [
-          ["\u041C\u044F\u0433\u043A\u043E", { wrapGain: 0.63, wrapTail: 0.33, wrapScale: 1.28, wrapAsh: 0.7, wrapAmber: 0.78 }],
-          ["\u0421\u0442\u0430\u043D\u0434\u0430\u0440\u0442", {}],
-          ["\u041F\u043B\u043E\u0442\u043D\u043E", { wrapGain: 1.52, wrapTail: 0.84, wrapScale: 0.88, wrapSides: 1.26, wrapLift: 1.19, wrapGate: 1.2 }]
-        ],
-        [
-          ["\u0412\u0434\u0430\u043B\u0438", { bolt: 0.76, width: 0.7, forks: 0.55, corona: 0.75, sky: 0.85, cabin: 0.44, terrain: 0.52, mist: 0.62, tint: "#c0d8ed", decay: 0.7 }],
-          ["\u0411\u0438\u0440\u044E\u0437\u0430", {}],
-          ["\u0412\u0431\u043B\u0438\u0437\u0438", { bolt: 1.25, width: 1.28, forks: 1.42, corona: 1.18, sky: 1.12, cabin: 1.22, terrain: 1.21, mist: 1.14, tint: "#c9f1ff", decay: 0.66 }]
-        ],
-        [
-          ["\u041F\u0440\u0435\u0436\u043D\u0438\u0435", { beamReach: 1, beamPitch: 0, beamFocus: 0, beamFringe: 0, beamWet: 1, beamAir: 1 }],
-          ["\u0428\u043E\u0441\u0441\u0435", {}],
-          ["\u0412 \u0434\u044B\u043C\u0443", { beamReach: 1.28, beamPitch: -0.1, beamWidth: 1.16, beamFocus: 0.75, beamAir: 0.4, beamWet: 0.65, beamSoft: 1.3, beamTint: "#ffd29d" }]
-        ],
-        [
-          ["\u0420\u0435\u0434\u043A\u0438\u0435", { sparkNear: 0.42, sparkFar: 0.02, sparkAhead: 30, sparkBehind: 14, sparkWidth: 0.65, sparkLight: 0.86, sparkLength: 0.74 }],
-          ["\u0412\u0435\u0442\u0435\u0440", {}],
-          ["\u0428\u043A\u0432\u0430\u043B", { sparkNear: 1.42, sparkFar: 0.15, sparkAhead: 78, sparkBehind: 46, sparkEdge: 0.88, sparkWidth: 1, sparkLight: 1.16, sparkLength: 1.35 }]
-        ],
-        [
-          ["\u0421\u0434\u0435\u0440\u0436\u0430\u043D\u043D\u043E", {
-            dialHalo: 0.47,
-            dialRadius: 0.8,
-            radioHalo: 0.55,
-            radioRadius: 0.77,
-            dropShine: 0.64,
-            dropRim: 0.59,
-            crownHalo: 0.52,
-            barkHalo: 0.62,
-            treeRadius: 0.84,
-            flameHalo: 0.74,
-            fireNearHalo: 0.76,
-            fireWideHalo: 0.52,
-            airHalo: 0.61,
-            strikeHalo: 0.71,
-            lampHalo: 0.75,
-            lampRays: 0.64
-          }],
-          ["\u0421\u0442\u0430\u043D\u0434\u0430\u0440\u0442", {}],
-          ["\u041C\u044F\u0433\u043A\u0438\u0439 \u0441\u0432\u0435\u0442", {
-            dialHalo: 0.85,
-            dialRadius: 1.55,
-            radioHalo: 0.82,
-            radioRadius: 1.45,
-            dropShine: 1.13,
-            dropRim: 1.16,
-            crownHalo: 1.12,
-            barkHalo: 1.15,
-            treeRadius: 1.2,
-            fireNearHalo: 0.93,
-            fireWideHalo: 1.22,
-            lampHalo: 1.14,
-            lampRays: 0.86
-          }]
-        ],
-        [
-          ["\u041B\u0451\u0433\u043A\u0438\u0435", {
-            speed: 1.04,
-            driver: 0.74,
-            driverSize: 0.89,
-            travel: 0.88,
-            height: 0.8,
-            spread: 0.88,
-            spray: 0.68,
-            mist: 0.65,
-            transmission: 0.94,
-            bend: 0.64,
-            shade: 0.76,
-            front: 0.63,
-            centre: 0.74,
-            side: 0.7,
-            size: 0.85
-          }],
-          ["\u0421\u0442\u0430\u043D\u0434\u0430\u0440\u0442", {}],
-          ["\u041C\u043E\u0449\u043D\u044B\u0435", {
-            speed: 0.94,
-            driver: 1.33,
-            driverSize: 1.08,
-            travel: 1.14,
-            height: 1.09,
-            spread: 1.18,
-            spray: 1.24,
-            mist: 1.26,
-            transmission: 0.77,
-            bend: 1.12,
-            shade: 1.08,
-            front: 1.26,
-            centre: 1.18,
-            side: 1.26,
-            size: 1.08
-          }]
-        ]
-      ];
-      function refresh(i) {
-        for (const set of controls[i]) set();
-        if (i === 1) refreshCurves();
-      }
-      function row(parent, i, [key2, label, initial, low, high, step = 0.01, unit = "%"], state = panes[i], onChange = changed) {
-        if (key2 === "musicSync" || key2 === "rainAuto") {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.id = "look-" + key2;
-          b.className = "lk-btn lk-music";
-          const paint2 = () => {
-            b.setAttribute("aria-pressed", String(!!state[key2]));
-            b.textContent = label + " \xB7 " + (state[key2] ? "\u0412\u043A\u043B." : "\u0412\u044B\u043A\u043B.");
-          };
-          b.onclick = () => {
-            state[key2] = 1 - state[key2];
-            paint2();
-            onChange();
-          };
-          parent.append(b);
-          controls[i].push(paint2);
-          paint2();
-          return;
-        }
-        const colour = typeof initial === "string";
-        const logCut = i === fordPane && key2 === "cut";
-        const wrap = document.createElement("div");
-        wrap.className = "lk-line" + (colour ? " lk-colour" : "");
-        const name = document.createElement("label"), input = document.createElement("input"), value = document.createElement("button");
-        const prefix = state === wrapDemo ? "wrap" : i === fordPane ? "ford" : i === 4 && (key2 === "tint" || key2 === "spread") ? "storm" : "";
-        input.id = "look-" + (prefix ? prefix + key2[0].toUpperCase() + key2.slice(1) : key2);
-        name.htmlFor = input.id;
-        name.textContent = label;
-        value.className = "lk-number";
-        value.type = "button";
-        value.title = "\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C \xAB" + label + "\xBB";
-        value.setAttribute("aria-label", value.title);
-        const reset = () => {
-          state[key2] = initial;
-          paint();
-          onChange();
-        };
-        value.onclick = reset;
-        if (colour) {
-          input.type = "color";
-        } else {
-          Object.assign(input, logCut ? { type: "range", min: 0, max: 400, step: 1 } : { type: "range", min: low, max: high, step });
-          input.style.setProperty("--lk-home", 100 * (initial - low) / (high - low) + "%");
-          input.ondblclick = reset;
-        }
-        function paint() {
-          const x = state[key2];
-          const pos = logCut ? Math.log(x / low) / Math.log(high / low) : 0;
-          input.value = logCut ? Math.round(pos * 400) : x;
-          value.textContent = colour ? x.toUpperCase() : logCut ? x === high ? "\u0412\u044B\u043A\u043B." : x >= 1e3 ? String(x / 1e3).replace(".", ",") + " \u043A\u0413\u0446" : x + " \u0413\u0446" : format(x, unit);
-          value.classList.toggle("lk-new", x !== initial);
-          if (!colour) {
-            const level = 100 * (logCut ? pos : (x - low) / (high - low));
-            const home = low < 0 || key2 === "temp" ? 100 * (initial - low) / (high - low) : 0;
-            input.style.setProperty("--lk-low", Math.min(level, home) + "%");
-            input.style.setProperty("--lk-high", Math.max(level, home) + "%");
-            input.setAttribute("aria-valuetext", value.textContent);
-            input.title = label + " \xB7 " + value.textContent;
-          }
-        }
-        input.oninput = () => {
-          const v = Number(input.value);
-          if (logCut) {
-            const hz = low * (high / low) ** (v / 400);
-            const hzStep = hz < 500 ? 1 : hz < 1e3 ? 5 : hz < 5e3 ? 10 : 50;
-            state[key2] = Math.round(hz / hzStep) * hzStep;
-          } else state[key2] = colour ? input.value : v;
-          paint();
-          onChange();
-        };
-        wrap.append(name, input, value);
-        parent.append(wrap);
-        controls[i].push(paint);
-        paint();
-      }
-      lookSections.forEach((sections, i) => {
-        const bar = document.createElement("div");
-        bar.className = "lk-styles";
-        areas[i].append(bar);
-        for (const [name, settings] of presets[i]) {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.textContent = name;
-          b.title = "\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C " + ["\u0432\u0430\u0440\u0438\u0430\u043D\u0442 \u043F\u044B\u043B\u0438", "\u0446\u0432\u0435\u0442\u043E\u043A\u043E\u0440\u0440\u0435\u043A\u0446\u0438\u044E", "\u0441\u0432\u0435\u0442", "\u0432\u0430\u0440\u0438\u0430\u043D\u0442 \u0434\u044B\u043C\u0430", "\u0432\u0430\u0440\u0438\u0430\u043D\u0442 \u0433\u0440\u043E\u0437\u044B", "\u0432\u0430\u0440\u0438\u0430\u043D\u0442 \u0444\u0430\u0440", "\u0432\u0430\u0440\u0438\u0430\u043D\u0442 \u0438\u0441\u043A\u0440", "\u0432\u0430\u0440\u0438\u0430\u043D\u0442 \u043E\u0440\u0435\u043E\u043B\u043E\u0432", "\u0431\u0440\u044B\u0437\u0433\u0438"][i] + " \xAB" + name + "\xBB";
-          b.onclick = () => {
-            const p = lookDefaults(i);
-            if (!i) for (const [k] of sections.at(-1)[1]) p[k] = panes[i][k];
-            if (i === 3) {
-              for (const k of Object.keys(p)) if (k.startsWith("hit") || k.startsWith("road") || k.startsWith("field")) p[k] = panes[i][k];
-            }
-            if (i === 4) {
-              for (const k of Object.keys(p)) if (k.startsWith("auto") || k.startsWith("music") || k.startsWith("rain")) p[k] = lookStorm[k];
-            }
-            if (i === 7) for (const k of ["dropFront", "dropSide", "dropSize", "dropFine", "dropBend", "barkHeat", "crownHeat", "treeSparks", "treeAsh"]) p[k] = panes[i][k];
-            if (i === fordPane) {
-              for (const k of ["landing", "rise", "fastShare", "delay", "linger", "reflect", "ripple"]) p[k] = fordSettings[k];
-              for (const [k] of fordAudioRows) p[k] = fordSettings[k];
-            }
-            Object.assign(panes[i], p, settings);
-            refresh(i);
-            changed();
-          };
-          bar.append(b);
-        }
-        if (i === 6) bar.insertAdjacentHTML(
-          "afterend",
-          '<p class="lk-tip">\u0420\u0430\u0441\u0441\u0442\u043E\u044F\u043D\u0438\u044F \u043E\u0442\u0441\u0447\u0438\u0442\u044B\u0432\u0430\u044E\u0442\u0441\u044F \u0432\u0434\u043E\u043B\u044C \u0434\u043E\u0440\u043E\u0433\u0438. \u0423\u0434\u0430\u0440\u044B \u043E \u0441\u0442\u0435\u043A\u043B\u043E \u0438 \u043E\u0431\u0442\u0435\u043A\u0430\u043D\u0438\u0435 \u043D\u0430\u0441\u0442\u0440\u0430\u0438\u0432\u0430\u044E\u0442\u0441\u044F \u0432\u043E \u0432\u043A\u043B\u0430\u0434\u043A\u0435 \xAB\u0414\u044B\u043C\xBB.</p>'
-        );
-        if (i === fordPane && launch?.puddlePreview && !phoneLayout) bar.insertAdjacentHTML(
-          "afterend",
-          '<p class="lk-tip"><b>W</b> \u2014 \u0440\u0430\u0437\u0433\u043E\u043D \xB7 <b>R</b> \u2014 \u043F\u043E\u0432\u0442\u043E\u0440 \u0437\u0430 40 \u043C \u0434\u043E \u043B\u0443\u0436\u0438.</p>'
-        );
-        if (i === 2) bar.insertAdjacentHTML(
-          "afterend",
-          '<button type="button" class="lk-btn" data-look="street" aria-pressed="true" title="\u0411\u0435\u043B\u044B\u0435 \u043B\u0430\u043C\u043F\u044B \u0438 \u0431\u043B\u0438\u043A\u0438 \u043D\u0430 \u0441\u0442\u0435\u043A\u043B\u0435 \u0431\u0435\u0437 \u043E\u0441\u0432\u0435\u0449\u0435\u043D\u0438\u044F \u0434\u043E\u0440\u043E\u0433\u0438">\u0411\u0435\u043B\u044B\u0435 \u043E\u0433\u043E\u043D\u044C\u043A\u0438 \xB7 \u0412\u043A\u043B.</button><button type="button" class="lk-btn" data-look="brake" aria-pressed="false" title="\u041E\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043A\u0430\u0434\u0440 \u0438 \u0432\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0441\u0442\u043E\u043F-\u0441\u0438\u0433\u043D\u0430\u043B\u044B \u0432 \u0437\u0435\u0440\u043A\u0430\u043B\u0430\u0445">\u0422\u0435\u0441\u0442 \u0441\u0442\u043E\u043F-\u0441\u0438\u0433\u043D\u0430\u043B\u043E\u0432</button>'
-        );
-        if (i === 4) bar.insertAdjacentHTML(
-          "afterend",
-          '<div class="lk-storm"><div><button type="button" class="lk-btn" data-look="storm"></button><button type="button" class="lk-btn" data-look="strike"></button><button type="button" class="lk-btn" data-look="strikeInstant" aria-keyshortcuts="0" title="\u0423\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0439 0, \u0447\u0442\u043E\u0431\u044B \u0443\u0441\u0438\u043B\u0438\u0442\u044C \u0440\u0430\u0437\u0440\u044F\u0434 \u0438 \u0432\u044B\u0440\u0430\u0441\u0442\u0438\u0442\u044C \u0432\u0435\u0442\u0432\u0438">\u0423\u0434\u0430\u0440 \xB7 0</button>' + btn("strikeRestart", "reset", "\u041D\u0430\u0447\u0430\u0442\u044C \u043F\u0440\u043E\u0431\u0443 \u0437\u0430\u043D\u043E\u0432\u043E") + '</div><div><input id="look-stormTime" aria-label="\u0412\u0440\u0435\u043C\u044F \u043F\u0440\u043E\u0431\u044B \u0432 \u0441\u0435\u043A\u0443\u043D\u0434\u0430\u0445" type="range" min="0" step=".01" value="0"><span class="lk-time"></span></div><div><button type="button" class="lk-btn" data-look="strikePause"></button><button type="button" class="lk-btn" data-look="strikePeak" title="\u041E\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043F\u0440\u043E\u0431\u0443 \u043D\u0430 \u043F\u0438\u043A\u0435 \u0440\u0430\u0437\u0440\u044F\u0434\u0430">\u041F\u0438\u043A</button><button type="button" class="lk-btn" data-look="strikeNormal" title="\u041E\u0431\u044B\u0447\u043D\u0430\u044F \u0441\u043A\u043E\u0440\u043E\u0441\u0442\u044C \u043F\u0440\u043E\u0431\u044B">1\xD7</button><button type="button" class="lk-btn" data-look="strikeSlow" title="\u0417\u0430\u043C\u0435\u0434\u043B\u0438\u0442\u044C \u043F\u0440\u043E\u0431\u0443 \u0432 \u0447\u0435\u0442\u044B\u0440\u0435 \u0440\u0430\u0437\u0430">\xBC\xD7</button></div></div>'
-        );
-        if (i === 3) {
-          const preview = document.createElement("details");
-          preview.open = false;
-          preview.className = "lk-wrap-demo";
-          preview.innerHTML = "<summary>\u041F\u0440\u043E\u0432\u0435\u0440\u043A\u0430 \u043D\u0430 \u043C\u0435\u0441\u0442\u0435" + icon("arrow") + '</summary><div class="lk-wrap-actions">' + btn("wrap", "play", "\u041F\u0440\u043E\u0431\u043D\u044B\u0439 \u043F\u0440\u043E\u0435\u0437\u0434", "\u041F\u0440\u043E\u0431\u043D\u044B\u0439 \u043F\u0440\u043E\u0435\u0437\u0434") + btn("wrapRestart", "reset", "\u041D\u0430\u0447\u0430\u0442\u044C \u043F\u0440\u043E\u0431\u043D\u044B\u0439 \u043F\u0440\u043E\u0435\u0437\u0434 \u0437\u0430\u043D\u043E\u0432\u043E", "\u0417\u0430\u043D\u043E\u0432\u043E") + "</div>";
-          areas[i].append(preview);
-          action("wrap").setAttribute("aria-pressed", "false");
-          for (const spec of [["speed", "\u0421\u043A\u043E\u0440\u043E\u0441\u0442\u044C", 80, 0, 180, 1, " \u043A\u043C/\u0447"], ["depth", "\u041F\u043E\u0433\u0440\u0443\u0436\u0435\u043D\u0438\u0435", 1, 0, 1], ["slip", "\u0417\u0430\u043D\u043E\u0441", 0, -1, 1]])
-            row(preview, i, spec, wrapDemo, redraw);
-          const speeds = document.createElement("div");
-          speeds.className = "lk-wrap-actions lk-speeds";
-          speeds.setAttribute("role", "group");
-          speeds.setAttribute("aria-label", "\u0421\u0440\u0430\u0432\u043D\u0438\u0442\u044C \u0443\u0434\u0430\u0440\u044B \u043D\u0430 \u0440\u0430\u0437\u043D\u044B\u0445 \u0441\u043A\u043E\u0440\u043E\u0441\u0442\u044F\u0445");
-          for (const speed of [20, 50, 110]) {
-            const b = document.createElement("button");
-            b.type = "button";
-            b.className = "lk-btn";
-            b.textContent = speed + " \u043A\u043C/\u0447";
-            b.dataset.hitSpeed = speed;
-            b.title = "\u0417\u0430\u043F\u0443\u0441\u0442\u0438\u0442\u044C \u043F\u0440\u043E\u0431\u0443 \u043D\u0430 " + b.textContent;
-            b.onclick = () => {
-              wrapDemo.speed = speed;
-              refresh(3);
-              testWrap(true);
-            };
-            speeds.append(b);
-          }
-          preview.append(speeds);
-        }
-        for (const [label, rows] of sections) {
-          const group2 = document.createElement("details");
-          group2.open = true;
-          if (rows[0]?.[0] === "hitRate") group2.className = "lk-hits";
-          group2.innerHTML = "<summary>" + label + icon("arrow") + "</summary>";
-          areas[i].append(group2);
-          if (!rows.length) refreshCurves = makeToneCurves(group2, lookGrade, changed);
-          else for (const spec of rows) row(group2, i, spec);
-          if (rows === fordAudioRows) {
-            group2.classList.add("lk-ford-eq");
-            const flat = document.createElement("button");
-            flat.type = "button";
-            flat.id = "fordFlat";
-            flat.className = "lk-btn lk-music";
-            flat.textContent = "\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C \u0442\u043E\u043B\u044C\u043A\u043E \u044D\u043A\u0432\u0430\u043B\u0430\u0439\u0437\u0435\u0440";
-            flat.onclick = () => {
-              for (const [k, , def] of fordAudioRows) if (k !== "sound") fordSettings[k] = def;
-              refresh(i);
-              changed();
-            };
-            group2.append(flat);
-          }
-          if (rows[0]?.[0] === "dialHalo") group2.insertAdjacentHTML(
-            "beforeend",
-            '<p class="lk-tip">\u0417\u0434\u0435\u0441\u044C \u043C\u0435\u043D\u044F\u0435\u0442\u0441\u044F \u0442\u043E\u043B\u044C\u043A\u043E \u0440\u0430\u0441\u0441\u0435\u044F\u043D\u043D\u044B\u0439 \u0441\u0432\u0435\u0442. \u0426\u0438\u0444\u0440\u044B, \u0441\u0442\u0440\u0435\u043B\u043A\u0438 \u0438 \u043A\u043D\u043E\u043F\u043A\u0438 \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u044E\u0442 \u0441\u0432\u043E\u044E \u044F\u0440\u043A\u043E\u0441\u0442\u044C.</p>'
-          );
-          if (rows[0]?.[0] === "barkHalo") group2.insertAdjacentHTML(
-            "beforeend",
-            '<p class="lk-tip">\u041A\u0440\u043E\u043D\u044B \u0443 \u0434\u043E\u0440\u043E\u0433\u0438 \u0432\u0438\u0434\u043D\u044B \u043D\u0430 \u043F\u043E\u0434\u044A\u0435\u0437\u0434\u0435 \u043A \u043E\u0442\u043C\u0435\u0442\u043A\u0430\u043C 250, 824 \u0438 1 772 \u043C. \u041E\u0441\u0442\u0430\u043D\u043E\u0432\u0438 \u043A\u0430\u0434\u0440, \u0447\u0442\u043E\u0431\u044B \u043D\u0430\u0441\u0442\u0440\u043E\u0438\u0442\u044C \u0441\u0432\u0435\u0442 \u043D\u0430 \u0432\u0435\u0442\u0432\u044F\u0445.</p>'
-          );
-          if (rows[0]?.[0] === "flameHalo") group2.insertAdjacentHTML(
-            "beforeend",
-            '<p class="lk-tip">\u0411\u043B\u0438\u0436\u043D\u0438\u0439 \u0438 \u0434\u0430\u043B\u044C\u043D\u0438\u0439 \u043E\u0440\u0435\u043E\u043B\u044B \u0441\u043E\u0431\u0438\u0440\u0430\u044E\u0442 \u0441\u0432\u0435\u0442 \u0432\u0441\u0435\u0445 \u0433\u043E\u0440\u044F\u0447\u0438\u0445 \u0442\u043E\u0447\u0435\u043A \u0437\u0430 \u0441\u0442\u0435\u043A\u043B\u043E\u043C. \u041E\u0440\u0435\u043E\u043B \u043C\u043E\u043B\u043D\u0438\u0438 \u0440\u0435\u0433\u0443\u043B\u0438\u0440\u0443\u0435\u0442\u0441\u044F \u0432 \xAB\u0413\u0440\u043E\u0437\u0435\xBB.</p>'
-          );
-          if (rows[0]?.[0] === "rainAmount") group2.insertAdjacentHTML(
-            "beforeend",
-            '<p class="lk-tip">\u0422\u0440\u0438 \u043F\u043E\u043B\u0437\u0443\u043D\u043A\u0430 \u0440\u0430\u0431\u043E\u0442\u0430\u044E\u0442 \u043D\u0435\u0437\u0430\u0432\u0438\u0441\u0438\u043C\u043E. \u0429\u0451\u0442\u043A\u0438 \u0440\u0435\u0430\u0433\u0438\u0440\u0443\u044E\u0442 \u043D\u0430 \u0434\u043E\u0436\u0434\u044C \u043D\u0430 \u043B\u043E\u0431\u043E\u0432\u043E\u043C \u0438 \u0441\u043A\u043E\u0440\u043E\u0441\u0442\u044C. \u0418\u043D\u0442\u0435\u0440\u0432\u0430\u043B \u0443\u043A\u0430\u0437\u0430\u043D \u0434\u043B\u044F \u0441\u0442\u043E\u044F\u043D\u043A\u0438 \u043D\u0430 \u0441\u0442\u0430\u0440\u0442\u0435 \u043F\u0440\u0438 100% \u043D\u0430 \u043B\u043E\u0431\u043E\u0432\u043E\u043C. \u0412\u0437\u043C\u0430\u0445 \u0432\u0440\u0443\u0447\u043D\u0443\u044E \u2014 E. \u0420\u0430\u0437\u043C\u0435\u0440 \u0438 \u0431\u043B\u0438\u043A\u0438 \u043A\u0430\u043F\u0435\u043B\u044C \u2014 \u0432 \xAB\u041E\u0440\u0435\u043E\u043B\u0430\u0445\xBB.</p>'
-          );
-          if (i === fordPane && rows[0][0] === "landing") group2.insertAdjacentHTML(
-            "beforeend",
-            '<p class="lk-tip">\u0427\u0435\u043C \u043D\u0438\u0436\u0435 \u0432\u044B\u0441\u043E\u0442\u0430, \u0442\u0435\u043C \u0431\u043B\u0438\u0436\u0435 \u043A \u0449\u0451\u0442\u043A\u0430\u043C \u043F\u043E\u043F\u0430\u0434\u0430\u0435\u0442 \u0432\u043E\u0434\u0430. \u041C\u0435\u0434\u043B\u0435\u043D\u043D\u044B\u0435 \u043A\u0430\u043F\u043B\u0438 \u0434\u043E\u043B\u044C\u0448\u0435 \u043E\u0441\u0442\u0430\u044E\u0442\u0441\u044F \u0432 \u0437\u043E\u043D\u0435 \u0432\u0437\u043C\u0430\u0445\u0430.</p>'
-          );
-          if (i === fordPane && rows[0][0] === "transmission") group2.insertAdjacentHTML(
-            "beforeend",
-            '<p class="lk-tip">\u0427\u0435\u043C \u0432\u044B\u0448\u0435 \u043F\u0440\u043E\u0437\u0440\u0430\u0447\u043D\u043E\u0441\u0442\u044C, \u0442\u0435\u043C \u043B\u0443\u0447\u0448\u0435 \u0432\u0438\u0434\u0435\u043D \u043E\u0433\u043E\u043D\u044C \u0437\u0430 \u0432\u0435\u0435\u0440\u043E\u043C \u0432\u043E\u0434\u044B.</p>'
-          );
-          if (rows[0]?.[0] === "autoRate") group2.insertAdjacentHTML(
-            "beforeend",
-            '<p class="lk-tip">\u041D\u0430\u043B\u043E\u0436\u0435\u043D\u0438\u0435 \u2014 \u0448\u0430\u043D\u0441 \u0432\u0442\u043E\u0440\u043E\u0433\u043E \u0440\u0430\u0437\u0440\u044F\u0434\u0430, \u043F\u043E\u043A\u0430 \u0433\u0430\u0441\u043D\u0435\u0442 \u043F\u0435\u0440\u0432\u044B\u0439. \u041F\u0440\u0438 \u0447\u0430\u0441\u0442\u043E\u0442\u0435 0 \u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442 \u0442\u043E\u043B\u044C\u043A\u043E \u043A\u043B\u0430\u0432\u0438\u0448\u0430 0.</p>'
-          );
-          if (rows[0]?.[0] === "musicSync") group2.insertAdjacentHTML(
-            "beforeend",
-            '<p class="lk-tip">\u041F\u0435\u0440\u0432\u044B\u0439 \u0441\u0438\u043B\u044C\u043D\u044B\u0439 \u0431\u0430\u0441 \u0438\u043B\u0438 \u0441\u043A\u0430\u0447\u043E\u043A \u0433\u0440\u043E\u043C\u043A\u043E\u0441\u0442\u0438 \u043F\u043E\u0441\u043B\u0435 \u0437\u0430\u0442\u0438\u0448\u044C\u044F \u0432\u0441\u0435\u0433\u0434\u0430 \u0432\u044B\u0437\u044B\u0432\u0430\u0435\u0442 \u043C\u043E\u043B\u043D\u0438\u044E. \u0427\u0435\u043C \u0432\u044B\u0448\u0435 \u043F\u043E\u0440\u043E\u0433, \u0442\u0435\u043C \u0441\u0438\u043B\u044C\u043D\u0435\u0435 \u043D\u0443\u0436\u0435\u043D \u0430\u043A\u0446\u0435\u043D\u0442. \u041E\u0431\u044B\u0447\u043D\u0430\u044F \u0433\u0440\u043E\u0437\u0430 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0430\u0435\u0442\u0441\u044F.</p>'
-          );
-          if (rows[0]?.[0] === "fieldGlow") group2.insertAdjacentHTML(
-            "beforeend",
-            '<p class="lk-tip">\u041D\u0430 \u043F\u0435\u0440\u0432\u044B\u0445 50 \u043C \u0432\u0435\u0442\u0435\u0440 \u0440\u0430\u0437\u043D\u043E\u0441\u0438\u0442 \u0434\u044B\u043C \u043F\u043E\u043F\u0435\u0440\u0451\u043A \u0434\u043E\u0440\u043E\u0433\u0438. \xAB\u0421\u0440\u0430\u0432\u043D\u0438\u0442\u044C\xBB \u0432\u0435\u0440\u043D\u0451\u0442 \u043F\u0440\u0435\u0436\u043D\u0438\u0439 \u0434\u0430\u043B\u044C\u043D\u0438\u0439 \u0434\u044B\u043C \u043D\u0430 \u0442\u043E\u043C \u0436\u0435 \u043A\u0430\u0434\u0440\u0435.</p>'
-          );
-          if (rows[0]?.[0] === "roadFog") group2.insertAdjacentHTML(
-            "beforeend",
-            '<p class="lk-tip">\xAB\u041F\u043B\u043E\u0442\u043D\u044B\u0435 \u0443\u0447\u0430\u0441\u0442\u043A\u0438\xBB \u0440\u0435\u0433\u0443\u043B\u0438\u0440\u0443\u044E\u0442 \u0437\u0430\u0432\u0435\u0441\u0443 \u043F\u0435\u0440\u0435\u0434 \u043B\u0435\u0441\u043E\u043C \u0438 \u0441\u043A\u043E\u043F\u043B\u0435\u043D\u0438\u044F \u0434\u044B\u043C\u0430 \u0438 \u043F\u0435\u043F\u043B\u0430 \u0434\u0430\u043B\u044C\u0448\u0435 \u043F\u043E \u0442\u0440\u0430\u0441\u0441\u0435.</p>'
-          );
-        }
-      });
-      const scrub = pick("#look-stormTime"), readout = pick(".lk-time");
-      let stormRate = 1, stormHeld = false;
-      function stormTime() {
-        const end = storm.until;
-        if (storm.preview > end) storm.preview = end;
-        const time = Math.max(0, storm.preview);
-        const limit = end.toFixed(2);
-        if (scrub.max !== limit) scrub.max = limit;
-        scrub.value = time.toFixed(2);
-        readout.textContent = (scrub.valueAsNumber.toFixed(2) + " / " + limit + " \u0441").replaceAll(".", ",");
-      }
-      function stormLabel() {
-        const playing = storm.preview >= 0;
-        const toggle = action("storm"), play = action("strike"), pause = action("strikePause");
-        toggle.setAttribute("aria-pressed", String(storm.on));
-        toggle.textContent = "\u041C\u043E\u043B\u043D\u0438\u044F \xB7 " + (storm.on ? "\u0412\u043A\u043B." : "\u0412\u044B\u043A\u043B.");
-        play.disabled = scrub.disabled = action("strikeInstant").disabled = action("strikePeak").disabled = action("strikeRestart").disabled = !storm.on;
-        play.setAttribute("aria-pressed", String(playing));
-        play.innerHTML = playing ? "\u041E\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C" : icon("play") + "\u041F\u0440\u043E\u0431\u0430";
-        pause.disabled = !playing;
-        pause.setAttribute("aria-pressed", String(stormHeld));
-        pause.innerHTML = stormHeld ? icon("play") + "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C" : icon("stop") + "\u041F\u0430\u0443\u0437\u0430";
-        action("strikeNormal").setAttribute("aria-pressed", String(stormRate === 1));
-        action("strikeSlow").setAttribute("aria-pressed", String(stormRate === 0.25));
-        stormTime();
-      }
-      function stopStorm() {
-        if (storm.preview < 0) return;
-        storm.preview = -1;
-        storm.trial = null;
-        stormHeld = false;
-        stormLabel();
-        redraw();
-      }
-      function startStorm(time = 0, hold = false) {
-        if (!storm.on) return;
-        if (comparing) showComparison(false);
-        if (!frozen()) {
-          freeze(true);
-          freezeLabel();
-        }
-        if (storm.trial?.heldFor === null) releaseStorm(storm.trial.code);
-        storm.preview = time;
-        stormHeld = hold;
-        stormLabel();
-        redraw();
-      }
-      function tickStorm(dt) {
-        if (storm.preview < 0 || stormHeld) return;
-        storm.preview += dt * stormRate;
-        if (storm.preview >= storm.until) return stopStorm();
-        stormTime();
-        redraw();
-      }
-      action("storm").onclick = () => {
-        storm.on = !storm.on;
-        storm.manual = storm.automatic = storm.accent = storm.event = null;
-        recordChange();
-        stopStorm();
-        stormLabel();
-        redraw();
-      };
-      stormMotion.addEventListener("change", (e) => {
-        if (e.matches) {
-          storm.on = false;
-          storm.manual = storm.automatic = storm.accent = storm.event = null;
-          recordChange();
-          stopStorm();
-          stormLabel();
-          redraw();
-        }
-      }, { signal });
-      action("strike").onclick = () => storm.preview >= 0 ? stopStorm() : startStorm();
-      function instantStrike(code = null) {
-        if (!storm.on) return;
-        if (comparing) showComparison(false);
-        if (frozen() || onGrid()) {
-          const age = storm.preview - lookStorm.delay;
-          startStorm(lookStorm.delay);
-          storm.trial = overlapStorm(trialCue(code), storm.trial, age);
-        } else strikeNow(code);
-      }
-      action("strikeInstant").onclick = () => instantStrike();
-      action("strikeRestart").onclick = () => startStorm();
-      function peakStorm() {
-        storm.trial = null;
-        startStorm(lookStorm.delay + 0.21 / lookStorm.tempo, true);
-      }
-      action("strikePeak").onclick = peakStorm;
-      action("strikePause").onclick = () => {
-        stormHeld = !stormHeld;
-        stormLabel();
-      };
-      action("strikeNormal").onclick = () => {
-        stormRate = 1;
-        stormLabel();
-      };
-      action("strikeSlow").onclick = () => {
-        stormRate = 0.25;
-        stormLabel();
-      };
-      scrub.oninput = () => startStorm(scrub.valueAsNumber, true);
-      stormLabel();
-      action("street").onclick = () => {
-        setStreetLights(!streetLightsOn);
-        const button = action("street");
-        button.setAttribute("aria-pressed", String(streetLightsOn));
-        button.textContent = "\u0411\u0435\u043B\u044B\u0435 \u043E\u0433\u043E\u043D\u044C\u043A\u0438 \xB7 " + (streetLightsOn ? "\u0412\u043A\u043B." : "\u0412\u044B\u043A\u043B.");
-        redraw();
-      };
-      function testStops(on) {
-        previewStops = on;
-        const button = action("brake");
-        button.setAttribute("aria-pressed", String(on));
-        button.textContent = on ? "\u0421\u0442\u043E\u043F-\u0441\u0438\u0433\u043D\u0430\u043B\u044B \u0432\u043A\u043B\u044E\u0447\u0435\u043D\u044B \xB7 \u0412\u044B\u043A\u043B." : "\u0422\u0435\u0441\u0442 \u0441\u0442\u043E\u043F-\u0441\u0438\u0433\u043D\u0430\u043B\u043E\u0432";
-        redraw();
-      }
-      action("brake").onclick = () => {
-        if (comparing) showComparison(false);
-        if (!frozen()) {
-          freeze(true);
-          freezeLabel();
-        }
-        testStops(!previewStops);
-      };
-      function testWrap(on) {
-        if (on) {
-          if (comparing) showComparison(false);
-          if (!frozen()) {
-            freeze(true);
-            freezeLabel();
-          }
-        }
-        wrapDemo.on = on;
-        wrapDemo.time = 0;
-        const b = action("wrap");
-        b.setAttribute("aria-pressed", String(on));
-        b.innerHTML = icon(on ? "stop" : "play") + (on ? "\u041E\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C" : "\u041F\u0440\u043E\u0431\u043D\u044B\u0439 \u043F\u0440\u043E\u0435\u0437\u0434");
-        b.title = on ? "\u041E\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043F\u0440\u043E\u0431\u043D\u044B\u0439 \u043F\u0440\u043E\u0435\u0437\u0434" : "\u0417\u0430\u043F\u0443\u0441\u0442\u0438\u0442\u044C \u043D\u0430 \u0441\u0442\u043E\u043F-\u043A\u0430\u0434\u0440\u0435";
-        b.setAttribute("aria-label", b.title);
-        redraw();
-      }
-      action("wrap").onclick = () => testWrap(!wrapDemo.on);
-      action("wrapRestart").onclick = () => testWrap(true);
-      function endTest() {
-        stopStorm();
-        if (wrapDemo.on) testWrap(false);
-        if (previewStops) testStops(false);
-      }
-      function freezeLabel() {
-        const on = frozen(), b = action("freeze");
-        b.setAttribute("aria-pressed", String(on));
-        b.innerHTML = icon(on ? "play" : "stop") + (on ? "\u041E\u0436\u0438\u0432\u0438\u0442\u044C" : "\u0421\u0442\u043E\u043F-\u043A\u0430\u0434\u0440");
-        b.title = on ? "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C \u0434\u0432\u0438\u0436\u0435\u043D\u0438\u0435" : "\u041E\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043A\u0430\u0434\u0440 \u0434\u043B\u044F \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438";
-        b.setAttribute("aria-label", b.title);
-      }
-      function open(i) {
-        if (!canOpen()) return;
-        if (comparing) showComparison(false);
-        const first = el.hidden;
-        if (first && dock.contains(document.activeElement)) document.activeElement.blur();
-        if (i !== 4) stopStorm();
-        if (i !== 2 && previewStops) testStops(false);
-        if (i !== 3 && wrapDemo.on) testWrap(false);
-        active = i;
-        el.hidden = false;
-        document.body.classList.add("look-editing");
-        for (const [n, p] of areas.entries()) {
-          p.hidden = n !== i;
-          pick('[data-tab="' + n + '"]').setAttribute("aria-pressed", String(n === i));
-        }
-        if (first) {
-          fromPause = paused();
-          if (!onGrid() || fromPause) freeze(true);
-        }
-        freezeLabel();
-      }
-      function dismiss() {
-        endTest();
-        if (comparing) showComparison(false);
-        el.hidden = true;
-        document.body.classList.remove("look-editing", "look-right");
-        el.classList.remove("lk-right");
-        if (el.contains(document.activeElement)) document.activeElement.blur();
-      }
-      function close() {
-        dismiss();
-        if (frozen()) freeze(false, fromPause);
-      }
-      for (const b of [...dock.children, ...el.querySelectorAll(".lk-tab")]) b.onclick = () => open(Number(b.dataset.tab));
-      action("close").onclick = close;
-      action("dock").onclick = () => document.body.classList.toggle("look-right", el.classList.toggle("lk-right"));
-      action("freeze").onclick = () => {
-        fromPause = false;
-        endTest();
-        freeze(!frozen());
-        freezeLabel();
-      };
-      action("compare").setAttribute("aria-pressed", "false");
-      action("compare").onclick = () => showComparison(!comparing);
-      action("reset").onclick = () => {
-        if (active === 3) Object.assign(wrapDemo, { time: 0, speed: 80, depth: 1, slip: 0 });
-        Object.assign(panes[active], lookDefaults(active));
-        refresh(active);
-        changed();
-      };
-      action("save").onclick = () => {
-        const a = document.createElement("a");
-        a.download = "Plus34-Look.json";
-        a.href = URL.createObjectURL(new Blob([serialise()], { type: "application/json" }));
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 3e4);
-      };
-      const loader = pick("input[type=file]");
-      action("load").onclick = () => loader.click();
-      loader.onchange = async () => {
-        const file = loader.files[0];
-        if (!file) return;
-        loader.value = "";
-        try {
-          if (file.size > 32768) throw Error("\u0420\u0430\u0437\u043C\u0435\u0440");
-          const preset = JSON.parse(await file.text()), values = checkedLook(preset);
-          if (preset.sky) archivedSky = preset.sky;
-          if (signal.aborted) return;
-          for (const i of panes.keys()) {
-            if (i === fordPane) {
-              for (const k of Object.keys(fordSettings)) if (Object.hasOwn(preset.fords ?? {}, k)) fordSettings[k] = values[i][k];
-            } else Object.assign(panes[i], values[i]);
-            refresh(i);
-          }
-          changed();
-          statusText("\u0417\u0430\u0433\u0440\u0443\u0436\u0435\u043D\u043E");
-        } catch {
-          statusText("\u0424\u0430\u0439\u043B \u043D\u0435 \u043F\u043E\u0434\u0445\u043E\u0434\u0438\u0442");
-        }
-      };
-      function key(e) {
-        if (e.altKey || e.metaKey || e.shiftKey || e.isComposing) return false;
-        const index = digits.findIndex((n) => e.code === "Digit" + n);
-        if (index >= 0 && canOpen()) {
-          e.preventDefault();
-          if (!e.repeat) {
-            if (!el.hidden && active === index) close();
-            else open(index);
-          }
-          return true;
-        }
-        if (el.hidden) return false;
-        if (active === 4 && !e.ctrlKey && (e.code === "Digit0" || e.code === "Numpad0") && canOpen() && !e.target.isContentEditable && !e.target.matches?.("input:not([type=range]),textarea,select")) {
-          e.preventDefault();
-          if (!e.repeat) instantStrike(e.code);
-          return true;
-        }
-        if (e.code === "Escape") {
-          e.preventDefault();
-          if (!e.repeat) close();
-          return true;
-        }
-        if (el.contains(e.target) && /^(Arrow|Page|Home|End|Delete|Backspace|Enter|Space)/.test(e.code)) return true;
-        return false;
-      }
-      signal.addEventListener("abort", () => {
-        clearTimeout(noticeTimer);
-        dismiss();
-        el.remove();
-        dock.remove();
-        lookLut.dispose();
-      }, { once: true });
-      statusText();
-      freezeLabel();
-      return { key, open, dismiss, close, endTest, tickStorm, previewStorm() {
-        if (canOpen()) {
-          open(4);
-          if (storm.on) peakStorm();
-        }
-      }, previewSmoke() {
-        if (canOpen()) {
-          open(3);
-          testWrap(true);
-        }
-      }, pin() {
-        freeze(true);
-        freezeLabel();
-      }, get visible() {
-        return !el.hidden;
-      } };
-    }
     let freeOffset = null;
     function isFreeDrive() {
       return freeOffset !== null;
@@ -69168,8 +67739,6 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         get("toast").hidden = false;
         toastTimer = setTimeout(() => get("toast").hidden = true, 1650);
       }, setMode = function(m) {
-        if (m !== "look" && (previewStops || wrapDemo.on || storm.preview >= 0)) lookPanel?.endTest();
-        if (lookPanel?.visible && m !== "look" && m !== "run") lookPanel.dismiss();
         nextRear = null;
         if (mode === "mirrors" && m !== "mirrors") {
           inspectMirror = 0;
@@ -69231,10 +67800,10 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         if (mode === "ready" || tuning(mode) || mode === "pause" && returnMode === "ready") return;
         if (movie.active) {
           movie.stop();
-          get("moviePanel").addEventListener("close", () => restart(true, restartAt), { once: true, signal: lifetime.signal });
+          get("moviePanel").addEventListener("close", () => restart(true), { once: true, signal: lifetime.signal });
           return;
         }
-        restart(true, restartAt);
+        restart(true);
       }, restart = function(toGrid = false, from = 0) {
         if (movie.active) {
           movie.stop();
@@ -69261,26 +67830,13 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         streamAround(roadStation(from));
         updateLanternWords.reset?.();
         startMetres = from;
-        gridCaption.textContent = from === puddleStart ? "\u0414\u043E \u043B\u0443\u0436\u0438 \xB7 40 \u043C" : from ? "\u0414\u043E \u0444\u0438\u043D\u0438\u0448\u0430 \xB7 " + (routeLength - from) + " \u043C" : fullCaption;
+        gridCaption.textContent = from ? "\u0414\u043E \u0444\u0438\u043D\u0438\u0448\u0430 \xB7 " + (routeLength - from) + " \u043C" : fullCaption;
         clearKeys();
         resetFrames();
         personal();
         car = newCar(from);
         lastNote = -1;
         practice = from > 0;
-        if (from === puddleStart) {
-          const pool = fordSpec(1), s = roadStation(pool.m);
-          car.body = Math.atan2(roadX(s) + pool.offset - car.x, s - car.s);
-        }
-        if (fieldStart && from === fieldStart) {
-          freeOffset = from;
-          lastSaved = 0;
-          freeBest = previousBest = driverBook.best(freeRecordKey) || 0;
-          document.body.classList.add("freeDrive");
-          get("distance").setAttribute("aria-label", tr("\u0411\u0435\u0441\u043A\u043E\u043D\u0435\u0447\u043D\u043E\u0435 \u0440\u0430\u043B\u043B\u0438"));
-          gridCaption.textContent = "\u041F\u043E\u043B\u0435 \xB7 \u0434\u043E \u043B\u0435\u0441\u0430 1 \u043A\u043C";
-          practice = true;
-        }
         resetStormSchedule(from);
         returnMode = "ready";
         get("crashDistance").textContent = "";
@@ -69303,10 +67859,6 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         }
         setMode("ready");
       }, pause = function() {
-        if (mode === "look") {
-          lookPanel.close();
-          return;
-        }
         if (mode === "pause" && !get("keySheet").hidden) {
           get("backControls").click();
           return;
@@ -69586,11 +68138,10 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         get("compareLens").setAttribute("aria-pressed", String(bypass));
         get("compareLens").innerHTML = (bypass ? "\u0412\u0435\u0440\u043D\u0443\u0442\u044C \u044D\u0444\u0444\u0435\u043A\u0442\u044B" : "\u0411\u0435\u0437 \u044D\u0444\u0444\u0435\u043A\u0442\u043E\u0432") + " <kbd>B</kbd>";
       }, releaseStorm = function(code) {
-        for (const cue of [storm.manual, storm.trial]) {
-          if (!cue || cue.heldFor !== null || code && cue.code !== code) continue;
-          cue.heldFor = Math.max(0, cue === storm.trial ? storm.preview - lookStorm.delay : car.t - cue.at);
-          if (cue === storm.manual) movie.changed();
-        }
+        const cue = storm.manual;
+        if (!cue || cue.heldFor !== null || code && cue.code !== code) return;
+        cue.heldFor = Math.max(0, car.t - cue.at);
+        movie.changed();
       }, strikeNow = function(code = null) {
         if (mode !== "run" || car.crashing || !storm.on || movie.blocked) return;
         audioDrive.wake();
@@ -69605,11 +68156,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         audioDrive.stop();
         clearKeys();
         drag = null;
-        if (mode === "run") {
-          if (lookPanel?.visible) {
-            if (!atGrid) lookPanel.pin();
-          } else pause();
-        }
+        if (mode === "run") pause();
       }, makeTouchLayout = function() {
         const keysByName = { KeyA: "\u0412\u043B\u0435\u0432\u043E", KeyD: "\u0412\u043F\u0440\u0430\u0432\u043E", Space: "\u0420\u0443\u0447\u043D\u0438\u043A", KeyS: "\u0422\u043E\u0440\u043C\u043E\u0437", KeyW: "\u0413\u0430\u0437", KeyU: "\u041F\u0435\u0440\u0435\u0434\u0430\u0447\u0430 \u0432\u044B\u0448\u0435", KeyJ: "\u041F\u0435\u0440\u0435\u0434\u0430\u0447\u0430 \u043D\u0438\u0436\u0435" };
         const keyCodes = Object.keys(keysByName);
@@ -70533,7 +69080,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           direction: (code) => code === pair[0] ? 1 : code === pair[1] ? -1 : 0
         };
       }, inputState = function() {
-        if (mode === "look" || window.pioneer.open || driverDesk?.open) return { steer: 0, throttle: 0, brake: 0, handbrake: 0, assist: assisted };
+        if (window.pioneer.open || driverDesk?.open) return { steer: 0, throttle: 0, brake: 0, handbrake: 0, assist: assisted };
         let a = 0, gas = 0, brake = 0, hand = 0;
         let gp;
         if (desktopPad) {
@@ -70846,11 +69393,6 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         } else if (mode === "ready" || returnMode === "ready" && (mode === "pause" || mode === "audio")) {
           if (mode === "ready" || dirty) titleFrame(now);
         } else {
-          if (mode === "look" && storm.preview >= 0) lookPanel.tickStorm(elapsed);
-          if (mode === "look" && wrapDemo.on) {
-            wrapDemo.time = (wrapDemo.time + elapsed) % 4.4;
-            dirty = true;
-          }
           if (mode === "ready" && (input.steer || input.handbrake || abs(car.angle) > 1e-4 || abs(car.steerInput) > 1e-4 || car.hand > 1e-4 || car.hbPhase > 0 || car.gripMotion > 1e-3)) {
             carry += elapsed;
             while (carry >= stepSize) {
@@ -71607,8 +70149,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       const graphicsSelect = get("resolution");
       const opts = get("options"), panel = get("lensPanel"), seatPanel = get("seatPanel"), stepSize = 1 / 120;
       const mirrorPanel = get("mirrorPanel");
-      let lookPanel = null;
-      const tuning = (m) => m === "look" || m === "audio" || m === "lens" || m === "seat" || m === "mirrors";
+      const tuning = (m) => m === "audio" || m === "lens" || m === "seat" || m === "mirrors";
       let mode = "ready", returnMode = "ready", car, clockLast = 0, carry = 0, practice = false, assisted = true, showHUD = launch?.hud ?? true;
       const lifetime = new AbortController();
       const watchWindow = (type, fn) => window.addEventListener(type, fn, { signal: lifetime.signal });
@@ -71646,9 +70187,6 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       const gridTitle = get("burnTitle");
       const gridCaption = gridTitle.querySelector(".fireName span"), fullCaption = gridCaption.textContent;
       let startMetres = 0;
-      const puddleStart = fordSpec(1).m - 40;
-      const fieldStart = launch?.fieldPreview ? trackDistance(rally.plain(tailStart).start + 6) : 0;
-      const restartAt = fieldStart || (launch?.puddlePreview ? puddleStart : 0);
       get("watchFire").addEventListener("click", watchDrive, { signal: lifetime.signal });
       const sprintMode = !endless;
       let bypass = false, gamepadLast = [], drag = null, toastTimer, dirty = true, lastNote = -1, readyGas = false;
@@ -71923,7 +70461,6 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           if (!e.repeat) askShift(direction);
           return;
         }
-        if (lookPanel?.key(e)) return;
         if (e.altKey || e.ctrlKey || e.metaKey) return;
         const key = e.code;
         if (movie.blocked) return;
@@ -72057,7 +70594,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       });
       canvas.onpointerdown = (e) => {
         if (car.crashing || car.wakeAge < 0.62 || drag || e.pointerType === "touch" && !e.isPrimary) return;
-        if (tuning(mode) && mode !== "look") {
+        if (tuning(mode)) {
           pause();
           return;
         }
@@ -72204,27 +70741,16 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         "\u0425\u043E\u0447\u0443 \u0441\u043E\u0431\u0440\u0430\u0442\u044C \u044D\u0442\u0443 \u043D\u043E\u0447\u044C \u0438\u0437 \u0432\u0430\u0448\u0438\u0445 \u043A\u043E\u0440\u043E\u0442\u043A\u0438\u0445 \u0432\u0438\u0434\u0435\u043E.|\u041E\u0442\u043C\u0435\u0442\u044C\u0442\u0435 \u043C\u0435\u043D\u044F \u0432 \u0441\u0442\u043E\u0440\u0438\u0441 \u2014 \u044F \u043F\u043E\u0434\u0435\u043B\u044E\u0441\u044C \u0438\u043C\u0438 \u0443 \u0441\u0435\u0431\u044F."
       ];
       setupDesktop();
-      lookPanel = createLookEditor({
-        signal: lifetime.signal,
-        grid: gridTitle,
-        recordChange: () => movie.changed(),
-        strikeNow,
-        releaseStorm,
-        trialCue: (code) => newStormCue(car, 0, code),
-        redraw: () => {
-          dirty = true;
-        },
-        onGrid: () => atGrid,
-        canOpen: () => !movie.blocked && !window.pioneer.open && !driverDesk?.open && !desktopPad?.capturing && (mode === "look" || mode === "run" && !car.crashing || mode === "pause" && returnMode === "run"),
-        frozen: () => mode === "look",
-        paused: () => mode === "pause",
-        freeze: (hold, backToPause = false) => {
-          if (hold && mode !== "look") setMode("look");
-          else if (!hold && mode === "look") setMode(backToPause ? "pause" : "run");
-        }
-      });
+      lifetime.signal.addEventListener("abort", () => lookLut.dispose(), { once: true });
+      stormMotion.addEventListener("change", (e) => {
+        if (!e.matches) return;
+        storm.on = false;
+        storm.manual = storm.automatic = storm.accent = storm.event = null;
+        movie.changed();
+        dirty = true;
+      }, { signal: lifetime.signal });
       lens();
-      restart(false, restartAt || (launch?.finishPreview ? routeLength - 100 : sprintMode && location.hash === "#field" ? fieldEntry - 80 : 0));
+      restart();
       try {
         primeDrive();
       } catch (error2) {
@@ -72234,7 +70760,6 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         if (launch.record) movie.toggle();
         introGo();
         readyGas = false;
-        if (launch.puddlePreview && location.hash === "#eq") lookPanel.open(8);
       }
       if (mode === "ready") titleFrame(performance.now());
       else draw(1);
@@ -72255,9 +70780,6 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       );
       if (!launch || fireMenu && onlineBoard.enabled) driverDesk?.offer();
       if (!driverDesk?.open) offerQualityTip();
-      if (location.hash === "#smoke") lookPanel.previewSmoke();
-      if (location.hash === "#storm-edit") lookPanel.previewStorm();
-      if (location.hash === "#halos") lookPanel.open(7);
       window.isReady = true;
       requestAnimationFrame(animate);
     }
@@ -93306,6 +91828,6 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       requestAnimationFrame(animate);
     }
   }
-  mountDrive({ fragment: "#sprint", hud: false, finishPreview: false, puddlePreview: false, fieldPreview: false, fireMenu: true, selectWinter });
+  mountDrive({ fragment: "#sprint", hud: false, fireMenu: true, selectWinter });
 })();
 </script></body></html>
