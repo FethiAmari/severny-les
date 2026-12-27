@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="−34°">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>−34° · Ралли и спринт · v109 · Pioneer</title>
+<title>−34° · Ралли и спринт · v110 · Pioneer</title>
 <script>
 // Set up touch handling before parsing the game bundle and compiling shaders.
 (()=>{
@@ -1255,6 +1255,23 @@ html body.north.home:not(.driverPage) #intro h1[dir]{
  .north #padMethods button{font-size:12px;padding:6px}
 }
 
+.north #shiftKeys{font:400 14px/1.35 var(--ui);color:var(--text);margin:16px 0 12px;letter-spacing:0;border-top:1px solid #ffffff1a;padding-top:10px}
+.north #shiftKeys>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.north #shiftKeys strong{font-weight:500}
+.north #shiftKeys button{font:450 13px/1.25 var(--ui);letter-spacing:0;min-height:32px;height:auto;text-transform:none;text-shadow:none;background:none;border:0;box-shadow:none;padding:6px;color:#c5ccd6}
+.north #shiftKeys #shiftReset{font-size:12px;padding-inline:0;color:#b9c3cf}
+.north #shiftKeys .shiftPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0 9px}
+.north #shiftKeys .shiftPair button{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;min-height:46px;color:#f1f3f6;text-align:start;overflow-wrap:anywhere;border-radius:8px;border:1px solid #ffffff14;background:#ffffff09}
+.north #shiftKeys .shiftPair svg{margin-inline-start:auto;width:13px;height:13px;flex-shrink:0;fill:none;stroke:#abb4c1;stroke-width:1.35;stroke-linejoin:round}
+.north #shiftKeys .shiftPair button:is(:hover,:focus-visible,[aria-pressed=true]) svg{stroke:#ffbf85}
+.north #shiftKeys kbd{padding:4px 7px;border-radius:5px;border:1px solid #e4ecfa41;background:#b8c5d511;white-space:nowrap;color:#f8fbff;font:550 12px/1.25 var(--ui)}
+.north #shiftKeys .shiftPair button:is(:hover,:focus-visible,[aria-pressed=true]){background:#ffbf8512;border-color:#ffc48f80}
+.north #shiftKeys .shiftPair button[aria-pressed=true] kbd{background:#ffbf85;border-color:transparent;color:#211b14}
+.north #shiftKeys #shiftReset:hover{color:white;text-decoration:underline}
+.north #shiftHelp{font:400 13px/1.5 var(--ui);margin:0;color:#bec8d5;white-space:pre-wrap}
+.north #shiftHelp.warn{color:#ffbc92}
+@media (max-width:460px){.north #shiftKeys .shiftPair{grid-template-columns:1fr}}
+
 /* Touch presentation of the same scenes. The game surface, HUD and pedals
    remain independent of menu scrolling and the on-screen keyboard. */
 .handheld body.north{
@@ -1663,6 +1680,35 @@ html.handheld body.north.home.driverPage #intro h1[dir]{
 /* Shared screen space for the five controls. Keep the top controls,
    browser edges, home indicator and editor tools clear at all times. */
 .handheld .north{--touchTop:158px}
+.handheld .north #pause #quality #gearboxMode{
+ display:flex;align-items:center;justify-content:flex-start;width:100%;min-height:40px;
+ background:none;border:none;border-top:1px solid var(--line);border-radius:0;
+ margin-top:9px;padding:4px 1px 0;color:#eef0f4;gap:9px;font:400 15px var(--ui);
+ text-align:start;white-space:normal
+}
+.handheld .north #quality #gearboxMode svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.5;fill:none;flex:none}
+.handheld .north #quality #gearboxMode small{margin-inline-start:auto;white-space:nowrap}
+@media(orientation:landscape) and (max-height:430px) and (min-width:620px){
+ .handheld .north #pause #quality{padding-bottom:2px}
+ .handheld .north #pause #quality #gearboxMode{margin-top:5px;min-height:37px}
+}
+.north #pause #preferences button#gearboxMode{gap:12px}
+.north #gearboxMode small{font-size:13px;font-variant-numeric:tabular-nums;color:#c2c7d0}
+.north #gearboxMode i{display:block;width:32px;height:18px;border-radius:20px;position:relative;background:#ffffff25;flex:none}
+.north #gearboxMode i:after{content:'';position:absolute;inset:3px auto auto 3px;width:12px;height:12px;background:#ddd;border-radius:50%;transition:transform .15s}
+.north #gearboxMode[aria-pressed=true] i{background:#ffbf85}
+.north #gearboxMode[aria-pressed=true] i:after{transform:translateX(14px);background:#241c15}
+.north #gearboxMode[aria-pressed=true] :is(svg:first-child,small){color:#ffc991}
+.north #gearDial.manual:after{
+ content:'M';position:absolute;top:82%;left:50%;transform:translateX(-50%);
+ color:#ffcb98;letter-spacing:0;font:550 10px/1 var(--ui);text-shadow:0 1px 3px #000
+}
+.handheld .north #gearDial.manual:after{font-size:9px}
+.handheld .north.drive #touch button.shiftKey:not(.down),.handheld .north #touchEditor .shiftKey{
+ border-radius:14px;color:#f6f7fb;border-color:#e8f2ff63;
+ background:linear-gradient(180deg,#1c212980,#0e1219a6)
+}
+.handheld .north :is(#touchEditor,#touch) button.shiftKey svg{stroke-linecap:round;stroke-width:1.9}
 .handheld #touchArea{
  position:fixed;inset:calc(var(--edgeT) + var(--touchTop)) var(--edgeR) var(--edgeB) var(--edgeL);
  pointer-events:none;visibility:hidden
@@ -1682,6 +1728,18 @@ html.handheld body.north.home.driverPage #intro h1[dir]{
  font:500 14px/1.2 var(--ui);touch-action:none;overscroll-behavior:none
 }
 #touchEditor::backdrop{background:transparent}
+.handheld .north #touchEditor:is(.dragging,.adjusting){background:transparent}
+#touchEditor:is(.dragging,.adjusting)::before{opacity:0}
+#touchEditor.dragging #touchTools{opacity:.09;pointer-events:none}
+#touchEditor.adjusting #touchTools{opacity:.36}
+#touchMeasure{
+ position:fixed;z-index:3;transform:translateX(-50%);pointer-events:none;
+ padding:4px 10px;border-radius:20px;background:#10141bed;border:1px solid #ffc48b66;
+ color:#ffcf9f;font:550 13px/1.1 var(--ui);font-variant-numeric:tabular-nums
+}
+@media(prefers-reduced-motion:no-preference){
+ #touchTools,#touchEditor::before{transition:opacity .14s ease}
+}
 #touchEditor::before{
  content:'';position:absolute;inset:0;pointer-events:none;
  background:radial-gradient(circle,#fff3 1px,transparent 1.25px) center / 24px 24px;
@@ -1699,7 +1757,7 @@ html.handheld body.north.home.driverPage #intro h1[dir]{
 .handheld .north #touchEditor button.editKey[aria-pressed=true]{
  border-color:#ffd0a1;outline:1.5px solid #ffc78e;outline-offset:3px;box-shadow:0 0 24px #f7a96335;z-index:1
 }
-.handheld .north #touchEditor .editKey.moving{cursor:grabbing;background:#34251dea;opacity:1!important}
+.handheld .north #touchEditor .editKey.moving{cursor:grabbing;background:#34251d7a;opacity:1!important}
 .handheld .north #touchEditor .editKey span,.handheld .north.drive #touch.freeKeys button span{
  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25
 }
@@ -1826,6 +1884,27 @@ html.handheld body.north.home.driverPage #intro h1[dir]{
 @media(prefers-reduced-motion:no-preference){
  .touchAxis:not(.engaged) .axisThumb{transition:top .1s ease-out,left .1s ease-out}
  .touchAxis:not(.engaged) .axisFill{transition:height .1s ease-out,left .1s ease-out,width .1s ease-out}
+}
+
+/* A landscape tab can be much shorter than the physical screen. Use the
+   same bounds in the editor and in a race so saved placements still match. */
+@media(orientation:landscape) and (max-height:310px){
+ .handheld .north{--touchTop:clamp(94px,calc(100dvh - var(--edgeT) - var(--edgeB) - 106px),158px)}
+ /* In an exceptionally short tab preserve a usable row below the HUD. */
+ .handheld .north.drive #touchArea{top:max(calc(var(--edgeT) + 52px),min(calc(var(--edgeT) + var(--touchTop)),calc(100dvh - var(--edgeB) - 64px)))}
+ #touchTools{
+   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;
+   width:min(var(--phone-w),760px);padding:3px 8px;border-radius:12px
+ }
+ .touchHeader{grid-column:1/-1}
+ .touchTitle small{display:none}
+ .touchTitle strong{font-size:14px}
+ #touchTools button{height:36px}
+ .touchRanges,.touchModes{gap:8px;margin:0;padding:0;align-items:center}
+ .touchRanges label{font-size:11px;line-height:14px;min-width:0}
+ .touchRanges label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .touchRanges input{height:27px}
+ #touchTools .touchModes button{padding-inline:6px;gap:4px;font-size:11px;height:40px}
 }
 
 
@@ -2239,6 +2318,13 @@ html.handheld body.north.home.driverPage #intro h1[dir]{
    left:calc(var(--edgeL) + 115px);right:calc(var(--edgeR) + 51px);transform:none;gap:5px
  }
 }
+#fireGear{
+ position:fixed;z-index:4;right:max(22px,4vw,env(safe-area-inset-right));top:max(18px,4vh,env(safe-area-inset-top));
+ font:550 16px/1.1 var(--ui);font-variant-numeric:tabular-nums;color:#ffdaae;white-space:pre;
+ padding:7px 11px;background:#0c0a08a6;border:1px solid #ffc58d40;border-radius:9px;pointer-events:none
+}
+body:not(.clean.drive) #fireGear,body.impact #fireGear,body.watchingFire #fireGear,#fireGear[hidden]{display:none}
+.handheld #fireGear{top:calc(var(--edgeT) + 52px);right:var(--edgeR);font-size:14px;padding:5px 8px}
 
 /* One scope switch for the whole page, one independently scrolling result list per course. */
 .north.recordsOpen #intro{background:linear-gradient(180deg,#04080de6,#060910b8 45%,#06090eea)}
@@ -3120,7 +3206,7 @@ const phoneText={
    if(column>=0)for(const [k,row] of Object.entries(dictionary))words[k]=row[column];
    root.lang=languages[active][2];
    decimal=new Intl.NumberFormat(root.lang,{numberingSystem:'latn'}).formatToParts(1.1).find(x=>x.type==='decimal')?.value||'.';
-   document.title='−34° · '+tr('Ралли и спринт')+' · v109 · Pioneer';
+   document.title='−34° · '+tr('Ралли и спринт')+' · v110 · Pioneer';
    document.getElementById('load').textContent=tr('Подготовка трассы…');
  }
  function select(code){
@@ -3173,8 +3259,12 @@ const phoneText={
 <div id="status"><div id="stateLabel"></div><div id="stateText"></div></div></section>
 <div id="touch">
 <div><button data-key="KeyA" aria-label="Влево"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button data-key="KeyD" aria-label="Вправо"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
-<div><button data-key="Space">Ручник</button><button data-key="KeyS">Тормоз</button><button data-key="KeyW">Газ</button></div>
+<div>
+<button type="button" class="shiftKey" hidden data-key="KeyU" aria-label="Передача выше"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></button>
+<button type="button" class="shiftKey" hidden data-key="KeyJ" aria-label="Передача ниже"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16"/></svg></button>
+<button data-key="Space">Ручник</button><button data-key="KeyS">Тормоз</button><button data-key="KeyW">Газ</button></div>
 </div>
+<output id="fireGear" dir="ltr" hidden></output>
 <div id="toast" hidden></div>
 <section id="audioPanel" role="dialog" aria-modal="true" aria-labelledby="audioTitle" hidden>
  <div class="mixBox">
@@ -56129,6 +56219,8 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
         nextGear: 1,
         shift: -1,
         wait: 0,
+        usedManual: false,
+        manualDownshift: false,
         ht: 0,
         bounce: 0,
         bodyPitch: 0,
@@ -56216,12 +56308,85 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
       roadAttitude(car);
       return car;
     }
-    function shiftTo(c, next) {
+    function shiftTo(c, next, manualDownshift = false) {
+      c.manualDownshift = manualDownshift;
       c.shift = 0;
       c.fromGear = c.gear;
       c.nextGear = next;
       c.wait = 1.08;
     }
+    function lowerGearSafe(c, gear, speed = c.speed) {
+      const axleSpin = 0.5 * (c.wheels[2].rolling + c.wheels[3].rolling);
+      const ratio = gear === -1 ? 10.3 : gearRatios[gear];
+      return max(speed, abs(axleSpin)) * 30.15 * ratio < 6750;
+    }
+    function selectDrive(c, gear) {
+      if (c.gear === 0) c.gas = 0;
+      c.gear = c.fromGear = c.nextGear = gear;
+      c.manualDownshift = false;
+      c.shift = -1;
+      c.reverseHold = 0;
+    }
+    const rollingLimitKmh = 25;
+    function manualSelector(c, input) {
+      c.usedManual = true;
+      c.reverseHold = 0;
+      const delta = input.shiftStep;
+      if (c.gear === 0) {
+        if (delta === -1 || delta === 1) {
+          const rolling = input.rollingReverse === true;
+          const limit = rolling ? rollingLimitKmh / 3.6 : 0.48;
+          if (-delta * c.u <= limit && lowerGearSafe(c, delta, rolling ? abs(c.u) : c.speed)) selectDrive(c, delta);
+        }
+        return true;
+      }
+      if (c.gear === -1) {
+        if (delta === 1) selectDrive(c, 0);
+        return true;
+      }
+      if (c.gear === 1 && delta === -1 && (c.shift < 0 || c.nextGear === 1)) {
+        selectDrive(c, 0);
+        return true;
+      }
+      return false;
+    }
+    function leaveManualSelector(c, braking) {
+      let gear = c.u < -0.48 ? -1 : 1;
+      while (gear > 0 && gear < 5 && !lowerGearSafe(c, gear)) gear++;
+      selectDrive(c, gear);
+      c.holdReverseBrake = braking > 0.05;
+    }
+    function forwardGears(c, input, h2) {
+      const sequential = input.manualShift === true;
+      if (sequential) c.usedManual = true;
+      if (c.shift >= 0) {
+        c.shift += h2 / 0.59;
+        if (c.shift >= 0.5) {
+          if (c.manualDownshift && c.nextGear < c.gear && (!lowerGearSafe(c, c.nextGear) || c.protectFirst && c.nextGear === 1 && c.u < -0.48)) c.nextGear = c.gear;
+          c.gear = c.nextGear;
+        }
+        if (c.shift >= 1) c.shift = -1;
+      } else if (c.gear > 0 && !c.wait) {
+        if (sequential) {
+          if (input.shiftStep === 1 && c.gear < 5) shiftTo(c, c.gear + 1);
+          else if (input.shiftStep === -1 && c.gear > 1 && lowerGearSafe(c, c.gear - 1)) {
+            if (input.manualReverse !== true || c.gear !== 2 || c.u >= -0.48) shiftTo(c, c.gear - 1, true);
+          }
+        } else {
+          if (c.gear < 5 && c.speed * 30.15 * gearRatios[c.gear] > upshiftRpm[c.gear]) shiftTo(c, c.gear + 1);
+          else if (c.gear > 1 && c.speed * 30.15 * gearRatios[c.gear - 1] < 3560) shiftTo(c, c.gear - 1);
+        }
+      }
+    }
+    function roundShiftState(c) {
+      for (const k of shiftStateFields) c[k] = Math.round(c[k] * 1e7) / 1e7;
+      c.rpm = Math.round(c.rpm * 1e4) / 1e4;
+      for (const w2 of c.wheels) {
+        w2.rolling = Math.round(w2.rolling * 1e7) / 1e7;
+        w2.slip = Math.round(w2.slip * 1e7) / 1e7;
+      }
+    }
+    const shiftStateFields = "s x body u v yawRate ax az yawAcc speed delta beta gas brake hand roadPitch roadRoll frontSet steerInput correct catchHold exitDrive exitGrip pull bank distance".split(" ");
     const trunkBins = /* @__PURE__ */ new Map();
     function registerTree(x, s, radius, batch) {
       const tree = { x, s, radius };
@@ -56429,43 +56594,58 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
         if (c.wakeAge < 0.62) input = { steer: 0, brake: 0, throttle: 0, handbrake: 0, assist: input.assist };
       }
       const mass = driveMass, spd = c.speed;
+      const explicit = input.manualShift === true && input.manualReverse === true;
       if (c.crashing) input = { brake: 0.32, steer: c.steerInput, throttle: 0 };
       c.t += h2;
       c.wait = max(0, c.wait - h2);
       let throttle = sat(input.throttle || 0), braking = sat(input.brake || 0);
-      if (c.gear < 0) {
-        if (throttle > 0.1 && c.u > -0.48) {
-          c.gear = 1;
-          c.shift = -1;
-          c.wait = 0.45;
-          c.reverseHold = 0;
-        } else {
-          let tmp3 = throttle;
-          throttle = braking;
-          braking = tmp3;
-        }
+      if (explicit !== !!c.explicitSelector) {
+        if (c.gear < 0) c.gas = 0;
+        c.explicitSelector = explicit;
+        if (explicit) {
+          c.protectFirst = true;
+          c.holdReverseBrake = false;
+        } else if (c.gear <= 0) leaveManualSelector(c, braking);
+      }
+      if (c.holdReverseBrake && braking <= 0.05) c.holdReverseBrake = false;
+      if (explicit) {
+        if (!manualSelector(c, input)) forwardGears(c, input, h2);
+      } else if (c.holdReverseBrake) {
+        if (c.gear < 0 && c.u >= -0.48) selectDrive(c, 1);
+        braking = max(throttle, braking);
+        throttle = 0;
+        forwardGears(c, input, h2);
       } else {
-        if (braking > 0.55 && spd < 0.45 && throttle < 0.05) c.reverseHold += h2;
-        else c.reverseHold = 0;
-        if (c.reverseHold > 0.42) {
-          c.gear = -1;
-          c.shift = -1;
-          c.wait = 0.45;
-          c.reverseHold = 0;
-          throttle = braking;
-          braking = 0;
+        if (c.gear < 0) {
+          if (throttle > 0.1 && c.u > -0.48) {
+            c.gear = 1;
+            c.shift = -1;
+            c.wait = 0.45;
+            c.reverseHold = 0;
+          } else {
+            let tmp3 = throttle;
+            throttle = braking;
+            braking = tmp3;
+          }
+        } else {
+          if (braking > 0.55 && spd < 0.45 && throttle < 0.05) c.reverseHold += h2;
+          else c.reverseHold = 0;
+          if (c.reverseHold > 0.42) {
+            c.gear = -1;
+            c.shift = -1;
+            c.wait = 0.45;
+            c.reverseHold = 0;
+            throttle = braking;
+            braking = 0;
+          }
         }
+        forwardGears(c, input, h2);
       }
-      if (c.shift >= 0) {
-        c.shift += h2 / 0.59;
-        if (c.shift >= 0.5) c.gear = c.nextGear;
-        if (c.shift >= 1) c.shift = -1;
-      } else if (c.gear > 0 && !c.wait) {
-        if (c.gear < 5 && spd * 30.15 * gearRatios[c.gear] > upshiftRpm[c.gear]) shiftTo(c, c.gear + 1);
-        else if (c.gear > 1 && spd * 30.15 * gearRatios[c.gear - 1] < 3560) shiftTo(c, c.gear - 1);
-      }
-      const reverse = c.gear < 0;
-      c.gas = respond(c.gas, throttle, throttle > c.gas ? 7 : 13, h2);
+      const reverse = c.gear < 0, neutral = c.gear === 0;
+      const rolling = explicit && input.rollingReverse === true;
+      const opposing = rolling && (reverse ? c.u > 0 : c.gear === 1 && c.u < 0);
+      const engineGas = respond(c.gas, throttle, throttle > c.gas ? 7 : 13, h2);
+      c.gas = neutral ? 0 : engineGas;
       c.brake = respond(c.brake, braking, 16, h2);
       c.hand = respond(c.hand, sat(+input.handbrake || 0), input.handbrake ? 20 : 11, h2);
       const fast = smoothEdge(18.9, 25, c.u);
@@ -56565,9 +56745,13 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
       const turn = c.delta, cb = cos(c.body), sb = sin(c.body);
       const ratio = reverse ? 10.3 : gearRatios[c.gear], cut = c.shift < 0 ? 1 : 1 - 0.73 * bell(c.shift, 0.49, 0.195);
       const rearSpin = 0.5 * (c.wheels[2].rolling + c.wheels[3].rolling);
-      c.rpm = respond(c.rpm, max(860 + sin(c.t * 11) * 14, min(6750, abs(rearSpin) * 30.15 * ratio + max(0, 1 - spd / 6) * c.gas * 1660)), 14, h2);
+      if (neutral) c.rpm = respond(c.rpm, 870 + 14 * sin(c.t * 11) + 5850 * engineGas, engineGas > 0.1 ? 7 : 4, h2);
+      else c.rpm = respond(c.rpm, max(860 + sin(c.t * 11) * 14, min(6750, abs(rearSpin) * 30.15 * ratio + max(0, 1 - spd / 6) * c.gas * 1660)), 14, h2);
       const torque = 195 + 43 * bell(c.rpm, 3900, 1880) - 36 * smoothEdge(5450, 6500, c.rpm);
-      const limiter = reverse ? 1 - smoothEdge(4.1, 7, spd) : 1 - smoothEdge(topSpeedKmh - 3, topSpeedKmh + 3, spd * 3.6);
+      const reverseSpeed = rolling ? max(0, -c.u) : spd;
+      let limiter = reverse ? 1 - smoothEdge(4.1, 7, reverseSpeed) : 1 - smoothEdge(topSpeedKmh - 3, topSpeedKmh + 3, spd * 3.6);
+      if (!reverse && c.usedManual && (input.manualShift === true || c.wait > 0))
+        limiter *= 1 - smoothEdge(6400, 6750, max(abs(c.u), abs(rearSpin)) * 30.15 * ratio);
       const drive = (reverse ? -1 : 1) * min(5500, torque * ratio * 0.89 / 0.318) * c.gas * cut * limiter * (1 - 0.98 * c.hand) * (1 - 0.9 * c.brake) * (1 + max(0.5 * c.exitDrive, 0.38 * pull));
       const slideBrake = reverse || c.crashing || c.brake < 1e-4 || input.handbrake > 0.08 ? 0 : c.brake * smoothEdge(36, 60, spd * 3.6) * smoothEdge(0.102, 0.28, abs(c.beta)) * (1 - smoothEdge(0.04, 0.55, c.hand)) * smoothEdge(-0.8, 0, c.u / max(spd, 1));
       let brakeSupport = 0;
@@ -56602,7 +56786,7 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
         const hand = front ? 0 : c.hand;
         const direction = Math.tanh(long * 2.7);
         const brakeDemand = c.brake * (front ? 0.32 : 0.18) * mass * 7.7;
-        const engineDrag = front ? 0 : (1 - c.gas) * (min(295, abs(long) * 14) + 106 * coasting);
+        const engineDrag = front || neutral || opposing ? 0 : (1 - c.gas) * (min(295, abs(long) * 14) + 106 * coasting);
         const diff = front ? 0 : driveClamp((rearSpin - w2.rolling) * 52, -340, 340);
         const share = 0.5 - driveClamp(0.024 * c.ax, -0.14, 0.14) * w2.side * c.exitDrive;
         const ask = (front ? 0 : share * drive + diff) - (engineDrag + brakeDemand) * direction;
@@ -56737,6 +56921,8 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
       c.yawAcc = respond(c.yawAcc, driveClamp(yawAcc, -14, 14), 19, h2);
       c.bank = bank;
       c.impact = respond(c.impact, impulse, impulse > c.impact ? 39 : 9, h2);
+      if (neutral) c.gas = engineGas;
+      if (c.usedManual && !endless) roundShiftState(c);
       const crossSpeed = c.v - rearDist * c.yawRate;
       c.sprayL = emitSnow(c, c.plumes[0], crossSpeed, max(c.wheels[0].deep, c.wheels[2].deep), h2);
       c.sprayR = emitSnow(c, c.plumes[1], crossSpeed, max(c.wheels[1].deep, c.wheels[3].deep), h2);
@@ -68849,12 +69035,30 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       return max(0, distance - (freeOffset ?? 0));
     }
     {
-      let watchDrive = function() {
+      let resetSelector = function() {
+        gridGear = 1;
+        gridSteps = 0;
+        pendingShifts.length = 0;
+      }, askShift = function(direction) {
+        if (mode !== "run" || trialStep >= 0 || car.crashing || usingPad() || window.pioneer.open || movie.blocked) return;
+        if (!manualShift) {
+          flash(tr("\u0412\u043A\u043B\u044E\u0447\u0438 \u0440\u0443\u0447\u043D\u0443\u044E \u043A\u043E\u0440\u043E\u0431\u043A\u0443 \u0432 \u043F\u0430\u0443\u0437\u0435"));
+          return;
+        }
+        if (atGrid) {
+          gridGear = driveClamp(gridGear + direction, -1, 1);
+          dirty = true;
+          refresh();
+          return;
+        }
+        if (pendingShifts.length < 2) pendingShifts.push(direction);
+      }, watchDrive = function() {
         if (!atGrid || mode !== "run" || movie.active || movie.blocked) return;
         get("watchFire").blur();
         if (startMetres > 0) restart(true);
         document.body.classList.add("watchingFire");
         audioDrive.wake();
+        resetSelector();
         trialStep = 0;
         atGrid = false;
         gridTitle.hidden = true;
@@ -69018,6 +69222,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         syncDesktopMenu(m);
       }, clearKeys = function() {
         releaseStorm();
+        pendingShifts.length = 0;
         touchLayout?.clear();
         keys.clear();
         readyGas = false;
@@ -69042,6 +69247,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         enteringRace = false;
         atGrid = false;
         waitForTriggers = toGrid;
+        resetSelector();
         audioDrive.reset();
         saveDistance(true);
         rankedRun = null;
@@ -69395,6 +69601,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         movie.changed();
         dirty = true;
       }, unfocus = function() {
+        gearKeys?.cancel();
         audioDrive.stop();
         clearKeys();
         drag = null;
@@ -69404,7 +69611,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           } else pause();
         }
       }, makeTouchLayout = function() {
-        const keysByName = { KeyA: "\u0412\u043B\u0435\u0432\u043E", KeyD: "\u0412\u043F\u0440\u0430\u0432\u043E", Space: "\u0420\u0443\u0447\u043D\u0438\u043A", KeyS: "\u0422\u043E\u0440\u043C\u043E\u0437", KeyW: "\u0413\u0430\u0437" };
+        const keysByName = { KeyA: "\u0412\u043B\u0435\u0432\u043E", KeyD: "\u0412\u043F\u0440\u0430\u0432\u043E", Space: "\u0420\u0443\u0447\u043D\u0438\u043A", KeyS: "\u0422\u043E\u0440\u043C\u043E\u0437", KeyW: "\u0413\u0430\u0437", KeyU: "\u041F\u0435\u0440\u0435\u0434\u0430\u0447\u0430 \u0432\u044B\u0448\u0435", KeyJ: "\u041F\u0435\u0440\u0435\u0434\u0430\u0447\u0430 \u043D\u0438\u0436\u0435" };
         const keyCodes = Object.keys(keysByName);
         const originals = new Map(keyCodes.map((k) => [k, get("touch").querySelector("[data-key=" + k + "]")]));
         keysByName.Steer = "\u0420\u0443\u043B\u044C";
@@ -69501,6 +69708,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           el.oncontextmenu = (e) => e.preventDefault();
         }
         function active(cfg, key) {
+          if (shiftKey(key)) return manualShift;
           if (key === "Steer") return cfg.steer;
           if (key === "Throttle") return cfg.gas;
           if (key === "KeyA" || key === "KeyD") return !cfg.steer;
@@ -69542,6 +69750,40 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
   </div>`;
         document.body.append(stage, dialog);
         const size = get("editSize"), fade = get("editOpacity"), buttons = /* @__PURE__ */ new Map();
+        const measure = document.createElement("output");
+        measure.id = "touchMeasure";
+        measure.hidden = true;
+        measure.dir = "ltr";
+        dialog.append(measure);
+        let adjusting = null;
+        function showMeasure() {
+          if (!adjusting) return;
+          const box = buttons.get(selected).getBoundingClientRect();
+          measure.textContent = adjusting.input.value + "%";
+          measure.style.left = clamp2(box.left + box.width / 2, 36, innerWidth - 36) + "px";
+          measure.style.top = box.top - 31 + "px";
+          measure.hidden = false;
+        }
+        function finishAdjust(e) {
+          if (!adjusting || e && e.pointerId !== adjusting.id) return;
+          adjusting = null;
+          measure.hidden = true;
+          dialog.classList.remove("adjusting");
+        }
+        for (const input of [size, fade]) {
+          input.onpointerdown = (e) => {
+            if (held || adjusting || e.button !== 0) {
+              e.preventDefault();
+              return;
+            }
+            adjusting = { id: e.pointerId, input };
+            dialog.classList.add("adjusting");
+            showMeasure();
+          };
+          input.onlostpointercapture = finishAdjust;
+        }
+        watchWindow("pointerup", finishAdjust);
+        watchWindow("pointercancel", finishAdjust);
         const valueOf = (input) => +input.value;
         const bounds = () => stage.getBoundingClientRect();
         function metrics() {
@@ -69553,35 +69795,54 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           const { a, width, height, gap } = m, boxes = {};
           const steering = cfg.steer ? ["Steer"] : ["KeyA", "KeyD"];
           const pedals = ["Space", "KeyS", cfg.gas ? "Throttle" : "KeyW"];
-          const order = cfg.left ? [...pedals.reverse(), ...steering] : [...steering, ...pedals];
+          const row = cfg.left ? [...pedals.reverse(), ...steering] : [...steering, ...pedals];
+          const order = manualShift ? [...row, "KeyJ", "KeyU"] : row;
           const split = cfg.left ? pedals.length : steering.length;
           for (const k of order) {
             const scale = cfg[k].size / 100;
             const horizontal = k === "Steer", vertical = k === "Throttle";
             const gasWidth = clamp2(width * 0.84, 48, 74);
             const wheelWidth = Math.min(clamp2(2.42 * width, 134, 248), a.width - 3 * gap - width * 2 - (cfg.gas ? gasWidth : width) - 1);
-            const baseW = horizontal ? wheelWidth : vertical ? gasWidth : width;
-            const baseH = vertical ? clamp2(height * 2.35, 120, 188) : height + (k === "KeyW" ? 8 : 0);
+            const shiftSize = clamp2(height * 0.84, 48, 66);
+            const baseW = shiftKey(k) ? shiftSize * 1.12 : horizontal ? wheelWidth : vertical ? gasWidth : width;
+            const baseH = shiftKey(k) ? shiftSize : vertical ? clamp2(height * 2.35, 120, 188) : height + (k === "KeyW" ? 8 : 0);
             const w2 = clamp2(baseW * scale, horizontal ? 110 : 44, a.width);
-            const h2 = clamp2(baseH * scale, vertical ? 92 : 44, a.height);
+            const h2 = Math.min(a.height, Math.max(vertical ? 92 : 44, baseH * scale));
             boxes[k] = { x: 0, y: a.height - h2, w: w2, h: h2 };
           }
           let start = 0, end = a.width;
           const slot = (k) => cfg[k].x == null || k === "Steer" || k === "Throttle" ? boxes[k].w : width;
-          for (const k of order.slice(0, split)) {
+          for (const k of row.slice(0, split)) {
             boxes[k].x = start;
             start += slot(k) + gap;
           }
-          for (const k of order.slice(split).reverse()) {
+          for (const k of row.slice(split).reverse()) {
             end -= slot(k);
             boxes[k].x = end;
             end -= gap;
           }
+          if (manualShift) {
+            const up = boxes.KeyU, down = boxes.KeyJ, brake = boxes.KeyS;
+            const beside = end - start >= Math.max(up.w, down.w);
+            for (const b of [up, down]) {
+              b.x = beside ? cfg.left ? start : end - b.w : brake.x + (brake.w - b.w) / 2;
+            }
+            const spacing = Math.max(5, gap * 0.65);
+            if (beside && a.height < up.h + down.h + spacing && end - start >= up.w + down.w + spacing) {
+              const left = cfg.left ? start : end - up.w - down.w - spacing;
+              down.x = left;
+              up.x = left + down.w + spacing;
+            } else {
+              if (!beside) down.y = brake.y - gap - down.h;
+              up.y = down.y - spacing - up.h;
+            }
+          }
           const placed = [];
-          for (const k of [...order].sort((a2, b) => Number(cfg[a2].x != null) - Number(cfg[b].x != null))) {
+          const priority = (k) => (shiftKey(k) ? 2 : 0) + Number(cfg[k].x != null);
+          for (const k of [...order].sort((a2, b) => priority(a2) - priority(b))) {
             const box = boxes[k], { w: w2, h: h2 } = box, dx = a.width - w2, dy = a.height - h2;
             const x = cfg[k].x == null ? clamp2(box.x, 0, dx) : cfg[k].x * dx;
-            const y = cfg[k].y == null ? dy : cfg[k].y * dy;
+            const y = cfg[k].y == null ? clamp2(box.y, 0, dy) : cfg[k].y * dy;
             const xs = [x, 0, dx], ys = [y, 0, dy];
             for (const p of placed) {
               xs.push(p.x - w2 - 4, p.x + p.w + 4);
@@ -69597,7 +69858,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
               best2 = d;
             }
             if (best2 === Infinity) {
-              if (cfg.steer || cfg.gas) {
+              if (cfg.steer || cfg.gas || a.height < Math.ceil(order.length / 3) * 48 - 4) {
                 const minWidth = (code) => code === "Steer" ? 100 : 44;
                 const sum = (fn) => order.reduce((n, code) => n + fn(code), 0);
                 const spare = a.width - 4 * (order.length - 1) - sum(minWidth);
@@ -69661,7 +69922,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         }
         function apply() {
           labels();
-          const custom = !unchanged(saved);
+          const custom = manualShift || !unchanged(saved);
           get("touch").classList.toggle("freeKeys", custom);
           if (custom) render(saved, originals, false);
           else {
@@ -69685,6 +69946,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           get("steerMode").setAttribute("aria-pressed", String(draft.steer));
           get("gasMode").setAttribute("aria-pressed", String(draft.gas));
           render(draft, buttons, true);
+          showMeasure();
         }
         function move(e) {
           if (!held || held.id !== e.pointerId) return;
@@ -69692,6 +69954,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           const x = clamp2(rect.left - area2.left + e.clientX - held.startX, 0, area2.width - rect.width);
           const y = clamp2(rect.top - area2.top + e.clientY - held.startY, 0, area2.height - rect.height);
           if (Math.hypot(e.clientX - held.startX, e.clientY - held.startY) < 3 && !held.pos) return;
+          if (!held.pos) dialog.classList.add("dragging");
           held.pos = { x: x / Math.max(1, area2.width - rect.width), y: y / Math.max(1, area2.height - rect.height) };
           position(held.el, { x, y }, area2);
         }
@@ -69699,6 +69962,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           if (!held) return;
           const item = held;
           held = null;
+          dialog.classList.remove("dragging");
           item.el.classList.remove("moving");
           if (item.el.hasPointerCapture(item.id)) item.el.releasePointerCapture(item.id);
           if (commit && item.pos) Object.assign(draft[selected], item.pos);
@@ -69713,7 +69977,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
             drawAxis(el, k, k === "Steer" ? 0 : 0.4);
           }
           el.onpointerdown = (e) => {
-            if (held || e.button !== 0) return;
+            if (held || adjusting || e.button !== 0) return;
             e.preventDefault();
             select(k);
             el.setPointerCapture(e.pointerId);
@@ -69762,6 +70026,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           select(draft.gas ? "Throttle" : "KeyW");
         }
         function finish2(save) {
+          finishAdjust();
           release(false);
           if (save) {
             saved = clean(draft);
@@ -69812,21 +70077,44 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         };
         const refreshLayout = () => {
           if (dialog.open) {
+            finishAdjust();
             release(false);
             select(selected);
-          } else if (!unchanged(saved)) apply();
+          } else if (manualShift || !unchanged(saved)) apply();
         };
-        watchWindow("resize", () => {
+        let viewWidth = innerWidth, landscapeView = innerWidth > innerHeight;
+        function releaseTouches() {
           centerAxes();
+          for (const [code, el] of originals) {
+            if (el.dataset.pointer == null) continue;
+            const id = Number(el.dataset.pointer);
+            delete el.dataset.pointer;
+            keys.delete(code);
+            el.classList.remove("down");
+            if (el.hasPointerCapture(id)) el.releasePointerCapture(id);
+          }
+        }
+        watchWindow("resize", () => {
+          const wide = innerWidth > innerHeight;
+          if (wide !== landscapeView && viewWidth !== innerWidth) releaseTouches();
+          viewWidth = innerWidth;
+          landscapeView = wide;
           refreshLayout();
         });
-        watchWindow("blur", () => release(false));
+        const cancelGesture = () => {
+          finishAdjust();
+          release(false);
+        };
+        watchWindow("blur", cancelGesture);
+        watchDocument("visibilitychange", () => {
+          if (document.hidden) cancelGesture();
+        });
         if (window.ResizeObserver) {
           const ro = new ResizeObserver(refreshLayout);
           ro.observe(stage);
           lifetime.signal.addEventListener("abort", () => ro.disconnect(), { once: true });
         }
-        return { apply, axes, clear: centerAxes, labels, get steering() {
+        return { apply, axes, clear: releaseTouches, labels, get steering() {
           return owners.has("Steer");
         } };
       }, deviceToken = function(p) {
@@ -70037,6 +70325,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
             lastState = key;
             for (const btn of methodsUI) btn.setAttribute("aria-pressed", String(btn.value === cfg.mode));
             show(list, !expanded);
+            gearKeys?.show(!expanded);
             show(get("padDetails"), expanded);
             show(get("padDeviceRow"), cfg.mode === "gamepad" || pads.length > 1);
             set(link, tr("\u0413\u0435\u0439\u043C\u043F\u0430\u0434") + " \xB7 " + tr(pad ? "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0451\u043D" : "\u041D\u0435 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0451\u043D"));
@@ -70101,13 +70390,158 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         }, get capturing() {
           return input.capturing;
         } };
+      }, makeShiftKeys = function(list, onChange) {
+        const defaults = ["KeyU", "KeyJ"], pref = "shiftKeys.v1";
+        const reserved = /* @__PURE__ */ new Set([
+          ...drivingCodes,
+          "KeyL",
+          "KeyV",
+          "KeyM",
+          "KeyP",
+          "KeyF",
+          "KeyR",
+          "KeyH",
+          "KeyE",
+          "KeyO",
+          "KeyK",
+          "KeyI",
+          "BracketLeft",
+          "BracketRight"
+        ]);
+        const symbols = {
+          Comma: ",",
+          Period: ".",
+          Slash: "/",
+          Semicolon: ";",
+          Quote: "'",
+          Backquote: "`",
+          Minus: "\u2212",
+          Equal: "=",
+          Backslash: "\\",
+          IntlBackslash: "<>",
+          ShiftLeft: "L Shift",
+          ShiftRight: "R Shift",
+          NumpadAdd: "Num +",
+          NumpadSubtract: "Num \u2212",
+          NumpadMultiply: "Num *",
+          NumpadDivide: "Num /",
+          NumpadDecimal: "Num .",
+          PageUp: "PgUp",
+          PageDown: "PgDn",
+          Home: "Home",
+          End: "End",
+          Insert: "Ins",
+          Delete: "Del"
+        };
+        const valid = (c) => typeof c === "string" && !reserved.has(c) && (/^(Key[A-Z]|Digit[0-9]|Numpad[0-9])$/.test(c) || Object.hasOwn(symbols, c));
+        const display2 = (c) => symbols[c] || c.replace(/^Numpad/, "Num ").replace(/^(Digit|Key)/, "");
+        const ru = "\u0424\u0418\u0421\u0412\u0423\u0410\u041F\u0420\u0428\u041E\u041B\u0414\u042C\u0422\u0429\u0417\u0419\u041A\u042B\u0415\u0413\u041C\u0426\u0427\u041D\u042F";
+        const caption = (c) => langCode() === "ru" && c.startsWith("Key") ? display2(c) + " / " + ru[c.charCodeAt(3) - 65] : display2(c);
+        let pair = defaults.slice(), capture = -1;
+        try {
+          const saved = JSON.parse(readGearPref(pref, "null"));
+          if (Array.isArray(saved) && saved.length === 2 && saved.every(valid) && saved[0] !== saved[1]) pair = saved;
+        } catch {
+        }
+        const group2 = document.createElement("section");
+        group2.id = "shiftKeys";
+        group2.hidden = list.hidden;
+        group2.innerHTML = `
+   <div><strong></strong><button type="button" id="shiftReset"></button></div>
+   <div class="shiftPair">
+     <button type="button" id="shiftUpKey"><span></span><kbd dir="ltr"></kbd></button>
+     <button type="button" id="shiftDownKey"><span></span><kbd dir="ltr"></kbd></button>
+   </div>
+   <p role="status" id="shiftHelp"></p>`;
+        list.before(group2);
+        const reset = get("shiftReset"), hint = get("shiftHelp"), buttons = [get("shiftUpKey"), get("shiftDownKey")];
+        const pedalLabel = (id) => langCode() === "ru" ? tr(id).toLowerCase() : tr(id);
+        for (const b of buttons) {
+          b.firstChild.insertAdjacentHTML("afterend", '<svg aria-hidden="true" viewBox="0 0 16 16"><path d="M2 14l3.4-.8 8.2-8.3a1.4 1.4 0 0 0 0-2l-.5-.5a1.4 1.4 0 0 0-2 0L2.8 10.6Z M9.6 4l2.4 2.4"/></svg>');
+          b.setAttribute("aria-describedby", hint.id);
+        }
+        function render(message = "") {
+          group2.querySelector("strong").textContent = tr("\u0420\u0443\u0447\u043D\u0430\u044F \u043A\u043E\u0440\u043E\u0431\u043A\u0430");
+          reset.textContent = tr("\u041F\u043E \u0443\u043C\u043E\u043B\u0447\u0430\u043D\u0438\u044E");
+          buttons.forEach((b, i) => {
+            b.firstChild.textContent = tr(i ? "\u041F\u0435\u0440\u0435\u0434\u0430\u0447\u0430 \u043D\u0438\u0436\u0435" : "\u041F\u0435\u0440\u0435\u0434\u0430\u0447\u0430 \u0432\u044B\u0448\u0435");
+            b.lastChild.textContent = capture === i ? "\u2026" : caption(pair[i]);
+            b.setAttribute("aria-pressed", String(capture === i));
+            b.title = tr("\u0421\u043C\u0435\u043D\u0438\u0442\u044C \u043A\u043B\u0430\u0432\u0438\u0448\u0443");
+          });
+          hint.classList.toggle("warn", !!message);
+          hint.textContent = capture < 0 ? "1 \u2192 N \u2192 R   \xB7   W \u2014 " + pedalLabel("\u0413\u0430\u0437") + "   \xB7   S \u2014 " + pedalLabel("\u0422\u043E\u0440\u043C\u043E\u0437") : tr(message || "\u041D\u0430\u0436\u043C\u0438 \u043A\u043B\u0430\u0432\u0438\u0448\u0443\u2026") + "   \xB7   Esc";
+        }
+        function save() {
+          capture = -1;
+          writeGearPref(pref, JSON.stringify(pair));
+          onChange();
+        }
+        function cancel() {
+          if (capture !== -1) {
+            capture = -1;
+            render();
+          }
+        }
+        reset.onclick = () => {
+          pair = defaults.slice();
+          save();
+        };
+        buttons.forEach((b, i) => b.onclick = () => {
+          capture = capture === i ? -1 : i;
+          render();
+        });
+        watchDocument("pointerdown", (e) => {
+          if (capture !== -1 && !group2.contains(e.target)) cancel();
+        });
+        group2.addEventListener("focusout", (e) => {
+          if (!group2.contains(e.relatedTarget)) cancel();
+        });
+        window.addEventListener("keydown", (e) => {
+          if (capture < 0) return;
+          if (e.code === "Tab" || mode !== "pause" || list.hidden || get("keySheet").hidden || desktopPad.capturing || !get("languageBackdrop").hidden || e.target.isContentEditable || e.target.matches?.("input,textarea,select")) {
+            cancel();
+            return;
+          }
+          if (e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return;
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          if (e.repeat) return;
+          if (e.code === "Escape") {
+            cancel();
+            return;
+          }
+          if (!valid(e.code) || pair[1 - capture] === e.code) {
+            render("\u041A\u043B\u0430\u0432\u0438\u0448\u0430 \u0437\u0430\u043D\u044F\u0442\u0430 \u0438\u043B\u0438 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u0430");
+            return;
+          }
+          pair[capture] = e.code;
+          save();
+        }, { capture: true, signal: lifetime.signal });
+        return {
+          cancel,
+          render,
+          get capturing() {
+            return capture >= 0;
+          },
+          show(visible) {
+            group2.hidden = !visible;
+            if (!visible) cancel();
+          },
+          caps: () => pair.map(caption),
+          shortCaps: () => pair.map(display2),
+          direction: (code) => code === pair[0] ? 1 : code === pair[1] ? -1 : 0
+        };
       }, inputState = function() {
         if (mode === "look" || window.pioneer.open || driverDesk?.open) return { steer: 0, throttle: 0, brake: 0, handbrake: 0, assist: assisted };
         let a = 0, gas = 0, brake = 0, hand = 0;
         let gp;
         if (desktopPad) {
           const state = desktopPad.read();
-          if (state) return state;
+          if (state) {
+            if (gridGear !== 1 || gridSteps || pendingShifts.length) resetSelector();
+            return state;
+          }
         } else try {
           gp = Array.from(navigator.getGamepads?.() || []).find((p) => p && p.connected);
         } catch {
@@ -70141,11 +70575,21 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         }
         if (readyGas && (held || key("KeyS", "ArrowDown") || gas > 0.05 || car.t > 1.55)) readyGas = false;
         return { steer: k || a, digital: !!k || !gp && !touchLayout?.steering, throttle: max(gas, held, readyGas ? 0.88 : 0), brake: max(brake, key("KeyS", "ArrowDown")), handbrake: max(hand, +keys.has("Space")), assist: assisted };
+      }, gearText = function(gear) {
+        return gear < 0 ? "R" : gear === 0 ? "N" : String(gear);
+      }, paintGear = function() {
+        const active = isManual(), gear = displayGear(), name = gearText(gear);
+        if (get("gear").textContent !== name) get("gear").textContent = name;
+        get("gearDial").classList.toggle("manual", active);
+        const mini = active && !showHUD && mode === "run" && !car.crashing;
+        if (fireGear.hidden === mini) fireGear.hidden = !mini;
+        if (mini && fireGear.textContent !== "M  " + name) fireGear.textContent = "M  " + name;
       }, refresh = function() {
         const free = isFreeDrive();
         const m = free ? highWater : endless ? max(0, car.distance) : driveClamp(car.distance, 0, routeLength), vel = car.speed * 3.6;
+        const gear = displayGear(), manual = isManual();
         get("kmh").textContent = Math.round(vel);
-        get("gear").textContent = car.gear < 0 ? "R" : car.gear;
+        paintGear();
         if (revArc) updateDial();
         if (!free) get("elapsed").textContent = display(car.t);
         get("meters").firstChild.nodeValue = endless || free ? formatDistance(m) : Math.floor(m) + " ";
@@ -70174,12 +70618,16 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           sprintSplits.paint(car.t);
         }
         let label = "", text = "";
-        if (car.gear < 0) {
+        if (gear < 0) {
           label = "\u0417\u0430\u0434\u043D\u0438\u0439 \u0445\u043E\u0434";
-          text = handheld ? "\u0413\u0430\u0437 \xB7 \u0432\u043F\u0435\u0440\u0451\u0434" : "W \xB7 \u0432\u043F\u0435\u0440\u0451\u0434";
+          text = manual ? phoneLayout ? "\u0413\u0430\u0437 \xB7 \u043D\u0430\u0437\u0430\u0434" : "W \xB7 \u043D\u0430\u0437\u0430\u0434" : handheld ? "\u0413\u0430\u0437 \xB7 \u0432\u043F\u0435\u0440\u0451\u0434" : "W \xB7 \u0432\u043F\u0435\u0440\u0451\u0434";
+        } else if (gear === 0 && manual) {
+          label = "\u041D\u0435\u0439\u0442\u0440\u0430\u043B\u044C";
+          const [up, down] = gearKeys?.shortCaps() ?? ["+", "\u2212"];
+          text = down + " \u2192 R   \xB7   " + up + " \u2192 1";
         } else if (car.treeNote > 0) {
           label = "\u0423\u0434\u0430\u0440 \u0432 \u0434\u0435\u0440\u0435\u0432\u043E";
-          text = handheld ? "\u0422\u043E\u0440\u043C\u043E\u0437 \xB7 \u0437\u0430\u0434\u043D\u0438\u0439 \u0445\u043E\u0434" : "S \xB7 \u0437\u0430\u0434\u043D\u0438\u0439 \u0445\u043E\u0434";
+          text = manual ? "1 \u2192 N \u2192 R" : handheld ? "\u0422\u043E\u0440\u043C\u043E\u0437 \xB7 \u0437\u0430\u0434\u043D\u0438\u0439 \u0445\u043E\u0434" : "S \xB7 \u0437\u0430\u0434\u043D\u0438\u0439 \u0445\u043E\u0434";
         } else if (car.slide > 0.19) {
           label = "\u0417\u0430\u043D\u043E\u0441";
           text = Math.round(abs(car.beta) * 180 / PI) + "\xB0  \xB7  " + unitText(car.slideRange.toFixed(1), "\u043C");
@@ -70216,6 +70664,15 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         recycled.lensKmh = driveClamp(recycled.lensKmh, prevKmh - 65 * stepSize, prevKmh + 65 * stepSize);
         tracker.push(recycled);
       }, stepSimulation = function(input) {
+        if (mode === "run" && isManual()) {
+          if (car.crashing) resetSelector();
+          let shiftStep = 0;
+          if (gridSteps) {
+            gridSteps--;
+            shiftStep = -1;
+          } else if (pendingShifts.length) shiftStep = pendingShifts.shift();
+          input = { ...input, manualShift: true, manualReverse: true, rollingReverse: true, shiftStep };
+        } else if (mode === "run" && (gridSteps || pendingShifts.length)) resetSelector();
         const struck = car.crashing, opening = car.wakeAge < 1.32;
         if (endless && mode === "run" && !car.crashing) {
           if (rallyAssisted === null) rallyAssisted = input.assist !== false;
@@ -70231,7 +70688,11 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           }
           movie.step(input);
         }
+        const leavingNeutral = mode === "run" && input.manualReverse && input.shiftStep && car.gear === 0;
         driveTick(input);
+        if (leavingNeutral && car.gear === 0 && !car.crashing && !exportingMovie) {
+          flash(-input.shiftStep * car.u > rollingLimitKmh / 3.6 ? tr("\u0421\u043D\u0438\u0437\u044C \u0441\u043A\u043E\u0440\u043E\u0441\u0442\u044C \u0434\u043E {0}", unitText(rollingLimitKmh, "\u043A\u043C/\u0447")) : tr("\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u043F\u0440\u0438\u0442\u043E\u0440\u043C\u043E\u0437\u0438"));
+        }
         if (!endless && mode === "run" && !practice && !finishResult && trialStep < 0) {
           rankedRun?.checkpoint(car.distance, car.t, input);
           if (!car.crashing && !exportingMovie) sprintSplits.cross(car.distance, car.t);
@@ -70273,6 +70734,8 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       }, draw = function(f, now = null, exporting = false) {
         interpolate(current, tracker[2], tracker[3], f);
         interpolate(older, tracker[0], tracker[1], f);
+        if (atGrid && isManual() && !exporting) current.gear = older.gear = gridGear;
+        if (mode === "run" && !showHUD && !exporting) paintGear();
         const full = exporting || mode === "mirrors";
         const rear = full ? "full" : now === null || rearDue(now) ? "lite" : null;
         drawDrive(current, older, rear, exporting);
@@ -70329,6 +70792,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
               return;
             }
             if (!exportingMovie && !practice && trialStep < 0 && !isFreeDrive()) rankedRun = onlineBoard.start(endless ? "rally" : "fire");
+            gridSteps = isManual() ? 1 - gridGear : 0;
             atGrid = false;
             gridTitle.hidden = true;
             audioDrive.wake();
@@ -70670,6 +71134,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         opts.setAttribute("aria-label", opts.querySelector("span").textContent);
         opts.title = home ? "" : opts.querySelector("span").textContent + " \xB7 Esc";
         desktopPad?.cancel();
+        gearKeys?.cancel();
         get("keySheet").hidden = true;
         get("pauseMain").hidden = false;
         if (m === "pause") {
@@ -70882,7 +71347,10 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           get("keySheet").querySelector("dl").append(label, value);
         }
         const controls = (show) => {
-          if (!show) desktopPad?.cancel();
+          if (!show) {
+            desktopPad?.cancel();
+            gearKeys?.cancel();
+          }
           get("keySheet").hidden = !show;
           get("pauseMain").hidden = show;
           menu.scrollTop = 0;
@@ -70903,15 +71371,15 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           caption.textContent = expanded ? tr("\u0412 \u043E\u043A\u043D\u043E") : name;
           topFull.title = phoneLayout ? name : name + " \xB7 L";
           topFull.setAttribute("aria-label", name);
-          for (const button of [topFull, get("enterScreen")]) {
+          for (const button2 of [topFull, get("enterScreen")]) {
             if (needGuide) {
-              button.setAttribute("aria-haspopup", "dialog");
-              button.setAttribute("aria-controls", "screenHelp");
-              button.removeAttribute("aria-pressed");
+              button2.setAttribute("aria-haspopup", "dialog");
+              button2.setAttribute("aria-controls", "screenHelp");
+              button2.removeAttribute("aria-pressed");
             } else {
-              button.removeAttribute("aria-haspopup");
-              button.removeAttribute("aria-controls");
-              button.setAttribute("aria-pressed", String(expanded));
+              button2.removeAttribute("aria-haspopup");
+              button2.removeAttribute("aria-controls");
+              button2.setAttribute("aria-pressed", String(expanded));
             }
           }
           topFull.querySelector("path").setAttribute("d", expanded ? "M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5" : "M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5");
@@ -70978,9 +71446,84 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
             b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + icon + '"/></svg><span>' + b.textContent + "</span>";
           }
         }
-        if (phoneLayout) touchLayout = makeTouchLayout();
+        const boxButton = document.createElement("button");
+        boxButton.type = "button";
+        boxButton.id = "gearboxMode";
+        boxButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14m7-14v14m7-14v7H5"/></svg><span>\u0420\u0443\u0447\u043D\u0430\u044F \u043A\u043E\u0440\u043E\u0431\u043A\u0430</span><small dir="ltr">' + (phoneLayout ? "+ / \u2212" : "U \u2191\u3000J \u2193") + '</small><i aria-hidden="true"></i>';
+        boxButton.setAttribute("aria-pressed", String(manualShift));
+        if (phoneLayout) get("quality").append(boxButton);
+        else get("openControls").after(boxButton);
+        function shiftCaps() {
+          const keys2 = phoneLayout ? ["+", "\u2212"] : gearKeys.caps();
+          gearKeys?.render();
+          if (phoneLayout) {
+            shiftNames.querySelectorAll("dt")[2].textContent = tr(manualShift ? "\u0417\u0430\u0434\u043D\u0438\u0439 \u0445\u043E\u0434" : "\u0422\u043E\u0440\u043C\u043E\u0437");
+            shiftNames.querySelectorAll("dd")[2].textContent = manualShift ? "1 \u2192 N \u2192 R \xB7 " + tr("\u0413\u0430\u0437") : tr("\u0423\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0439 \u0434\u043B\u044F \u0437\u0430\u0434\u043D\u0435\u0433\u043E \u0445\u043E\u0434\u0430");
+          }
+          boxButton.querySelector("small").textContent = phoneLayout ? "+ / \u2212" : keys2[0] + " \u2191\u3000" + keys2[1] + " \u2193";
+          boxButton.setAttribute("aria-pressed", String(manualShift));
+          if (fireMenu) labelGearbox();
+        }
+        function changeGearbox() {
+          manualShift = !manualShift;
+          resetSelector();
+          dirty = true;
+          writeGearPref("manualShift", manualShift ? "1" : "0");
+          writeGearPref("shift.seen", "1");
+          shiftCaps();
+          touchLayout?.apply();
+        }
+        click("gearboxMode", changeGearbox);
+        let button;
+        if (fireMenu) {
+          const group2 = document.createElement("div");
+          group2.id = "winterTools";
+          button = document.createElement("button");
+          button.type = "button";
+          button.id = "homeShift";
+          button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 30 30"><path d="M5 6v18M15 6v18M25 6v9H5M3 5h4M13 5h4M23 5h4M3 25h4M13 25h4"/></svg><span><strong></strong><small></small></span><kbd dir="ltr"></kbd><i aria-hidden="true"></i>';
+          group2.append(get("titleSound"), button);
+          get("intro").append(group2);
+          click("homeShift", () => {
+            if (mode === "ready" && !driverDesk?.open && !pickingTrack) changeGearbox();
+          });
+        }
+        function labelGearbox() {
+          const lang = langCode();
+          const [name, short, scope] = {
+            ru: ["\u0420\u0443\u0447\u043D\u0430\u044F \u043A\u043E\u0440\u043E\u0431\u043A\u0430", "\u041C\u041A\u041F\u041F", "\u0412\u0441\u0435 \u0442\u0440\u0430\u0441\u0441\u044B"],
+            en: ["Manual shifting", "Manual", "All tracks"],
+            de: ["Manuell schalten", "Manuell", "Alle Strecken"],
+            fr: ["Bo\xEEte manuelle", "Manuelle", "Toutes les pistes"],
+            es: ["Cambio manual", "Manual", "Todas las pistas"],
+            pt: ["C\xE2mbio manual", "Manual", "Todas as pistas"],
+            ar: ["\u062A\u0628\u062F\u064A\u0644 \u064A\u062F\u0648\u064A", "\u064A\u062F\u0648\u064A", "\u0643\u0644 \u0627\u0644\u0645\u0633\u0627\u0631\u0627\u062A"],
+            ja: ["\u624B\u52D5\u30B7\u30D5\u30C8", "\u624B\u52D5", "\u5168\u30B3\u30FC\u30B9"],
+            zh: ["\u624B\u52A8\u6362\u6321", "\u624B\u52A8", "\u5168\u90E8\u8D5B\u9053"]
+          }[lang];
+          const [up, down] = phoneLayout ? ["+", "\u2212"] : gearKeys.shortCaps();
+          const hint = up + " \u2191\u3000" + down + " \u2193";
+          button.setAttribute("aria-pressed", String(manualShift));
+          button.setAttribute("aria-label", name + " \xB7 " + scope);
+          button.title = name + " \xB7 " + scope + " \xB7 " + hint;
+          button.dir = lang === "ar" ? "rtl" : "ltr";
+          button.querySelector("strong").textContent = handheld ? short : name;
+          button.querySelector("small").textContent = scope;
+          button.querySelector("kbd").textContent = hint;
+        }
+        const shiftNames = get("keySheet").querySelector("dl");
+        if (phoneLayout) {
+          shiftNames.querySelectorAll("dd")[2].insertAdjacentHTML(
+            "afterend",
+            "<dt>\u041F\u0435\u0440\u0435\u0434\u0430\u0447\u0430 \u0432\u044B\u0448\u0435</dt><dd>+</dd><dt>\u041F\u0435\u0440\u0435\u0434\u0430\u0447\u0430 \u043D\u0438\u0436\u0435</dt><dd>\u2212</dd>"
+          );
+          touchLayout = makeTouchLayout();
+        }
         const bindLabels = bindDrivingText();
-        if (!phoneLayout) desktopPad = makeDesktopPad();
+        if (!phoneLayout) {
+          desktopPad = makeDesktopPad();
+          gearKeys = makeShiftKeys(shiftNames, shiftCaps);
+        }
         driverDesk = buildDriverMenu({
           get,
           baseKey: recordKey,
@@ -71004,93 +71547,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           driverDesk.labels();
           if (fireMenu) {
             labelTitleSound();
-            {
-              const prefix = handheld ? "sever.mobile." : "sever.desktop.";
-              const pref = (name2) => {
-                try {
-                  return localStorage.getItem(prefix + name2);
-                } catch {
-                  return null;
-                }
-              };
-              const lang = langCode();
-              const [name, short, scope] = {
-                ru: ["\u0420\u0443\u0447\u043D\u0430\u044F \u043A\u043E\u0440\u043E\u0431\u043A\u0430", "\u041C\u041A\u041F\u041F", "\u0417\u0438\u043C\u043D\u0438\u0435 \u0442\u0440\u0430\u0441\u0441\u044B"],
-                en: ["Manual shifting", "Manual", "Winter tracks"],
-                de: ["Manuell schalten", "Manuell", "Winterstrecken"],
-                fr: ["Bo\xEEte manuelle", "Manuelle", "Pistes d\u2019hiver"],
-                es: ["Cambio manual", "Manual", "Pistas de invierno"],
-                pt: ["C\xE2mbio manual", "Manual", "Pistas de inverno"],
-                ar: ["\u062A\u0628\u062F\u064A\u0644 \u064A\u062F\u0648\u064A", "\u064A\u062F\u0648\u064A", "\u0645\u0633\u0627\u0631\u0627\u062A \u0627\u0644\u0634\u062A\u0627\u0621"],
-                ja: ["\u624B\u52D5\u30B7\u30D5\u30C8", "\u624B\u52D5", "\u51AC\u306E\u30B3\u30FC\u30B9"],
-                zh: ["\u624B\u52A8\u6362\u6321", "\u624B\u52A8", "\u51AC\u5B63\u8D5B\u9053"]
-              }[lang];
-              let button = get("homeShift");
-              if (!button) {
-                const group2 = document.createElement("div");
-                group2.id = "winterTools";
-                button = document.createElement("button");
-                button.type = "button";
-                button.id = "homeShift";
-                button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 30 30"><path d="M5 6v18M15 6v18M25 6v9H5M3 5h4M13 5h4M23 5h4M3 25h4M13 25h4"/></svg><span><strong></strong><small></small></span><kbd dir="ltr"></kbd><i aria-hidden="true"></i>';
-                group2.append(get("titleSound"), button);
-                get("intro").append(group2);
-                click("homeShift", () => {
-                  if (mode !== "ready" || driverDesk?.open || pickingTrack) return;
-                  const next = pref("manualShift") === "1" ? "0" : "1";
-                  try {
-                    localStorage.setItem(prefix + "manualShift", next);
-                    button.setAttribute("aria-pressed", String(next === "1"));
-                    localStorage.setItem(prefix + "shift.seen", "1");
-                  } catch {
-                  }
-                });
-                window.addEventListener("storage", (e) => {
-                  if (!e.key || e.key === prefix + "manualShift" || e.key === prefix + "shiftKeys.v1") translateMenu();
-                }, { signal: lifetime.signal });
-              }
-              const symbols = {
-                Comma: ",",
-                Period: ".",
-                Slash: "/",
-                Semicolon: ";",
-                Quote: "'",
-                Backquote: "`",
-                Minus: "\u2212",
-                Equal: "=",
-                Backslash: "\\",
-                IntlBackslash: "<>",
-                ShiftLeft: "L Shift",
-                ShiftRight: "R Shift",
-                NumpadAdd: "Num +",
-                NumpadSubtract: "Num \u2212",
-                NumpadMultiply: "Num *",
-                NumpadDivide: "Num /",
-                NumpadDecimal: "Num .",
-                PageUp: "PgUp",
-                PageDown: "PgDn",
-                Home: "Home",
-                End: "End",
-                Insert: "Ins",
-                Delete: "Del"
-              };
-              const valid = (c) => typeof c === "string" && !/^Key[WASDLVMPFRHEOKI]$/.test(c) && (/^(Key[A-Z]|Digit[0-9]|Numpad[0-9])$/.test(c) || Object.hasOwn(symbols, c));
-              let codes = ["KeyU", "KeyJ"];
-              try {
-                const pair = JSON.parse(pref("shiftKeys.v1"));
-                if (Array.isArray(pair) && pair.length === 2 && pair[0] !== pair[1] && pair.every(valid)) codes = pair;
-              } catch {
-              }
-              const [up, down] = phoneLayout ? ["+", "\u2212"] : codes.map((c) => symbols[c] || c.replace(/^Numpad/, "Num ").replace(/^(Digit|Key)/, ""));
-              const hint = up + " \u2191\u3000" + down + " \u2193";
-              button.setAttribute("aria-pressed", String(pref("manualShift") === "1"));
-              button.setAttribute("aria-label", name + " \xB7 " + scope);
-              button.title = name + " \xB7 " + scope + " \xB7 " + hint;
-              button.dir = lang === "ar" ? "rtl" : "ltr";
-              button.querySelector("strong").textContent = handheld ? short : name;
-              button.querySelector("small").textContent = scope;
-              button.querySelector("kbd").textContent = hint;
-            }
+            shiftCaps();
             get("winterSprint").querySelector("small").textContent = unitText(2.5, "\u043A\u043C");
             get("fireSprint").querySelector("small").textContent = unitText(2.28, "\u043A\u043C");
             get("chooseMode").setAttribute("aria-label", tr(pickingTrack ? "\u0421\u043F\u0440\u0438\u043D\u0442" : "\u0420\u0435\u0436\u0438\u043C \u0437\u0430\u0435\u0437\u0434\u0430"));
@@ -71165,6 +71622,27 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       let pickingTrack = false;
       document.body.classList.toggle("fireMenu", fireMenu);
       let trialStep = -1, gridDrawAt = 0;
+      const gearPrefix = handheld ? "sever.mobile." : "sever.desktop.";
+      const readGearPref = (key, fallback) => {
+        try {
+          return localStorage.getItem(gearPrefix + key) ?? fallback;
+        } catch {
+          return fallback;
+        }
+      };
+      const writeGearPref = (key, value) => {
+        try {
+          localStorage.setItem(gearPrefix + key, value);
+        } catch {
+        }
+      };
+      let manualShift = readGearPref("manualShift", "0") === "1";
+      let gridGear = 1, gridSteps = 0, gearKeys;
+      const usingPad = () => desktopPad?.active;
+      const pendingShifts = [];
+      const isManual = () => manualShift && trialStep < 0 && !usingPad();
+      const displayGear = () => atGrid && isManual() ? gridGear : car.gear;
+      const shiftKey = (k) => k === "KeyU" ? 1 : k === "KeyJ" ? -1 : 0;
       const gridTitle = get("burnTitle");
       const gridCaption = gridTitle.querySelector(".fireName span"), fullCaption = gridCaption.textContent;
       let startMetres = 0;
@@ -71439,6 +71917,12 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           }
           return;
         }
+        const direction = gearKeys ? gearKeys.direction(e.code) : shiftKey(e.code);
+        if (direction && mode === "run" && isManual() && !movie.blocked && !window.pioneer.open && get("languageBackdrop").hidden && !e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing && !e.target.isContentEditable && !e.target.matches?.("input,textarea,select")) {
+          e.preventDefault();
+          if (!e.repeat) askShift(direction);
+          return;
+        }
         if (lookPanel?.key(e)) return;
         if (e.altKey || e.ctrlKey || e.metaKey) return;
         const key = e.code;
@@ -71592,12 +72076,13 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       document.querySelectorAll("#touch button").forEach((b) => {
         const code = b.dataset.key;
         b.onpointerdown = (e) => {
-          if (mode !== "run") return;
+          if (mode !== "run" || b.hidden || e.button !== 0 || b.dataset.pointer && b.hasPointerCapture(+b.dataset.pointer)) return;
           e.preventDefault();
           b.setPointerCapture(e.pointerId);
           audioDrive.wake();
           b.dataset.pointer = String(e.pointerId);
-          keys.add(code);
+          if (shiftKey(code)) askShift(shiftKey(code));
+          else keys.add(code);
           b.classList.add("down");
         };
         b.onlostpointercapture = b.onpointerup = b.onpointercancel = (e) => {
@@ -71607,6 +72092,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           b.classList.remove("down");
         };
       });
+      const fireGear = get("fireGear");
       const rearPeriod = 1e3 / 30;
       let nextRear = null, previousHits = 0;
       async function replayRide(tape, frames, progress, signal) {
@@ -71763,7 +72249,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           if (mode === "run") pause();
         },
         () => mode,
-        () => driverDesk?.open || desktopPad?.capturing || movie.blocked || !get("languageBackdrop").hidden || get("screenHelp").open || get("touchEditor")?.open || mode === "pause" && !get("keySheet").hidden,
+        () => driverDesk?.open || desktopPad?.capturing || gearKeys?.capturing || movie.blocked || !get("languageBackdrop").hidden || get("screenHelp").open || get("touchEditor")?.open || mode === "pause" && !get("keySheet").hidden,
         audioDrive.toggle,
         screenSize
       );
