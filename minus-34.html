@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="−34°">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>−34° · Ралли и спринт · v115 · Pioneer</title>
+<title>−34° · Ралли и спринт · v116 · Pioneer</title>
 <script>
 // Set up touch handling before parsing the game bundle and compiling shaders.
 (()=>{
@@ -3104,7 +3104,7 @@ const phoneText={
    if(column>=0)for(const [k,row] of Object.entries(dictionary))words[k]=row[column];
    root.lang=languages[active][2];
    decimal=new Intl.NumberFormat(root.lang,{numberingSystem:'latn'}).formatToParts(1.1).find(x=>x.type==='decimal')?.value||'.';
-   document.title='−34° · '+tr('Ралли и спринт')+' · v115 · Pioneer';
+   document.title='−34° · '+tr('Ралли и спринт')+' · v116 · Pioneer';
    document.getElementById('load').textContent=tr('Подготовка трассы…');
  }
  function select(code){
@@ -61829,7 +61829,7 @@ vec3 wetLight(vec3 point,vec3 ray,vec2 slope,vec3 fine,vec4 moist,float trace,fl
           const lamp = st.sorted[j], slot = wetSource[j];
           slot.w = 0;
           wetSpectrum[j].w = 0;
-          if (!lamp || lamp.w < 0 || lamp.disabled || abs(lamp.z + st.s) > 44) continue;
+          if (!lamp || lamp.w < 0 || lamp.disabled || lamp.radiance?.r === 0 || abs(lamp.z + st.s) > 44) continue;
           local.set(lamp.x, lamp.y + 0.055, lamp.z + renderOriginS);
           lanternOpticalCentre(local).applyMatrix4(toCabin);
           const d2 = (local.x - 0.33) ** 2 + (local.y - 1.12) ** 2 + (local.z + 0.91) ** 2;
@@ -61853,6 +61853,10 @@ vec3 wetLight(vec3 point,vec3 ray,vec2 slope,vec3 fine,vec4 moist,float trace,fl
         magFilter: T.NearestFilter
       });
       u.lightMeter = { value: target.texture };
+      const streakGain = new Float32Array(6);
+      u.streakGain = { value: streakGain };
+      const invPeak = new Float32Array(6);
+      u.invPeak = { value: invPeak };
       const diffuser = Array.from({ length: 6 }, () => new T.Vector4());
       const material = new T.ShaderMaterial({
         uniforms: {
@@ -61941,7 +61945,9 @@ vec4 sceneRead(sampler2D t,vec2 p){return texture2D(t,readUV(p));}
         for (let j = 0; j < 6; j++) {
           const p = st.sorted[j], proj = u.glows.value[j];
           proj.set(0, 0, 0, 0);
-          if (p.w < 0) {
+          streakGain[j] = isFreeDrive() && -p.z >= exitBegin ? 4 : 1;
+          invPeak[j] = 1 / (p.peakGain ?? 1);
+          if (p.w < 0 || p.radiance?.r === 0) {
             diffuser[j].set(0, 0, 0, 0);
             continue;
           }
@@ -61961,6 +61967,8 @@ vec4 sceneRead(sampler2D t,vec2 p){return texture2D(t,readUV(p));}
     }
     const optics = `
 uniform sampler2D lightMeter;
+uniform float streakGain[6];
+uniform float invPeak[6];
 vec3 cameraScatter(vec2 uv,vec2 grain,float streak,float grit${phoneLayout ? "" : ",bool pane"}){
  vec2 aspect=vec2(1.777778,1.)*sensorCrop;
  vec3 result=vec3(0.);
@@ -61973,12 +61981,13 @@ vec3 cameraScatter(vec2 uv,vec2 grain,float streak,float grit${phoneLayout ? "" 
    vec2 axis=(lamp.xy-.5)*aspect;
    vec2 p=(uv-lamp.xy)*aspect;
    float magnify=clamp(125.*lamp.z*sensorCrop.x,.28,1.35);
-   float vis=magnify/(.75+.42*energy);
+   // Keep the pre-peak compression so the streak follows the bulb once.
+   float vis=magnify/(.75+.42*energy*invPeak[i]);
    float r=length(p);
    float core=1.38/(1.+r*r*8350.)+.056*exp(-r*13.);
    // A narrow diffraction streak, longer in the red wavelength band.
    float along=abs(p.x),across=abs(p.y+.017*p.x);
-   vec3 streaks=exp(-along*vec3(8.5,10.5,13.))*
+   vec3 streaks=streakGain[i]*exp(-along*vec3(8.5,10.5,13.))*
            (.65*exp(-across*480.)+.125*exp(-across*99.));
    float rays=abs(p.y*.642+p.x*.766);
    float rayB=abs(p.y*.642-p.x*.766);
@@ -64771,7 +64780,19 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
           if (lamp.radiance) {
             const time = lightUniforms.airTime.value, q = lamp.z * 0.73;
             const pulse = 0.95 + 0.055 * sin(9.7 * time + q) + 0.055 * sin(17.3 * time - q * 0.61) + 0.025 * cos(28.3 * time + q);
-            lamp.radiance.copy(white.uniforms.radiance.value).multiplyScalar(pulse);
+            let power = pulse;
+            lamp.peakGain = 1;
+            if (isFreeDrive() && -lamp.z >= exitBegin) {
+              const id = Math.round(-lamp.z), phase = 2 * PI * fixtureNoise(id, 12619);
+              const clock = time * (0.84 + 0.32 * fixtureNoise(id, 21530));
+              const wave = 0.66 * sin(3.35 * clock + phase) + 0.34 * sin(5.71 * clock - q * 0.61);
+              power = reducedMotion.matches ? 1 / 18 : min(1, pulse) * smoothEdge(-0.22, 0.84, wave) / 6;
+              if (!reducedMotion.matches && wave > 0.87) {
+                lamp.peakGain = 1 + 0.5 * smoothEdge(0.87, 0.97, wave);
+                power *= lamp.peakGain;
+              }
+            }
+            lamp.radiance.copy(white.uniforms.radiance.value).multiplyScalar(power);
           }
           sortedLights.push(lamp);
         }
