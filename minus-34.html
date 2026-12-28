@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="−34°">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>−34° · Ралли и спринт · v116 · Pioneer</title>
+<title>−34° · Ралли и спринт · v117 · Pioneer</title>
 <script>
 // Set up touch handling before parsing the game bundle and compiling shaders.
 (()=>{
@@ -1712,13 +1712,13 @@ html.handheld body.north.home.driverPage #intro h1[dir]{
  .handheld .north #pause #quality{padding-bottom:2px}
  .handheld .north #pause #quality #gearboxMode{margin-top:5px;min-height:37px}
 }
-.north #pause #preferences button#gearboxMode{gap:12px}
-.north #gearboxMode small{font-size:13px;font-variant-numeric:tabular-nums;color:#c2c7d0}
-.north #gearboxMode i{display:block;width:32px;height:18px;border-radius:20px;position:relative;background:#ffffff25;flex:none}
-.north #gearboxMode i:after{content:'';position:absolute;inset:3px auto auto 3px;width:12px;height:12px;background:#ddd;border-radius:50%;transition:transform .15s}
-.north #gearboxMode[aria-pressed=true] i{background:#ffbf85}
-.north #gearboxMode[aria-pressed=true] i:after{transform:translateX(14px);background:#241c15}
-.north #gearboxMode[aria-pressed=true] :is(svg:first-child,small){color:#ffc991}
+.north #pause #preferences button:is(#gearboxMode,#autoLightning){gap:12px}
+.north :is(#gearboxMode,#autoLightning) small{font-size:13px;font-variant-numeric:tabular-nums;color:#c2c7d0}
+.north :is(#gearboxMode,#autoLightning) i{display:block;width:32px;height:18px;border-radius:20px;position:relative;background:#ffffff25;flex:none}
+.north :is(#gearboxMode,#autoLightning) i:after{content:'';position:absolute;inset:3px auto auto 3px;width:12px;height:12px;background:#ddd;border-radius:50%;transition:transform .15s}
+.north :is(#gearboxMode,#autoLightning)[aria-pressed=true] i{background:#ffbf85}
+.north :is(#gearboxMode,#autoLightning)[aria-pressed=true] i:after{transform:translateX(14px);background:#241c15}
+.north :is(#gearboxMode,#autoLightning)[aria-pressed=true] :is(svg:first-child,small){color:#ffc991}
 .north #gearDial.manual:after{
  content:'M';position:absolute;top:82%;left:50%;transform:translateX(-50%);
  color:#ffcb98;letter-spacing:0;font:550 10px/1 var(--ui);text-shadow:0 1px 3px #000
@@ -1840,6 +1840,9 @@ html.handheld body.north.home.driverPage #intro h1[dir]{
 }
 @media(orientation:landscape) and (max-height:430px) and (min-width:620px){
  .handheld .north #pause #preferences button{min-height:39px;height:auto;padding-block:6px}
+ .handheld .north #pause #preferences:has(#autoLightning:not([hidden])) button{
+   min-height:clamp(34px,calc((100dvh - 180px)/6),39px);padding-block:4px
+ }
  .handheld .north #pause .menu{padding-block:7px 9px}
  .handheld .north #pause #pauseMain .menuHead{padding-bottom:4px}
 }
@@ -2314,6 +2317,7 @@ const northLocale=(()=>{
  // Each entry follows the column order en, de, fr, es, pt-BR, ar, ja, zh-Hans.
 // A vertical bar marks a preferred line break in a two-line hint.
 const menuText={
+  "Автомолнии": ["Automatic lightning","Automatische Blitze","Éclairs automatiques","Relámpagos automáticos","Raios automáticos","البرق التلقائي","自動落雷","自动闪电"],
   "Отмечайте {0}": ["Tag me {0}", "Markiere mich mit {0}", "Identifiez-moi avec {0}", "Etiquétame con {0}", "Me marque com {0}", "أشر إليّ في قصتك {0}", "{0} をタグ付けしてね", "记得标记我 {0}"],
   "Если вдруг захочется сделать музыку погромче,|снимите этот момент. Отметьте меня в сторис — я им поделюсь.": ["If you feel like turning up the music,|capture that moment. Tag me in your Stories and I’ll share it.", "Wenn du die Musik lauter drehen willst,|halt den Moment fest. Markiere mich in deiner Story, dann teile ich sie.", "Si vous avez envie de monter le son,|filmez cet instant. Identifiez-moi en story et je la partagerai.", "Si te dan ganas de subir la música,|graba ese momento. Etiquétame en tus historias y lo compartiré.", "Se der vontade de aumentar o som,|grave esse momento. Me marque nos Stories que eu compartilho.", "إذا شعرت فجأةً برغبة في رفع صوت الموسيقى،|صوّر تلك اللحظة وأشر إليّ في قصتك لأعيد نشرها.", "ふと音楽のボリュームを上げたくなったら、|その瞬間を撮ってストーリーズでタグ付けしてね。私もシェアします。", "如果有一刻，你忽然想把音乐调大，|就拍下那一刻吧。在快拍里标记我，我会转发。"],
   "Хочу собрать эту ночь из ваших коротких видео.|Отметьте меня в сторис — я поделюсь ими у себя.": ["I’d love to piece this night together from your clips.|Tag me in your Stories and I’ll share them on mine.", "Ich möchte diese Nacht aus euren kurzen Videos zusammensetzen.|Markiert mich in euren Storys, dann teile ich sie bei mir.", "J’aimerais raconter cette nuit à travers vos courtes vidéos.|Identifiez-moi dans vos stories et je les partagerai.", "Quiero contar esta noche con sus videos cortos.|Etiquétenme en sus historias y los compartiré en las mías.", "Quero montar essa noite com os vídeos curtos de vocês.|Me marquem nos Stories que eu compartilho nos meus.", "أودّ أن أجمع مقاطعكم القصيرة لأروي حكاية هذه الليلة.|أشيروا إليّ في قصصكم وسأشاركها في قصتي.", "みんなの短い動画をつないで、この夜を形にしたい。|ストーリーズでタグ付けしてくれたら、私もシェアします。", "我想用你们拍下的短片，拼出这一整夜。|在快拍里标记我吧，我会把它们分享到我的快拍里。"],
@@ -3104,7 +3108,7 @@ const phoneText={
    if(column>=0)for(const [k,row] of Object.entries(dictionary))words[k]=row[column];
    root.lang=languages[active][2];
    decimal=new Intl.NumberFormat(root.lang,{numberingSystem:'latn'}).formatToParts(1.1).find(x=>x.type==='decimal')?.value||'.';
-   document.title='−34° · '+tr('Ралли и спринт')+' · v116 · Pioneer';
+   document.title='−34° · '+tr('Ралли и спринт')+' · v117 · Pioneer';
    document.getElementById('load').textContent=tr('Подготовка трассы…');
  }
  function select(code){
@@ -53811,7 +53815,7 @@ float fireStrength(float s,float side){
     }
     function updateStorm(st) {
       const light = stormUniforms.stormFlash.value;
-      const cue = storm.manual || storm.automatic;
+      const cue = storm.manual || storm.on && storm.automatic;
       const elapsed = cue ? st.t - cue.at : 0;
       const axis = stormUniforms.stormAxis.value;
       light.set(0, 0, 0);
@@ -53822,7 +53826,7 @@ float fireStrength(float s,float side){
       if (accentChannel) accentChannel.visible = false;
       for (const channel of skyAfterglows) channel.visible = false;
       skyChannel.visible = !skyChannel.userData.warmed;
-      if (storm.on && cue) {
+      if (cue) {
         storm.event = drawStormCue(skyChannel, st, cue, elapsed);
         glowIndex = drawStormTails(cue, st, elapsed, glowIndex);
       }
@@ -65695,7 +65699,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
         // Repeat recent arrivals across frames in case an update is skipped.
         // Their id permits exactly one audible contact per incoming fragment.
         embers: emberContacts(c, 0.085),
-        strike: storm.on ? storm.event : null
+        strike: storm.event
       };
     }
     function createExteriorLayer(fs, bank) {
@@ -68293,13 +68297,28 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         panel.classList.toggle("bypass", bypass);
         get("compareLens").setAttribute("aria-pressed", String(bypass));
         get("compareLens").innerHTML = (bypass ? "\u0412\u0435\u0440\u043D\u0443\u0442\u044C \u044D\u0444\u0444\u0435\u043A\u0442\u044B" : "\u0411\u0435\u0437 \u044D\u0444\u0444\u0435\u043A\u0442\u043E\u0432") + " <kbd>B</kbd>";
+      }, showAutoLightning = function() {
+        const button = get("autoLightning");
+        button.setAttribute("aria-pressed", String(storm.on));
+        button.querySelector("small").textContent = tr(storm.on ? "\u0412\u043A\u043B." : "\u0412\u044B\u043A\u043B.");
+      }, syncAutoLightning = function() {
+        const enabled = wantsAuto();
+        if (storm.on !== enabled) {
+          storm.on = enabled;
+          storm.automatic = storm.accent = null;
+          if (!storm.manual) storm.event = null;
+          if (atGrid && !storm.manual) resetStormSchedule(startMetres);
+          movie.changed();
+          dirty = true;
+        }
+        showAutoLightning();
       }, releaseStorm = function(code) {
         const cue = storm.manual;
         if (!cue || cue.heldFor !== null || code && cue.code !== code) return;
         cue.heldFor = Math.max(0, car.t - cue.at);
         movie.changed();
       }, strikeNow = function(code = null) {
-        if (mode !== "run" || car.crashing || !storm.on || movie.blocked) return;
+        if (mode !== "run" || car.crashing || movie.blocked) return;
         audioDrive.wake();
         const prior = storm.manual || storm.automatic;
         const elapsed = prior ? car.t - prior.at : 0;
@@ -69641,7 +69660,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
               if (storm.manual) {
                 storm.manual.at -= elapsed;
                 const age = car.t - storm.manual.at;
-                if (!storm.on || age >= stormSpan(storm.manual, age)) storm.manual = null;
+                if (age >= stormSpan(storm.manual, age)) storm.manual = null;
                 dirty = true;
               }
               const wipingOnGrid = glassTime(car.t) - glassSolver.start < strokeTime;
@@ -69756,7 +69775,8 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         storm.manual = p.manualStorm;
         storm.automatic = p.autoStorm;
         storm.accent = p.accentStorm;
-        storm.on = p.stormOn && (!exportingMovie || !stormMotion.matches);
+        storm.on = exportingMovie ? p.stormOn && (!stormMotion.matches || autoChoice === "allowReduced") : wantsAuto();
+        if (!storm.on) storm.automatic = storm.accent = null;
         Object.assign(lookStorm, p.stormLook);
         Object.assign(lookFords, p.fordLook);
         Object.assign(driverCamera, p.camera);
@@ -70014,6 +70034,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           gearKeys?.render();
           desktopPad?.labels();
           const atLaunch = returnMode === "ready";
+          get("autoLightning").hidden = atLaunch;
           get("menuTitle").textContent = tr(returnMode === "run" ? "\u041F\u0430\u0443\u0437\u0430" : "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438");
           get("resume").textContent = tr(returnMode === "run" ? "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C" : "\u041D\u0430\u0437\u0430\u0434");
           get("repeat").hidden = atLaunch || phoneLayout && !fireMenu;
@@ -70203,7 +70224,9 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
     <button value="0">\u0412\u044B\u043A\u043B.</button><button value="2">2\xD7</button><button value="4">4\xD7</button>
    </div></div>
   </div>
-  <nav id="preferences" aria-label="\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0437\u0430\u0435\u0437\u0434\u0430"><button id="openControls" aria-controls="keySheet">\u0423\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435</button></nav>
+  <nav id="preferences" aria-label="\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0437\u0430\u0435\u0437\u0434\u0430"><button id="openControls" aria-controls="keySheet">\u0423\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435</button>
+   <button id="autoLightning" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2 4 14h7l-1 8 10-12h-7z"/></svg><span>\u0410\u0432\u0442\u043E\u043C\u043E\u043B\u043D\u0438\u0438</span><small aria-hidden="true"></small><i aria-hidden="true"></i></button>
+  </nav>
   <div id="viewOptions"><button id="enterScreen">\u041D\u0430 \u0432\u0435\u0441\u044C \u044D\u043A\u0440\u0430\u043D</button></div>
   <div id="runActions"></div>
  </div>
@@ -70358,6 +70381,12 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           touchLayout?.apply();
         }
         click("gearboxMode", changeGearbox);
+        get("preferences").append(get("autoLightning"));
+        click("autoLightning", () => {
+          autoChoice = storm.on ? "0" : stormMotion.matches ? "allowReduced" : "1";
+          writePref("autoLightning", autoChoice);
+          syncAutoLightning();
+        });
         let button;
         if (fireMenu) {
           const group2 = document.createElement("div");
@@ -70434,6 +70463,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         function translateMenu() {
           bindLabels();
           driverDesk.labels();
+          showAutoLightning();
           if (fireMenu) {
             labelTitleSound();
             shiftCaps();
@@ -70793,6 +70823,9 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       get("pause").onpointerdown = (e) => {
         if (e.target === get("pause")) pause();
       };
+      let autoChoice = readPref("autoLightning", "");
+      const wantsAuto = () => autoChoice !== "0" && (!stormMotion.matches || autoChoice === "allowReduced");
+      storm.on = wantsAuto();
       const drivingCodes = ["KeyW", "KeyS", "KeyA", "KeyD", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"];
       watchWindow("keydown", (e) => {
         if (e.target.id === "pioneer-player" && (e.code === "Enter" || e.code === "Space")) return;
@@ -70835,7 +70868,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         if (desktopPad && mode === "pause" && !get("keySheet").hidden && key !== "Escape" && key !== "KeyP") return;
         if (key === "Digit0" || key === "Numpad0") {
           if (e.shiftKey && !e.code.startsWith("Shift") || e.isComposing || e.target.isContentEditable || e.target.matches?.("input:not([type=range]),textarea,select") || window.pioneer.open || !get("languageBackdrop").hidden) return;
-          if (!e.repeat && mode === "run" && storm.on) {
+          if (!e.repeat && mode === "run") {
             e.preventDefault();
             strikeNow(key);
           }
@@ -71095,13 +71128,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       ];
       setupDesktop();
       lifetime.signal.addEventListener("abort", () => lookLut.dispose(), { once: true });
-      stormMotion.addEventListener("change", (e) => {
-        if (!e.matches) return;
-        storm.on = false;
-        storm.manual = storm.automatic = storm.accent = storm.event = null;
-        movie.changed();
-        dirty = true;
-      }, { signal: lifetime.signal });
+      stormMotion.addEventListener("change", syncAutoLightning, { signal: lifetime.signal });
       lens();
       restart();
       try {
