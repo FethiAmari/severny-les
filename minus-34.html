@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="−34°">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>−34° · Ралли и спринт · v113 · Pioneer</title>
+<title>−34° · Ралли и спринт · v114 · Pioneer</title>
 <script>
 // Set up touch handling before parsing the game bundle and compiling shaders.
 (()=>{
@@ -3104,7 +3104,7 @@ const phoneText={
    if(column>=0)for(const [k,row] of Object.entries(dictionary))words[k]=row[column];
    root.lang=languages[active][2];
    decimal=new Intl.NumberFormat(root.lang,{numberingSystem:'latn'}).formatToParts(1.1).find(x=>x.type==='decimal')?.value||'.';
-   document.title='−34° · '+tr('Ралли и спринт')+' · v113 · Pioneer';
+   document.title='−34° · '+tr('Ралли и спринт')+' · v114 · Pioneer';
    document.getElementById('load').textContent=tr('Подготовка трассы…');
  }
  function select(code){
@@ -48298,7 +48298,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
       return u2;
     }
     function setupWorldShadows(THREE, renderer2, world2, lightUniforms2) {
-      const T2 = THREE, U = lightUniforms2, N = 640, W = N * 4, H = N * 2;
+      const T2 = THREE, U = lightUniforms2, N = 640, W = endless ? N * 4 : N * 2, H = W / 2;
       const depth = new T2.DepthTexture(W, H, T2.UnsignedIntType);
       depth.minFilter = depth.magFilter = T2.LinearFilter;
       depth.compareFunction = T2.LessEqualCompare;
@@ -48405,6 +48405,8 @@ float lampShadow(int i,vec3 p,vec3 n) {
       function renderTile(cam2, out, x, y, w2, h2, nearS, farS) {
         for (const [mesh, initial, o] of chunks) {
           const start = o.parent.userData.forestStart ?? initial;
+          mesh.visible = o.count > 0 && start <= farS && start + 36 >= nearS;
+          if (!mesh.visible) continue;
           mesh.count = o.count;
           mesh.boundingSphere = o.boundingSphere;
           mesh.matrix.makeTranslation(0, 0, renderOriginS + o.parent.position.z);
@@ -48414,7 +48416,6 @@ float lampShadow(int i,vec3 p,vec3 n) {
             const use = cam2 === beamCam && detail.mobileDrive;
             mesh.geometry = use ? alt.beamDepth : o.geometry;
           }
-          mesh.visible = mesh.count > 0 && start <= farS && start + 36 >= nearS;
         }
         cam2.updateMatrixWorld(true);
         if (cam2 === beamCam && detail.mobileDrive) {
@@ -54305,19 +54306,7 @@ vec3 winterSpectralParts(vec3 p,vec3 n,float beamThrough,float air,out vec3 dire
  float heat=mix(localFire.x,localFire.y,smoothstep(-2.,2.,p.x-car.x));
  light+=vec3(.057,.012,.002)*heat*heat*fireMix.z*(.36+.64*abs(n.y));
  #endif
- for(int i=0;i<6;i++) {
-   vec4 L=lamps[i];
-   if(L.w<0.)continue;
-   vec3 v=L.xyz-p;
-   float rad=dot(v,v)+.1;
-   if(rad>=1250.)continue;
-   float inv=inversesqrt(rad);
-   float vis=mix(clamp(dot(v*inv,n),.0,1.),.92,air);
-   float cone=smoothstep(-.05,.8,v.y*inv);
-   float k=(.35+.65*cone)*vis*60./(rad+5.)*(1.-smoothstep(230.,1250.,rad));
-   if(k>.001) k*=lampShadow(i,p,n);
-   light+=k*lampSurfaceColor(L.w);
- }
+ // Fire keeps its marker lights in the lens, no street lamps illuminate terrain.
  if(wordCenter.w>0.)light+=lightFromWords(p,n,air);
  return light;
 }
@@ -54423,7 +54412,7 @@ vec3 winterFog(vec3 c,vec3 p) {
  float scatter=max(0.,dot(aim,r));
  vec3 suspended=beamTint*(beamOptics.z*beamSurface.y);
  vec3 haze=suspended*.012*pow(scatter,66.)*(1.-exp(-len*.049));
- for(int i=0;i<6;i++)haze+=fogAtLamp(i,r,len);
+ // The six lamp slots also contribute zero to the fog on this course.
  if(wordCenter.w>0.)haze+=mistAtWords(r,len);
  // Converge to a single, almost black air colour on the trees, snow
  // and sky dome. The low mist dies away above the horizon. Keep the
@@ -57757,6 +57746,7 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
         return { attrs, geom };
       }
       const smokeSheets = [], wisps = [];
+      const smokeView = new T.Frustum(), smokeVP = new T.Matrix4(), bounds = new T.Sphere();
       function orderedClouds(sheets, k) {
         const { attrs, geom } = layer(world, k, new Float32Array(8 * sheets.length));
         attrs.setUsage(T.DynamicDrawUsage);
@@ -57767,7 +57757,11 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
           for (const sheet of sheets) {
             const dx = sheet.data[0] - x, dz = sheet.data[2] - z;
             sheet.range2 = dx * dx + dz * dz;
-            if (sheet.range2 < limit2) visible.push(sheet);
+            if (sheet.range2 >= limit2) continue;
+            const a = sheet.data;
+            bounds.center.set(a[0], a[1] + 0.5 * a[4], a[2] + renderOriginS);
+            bounds.radius = 0.5 * Math.sqrt(a[3] * a[3] + a[4] * a[4]) + 0.25;
+            if (smokeView.intersectsSphere(bounds)) visible.push(sheet);
           }
           visible.sort(farFirst);
           geom.instanceCount = visible.length;
@@ -57889,6 +57883,8 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
       world.onBeforeRender = (_renderer, _scene, camera) => {
         const e = camera.matrixWorld.elements, limit2 = lightUniforms.fogLimit.value ** 2;
         depthMist.value = camera === wc;
+        if (!camera.layers.isEnabled(0)) return;
+        smokeView.setFromProjectionMatrix(smokeVP.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
         sortSmoke(e[12], e[14] - renderOriginS, limit2);
         sortWisps(e[12], e[14] - renderOriginS, limit2);
       };
@@ -61510,7 +61506,7 @@ vec4 wipeMarks(vec2 p,out float traceAsh,out float gap){
         rim.rotation.z = rimFromGrip(angle);
         moveHands(progress, angle, hub, shift.position, state, parkTarget, parkLever.rotation.x);
       }
-      const setDepthBatches = phoneLayout ? null : buildCabinDepthBatches(c, [...lampsInside, stormKey]);
+      const setDepthBatches = buildCabinDepthBatches(c, [...lampsInside, stormKey]);
       function updateCar2(state, rear) {
         if (setDepthBatches) setDepthBatches(rear !== "full");
         const { t, s, x, body } = state;
@@ -61609,6 +61605,7 @@ vec4 wipeMarks(vec2 p,out float traceAsh,out float gap){
     }
     function buildCabinDepthBatches(root, lights) {
       const layer = 28, limit = 48, sources = [], bucket = /* @__PURE__ */ new Map();
+      if (phoneLayout && !(renderer.capabilities.maxVertexUniforms >= 4 * (limit + 1))) return null;
       root.updateWorldMatrix(true, true);
       root.traverseVisible((o) => {
         if (!o.isMesh || !o.castShadow || o.isSkinnedMesh || o.isInstancedMesh || o.isBatchedMesh || o.morphTargetInfluences || o.customDepthMaterial || o.layers.mask !== 1) return;
@@ -65979,6 +65976,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
         }
       };
       const button = byId("motor"), menu = byId("soundMode");
+      let disposed = false;
       let context = null, node = null, mix2 = null, init = null, last = null, latest = null, clean = true, quiet = 0;
       let muted = saved("mute", "0") === "1", preview = "", since = 0, stamp = 0;
       const settings = {}, sliders = [], tabs = {}, controls = byId("mixControls");
@@ -66519,6 +66517,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
         }
       }
       function failure() {
+        if (disposed) return;
         muted = true;
         stop();
         labels();
@@ -66537,6 +66536,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
         });
       }
       async function start() {
+        if (disposed) return;
         openContext();
         if (node || init) return;
         init = true;
@@ -66547,6 +66547,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
             const url = local ? "data:text/javascript;charset=utf-8," + encodeURIComponent(code) : URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
             try {
               await context.audioWorklet.addModule(url);
+              if (disposed) return;
               node = new AudioWorkletNode(context, "winter-six", { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2] });
               node.port.postMessage({ hitPCM: getImpactPCM() });
               node.port.postMessage({ wipers: getWiperPCM() });
@@ -66559,6 +66560,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
               if (!local) URL.revokeObjectURL(url);
             }
           }
+          if (disposed) return;
           if (!node) {
             const render = makeStraightSix(context.sampleRate);
             render.impactFx = createImpactLayer(context.sampleRate, getImpactPCM());
@@ -66691,8 +66693,25 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
         titleDisable,
         dispose() {
           document.removeEventListener("visibilitychange", titleVisibility);
+          if (disposed) return;
+          disposed = true;
           clearTimeout(quiet);
+          if (entrySource) {
+            entrySource.onended = null;
+            try {
+              entrySource.stop();
+            } catch {
+            }
+            entrySource.disconnect();
+            entrySource = null;
+          }
+          if (node?.port) {
+            node.onprocessorerror = null;
+            node.port.onmessage = null;
+            node.port.close();
+          } else if (node) node.onaudioprocess = null;
           node?.disconnect();
+          mix2?.disconnect();
           if (context && context.state !== "closed") context.close().catch(() => {
           });
         },
@@ -87264,6 +87283,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
         }
       };
       const button = byId("motor"), menu = byId("soundMode");
+      let disposed = false;
       let context = null, node = null, mix2 = null, init = null, last = null, latest = null, clean = true, quiet = 0;
       let muted = saved("mute", "0") === "1", preview = "", since = 0, stamp = 0;
       const settings = {}, sliders = [], tabs = {}, controls = byId("mixControls");
@@ -87634,6 +87654,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
         }
       }
       function failure() {
+        if (disposed) return;
         muted = true;
         stop();
         labels();
@@ -87641,6 +87662,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
         notify(tr("\u0417\u0432\u0443\u043A \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D \u0432 \u044D\u0442\u043E\u043C \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0435"));
       }
       async function start() {
+        if (disposed) return;
         if (!context) {
           context = new AudioContext({ latencyHint: "interactive" });
           drawFilter?.();
@@ -87659,6 +87681,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
             const url = local ? "data:text/javascript;charset=utf-8," + encodeURIComponent(code) : URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
             try {
               await context.audioWorklet.addModule(url);
+              if (disposed) return;
               node = new AudioWorkletNode(context, "winter-six", { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2] });
               node.port.postMessage({ hitPCM: getImpactPCM() });
               node.port.postMessage({ wipers: getWiperPCM() });
@@ -87670,6 +87693,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
               if (!local) URL.revokeObjectURL(url);
             }
           }
+          if (disposed) return;
           if (!node) {
             const render = makeStraightSix(context.sampleRate);
             render.impactFx = createImpactLayer(context.sampleRate, getImpactPCM());
@@ -87759,7 +87783,25 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
         labels,
         enterRace,
         dispose() {
+          if (disposed) return;
+          disposed = true;
+          clearTimeout(quiet);
+          if (entrySource) {
+            entrySource.onended = null;
+            try {
+              entrySource.stop();
+            } catch {
+            }
+            entrySource.disconnect();
+            entrySource = null;
+          }
+          if (node?.port) {
+            node.onprocessorerror = null;
+            node.port.onmessage = null;
+            node.port.close();
+          } else if (node) node.onaudioprocess = null;
           node?.disconnect();
+          mix2?.disconnect();
           if (context && context.state !== "closed") context.close().catch(() => {
           });
         },
