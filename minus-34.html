@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="−34°">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>−34° · Ралли и спринт · v114 · Pioneer</title>
+<title>−34° · Ралли и спринт · v115 · Pioneer</title>
 <script>
 // Set up touch handling before parsing the game bundle and compiling shaders.
 (()=>{
@@ -3104,7 +3104,7 @@ const phoneText={
    if(column>=0)for(const [k,row] of Object.entries(dictionary))words[k]=row[column];
    root.lang=languages[active][2];
    decimal=new Intl.NumberFormat(root.lang,{numberingSystem:'latn'}).formatToParts(1.1).find(x=>x.type==='decimal')?.value||'.';
-   document.title='−34° · '+tr('Ралли и спринт')+' · v114 · Pioneer';
+   document.title='−34° · '+tr('Ралли и спринт')+' · v115 · Pioneer';
    document.getElementById('load').textContent=tr('Подготовка трассы…');
  }
  function select(code){
@@ -48242,6 +48242,45 @@ void main() {
       failed: (mode) => failed.has(mode + ":" + driverBook.name)
     };
   })();
+  function createDesktopDisplay(renderer) {
+    const gl = renderer.getContext();
+    const viewport = gl.getParameter(gl.MAX_VIEWPORT_DIMS);
+    const limit = Math.min(renderer.capabilities.maxTextureSize, gl.getParameter(gl.MAX_RENDERBUFFER_SIZE));
+    const maxWidth = Math.min(limit, viewport[0]), maxHeight = Math.min(limit, viewport[1]);
+    let measuredDensity = 1, checkAt = 0;
+    function densityChanged(now) {
+      if (now < checkAt) return false;
+      checkAt = now + 250;
+      return measuredDensity !== (window.devicePixelRatio || 1);
+    }
+    function measure(percent) {
+      const bounds = document.documentElement.getBoundingClientRect();
+      measuredDensity = window.devicePixelRatio || 1;
+      const scale = measuredDensity * percent / 100;
+      const w = Math.max(1, Math.round((bounds.width || window.innerWidth) * scale));
+      const h = Math.max(1, Math.round((bounds.height || window.innerHeight) * scale));
+      const fit = Math.min(1, maxWidth / w, maxHeight / h);
+      return { width: Math.max(1, Math.round(w * fit)), height: Math.max(1, Math.round(h * fit)) };
+    }
+    function apply(size) {
+      const canvas = renderer.domElement;
+      if (canvas.width !== size.width || canvas.height !== size.height)
+        renderer.setSize(size.width, size.height, false);
+      const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+      if (w && h && (w < size.width || h < size.height)) {
+        const fit = Math.min(w / size.width, h / size.height);
+        size.width = Math.max(1, Math.round(size.width * fit));
+        size.height = Math.max(1, Math.round(size.height * fit));
+        renderer.setSize(size.width, size.height, false);
+      }
+      return size;
+    }
+    function watch(signal, resize) {
+      for (const event of ["pageshow", "gamefullscreenchange"]) window.addEventListener(event, resize, { signal });
+      for (const event of ["fullscreenchange", "webkitfullscreenchange"]) document.addEventListener(event, resize, { signal });
+    }
+    return { measure, apply, watch, densityChanged };
+  }
   var keyboardSession = null;
   var initialDOM = Array.from(document.body.children).filter((el) => el.localName !== "script").map((el) => el.cloneNode(true));
   function mountDrive(launch = null) {
@@ -64518,25 +64557,10 @@ ${phoneLayout ? `   vec3 through=outside+cameraScatter(uv,drops.xy+slope*.58,str
       const saved = Number(readPref("percent", desktopPercent));
       if (saved >= 50 && saved <= 100) desktopPercent = Math.round(saved);
     }
-    function desktopRenderSize(percent = desktopPercent) {
-      const cssWidth = Math.max(1, window.innerWidth), cssHeight = Math.max(1, window.innerHeight);
-      const scale = Math.min(100, Math.max(50, Number(percent) || 50)) / 100;
-      const longest = Math.max(cssWidth, cssHeight);
-      const pixels = Math.max(1, Math.floor(Math.min(1920, longest * (window.devicePixelRatio || 1)) * scale));
-      return {
-        width: Math.max(1, Math.round(pixels * cssWidth / longest)),
-        height: Math.max(1, Math.round(pixels * cssHeight / longest))
-      };
-    }
-    function resizeDesktopRender(percent = desktopPercent) {
-      if (handheld) return { width: renderer.domElement.width, height: renderer.domElement.height };
-      const size = desktopRenderSize(percent);
-      sizeDrive(size.width, size.height);
-      return size;
-    }
-    const initialScreen = handheld ? null : desktopRenderSize();
+    const desktopDisplay = handheld ? null : createDesktopDisplay(renderer);
+    const initialScreen = desktopDisplay?.apply(desktopDisplay.measure(desktopPercent));
     const w = initialScreen?.width ?? phonePixels(desktopPercent), h = initialScreen?.height ?? w * 9 / 16;
-    renderer.setSize(w, h, false);
+    if (handheld) renderer.setSize(w, h, false);
     const updateShadows = setupWorldShadows(T, renderer, world, lightUniforms), updateCar = buildInterior();
     const landscape = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, depthTexture: new T.DepthTexture(w, h) }), cockpit = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, samples: offline ? 4 : 0, resolveDepthBuffer: !handheld });
     const fx = new T.Scene(), eyeQuad = new T.OrthographicCamera(-1, 1, 1, -1, 0, 2);
@@ -64609,7 +64633,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
     }
     function applyDriveProjection(focal) {
       const shape = u.actionLens.value, center = mix(0.98, 0.998 * 1.06 / Math.tan(1.06), shape);
-      cam.fov = wc.fov = 360 / PI * Math.atan(Math.tan(PI / 6) * (17.5 / focal) * 0.98 * (1 - 0.134 * shape) / center * u.sensorCrop.value.y);
+      cam.fov = wc.fov = 360 / PI * Math.atan(Math.tan(PI / 6) * (17.5 / focal) * 0.98 * (1 - 0.134 * shape) / center);
       cam.updateProjectionMatrix();
       wc.updateProjectionMatrix();
     }
@@ -67742,7 +67766,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         box.hidden = !f.count;
         if (!f.count) return;
         get("frameValues").textContent = tr("FPS \xB7 \u0441\u0442\u0430\u0440\u0442 {0}   /   \u043F\u043E\u0441\u043B\u0435\u0434\u043D\u044F\u044F \u0441\u0435\u043A\u0443\u043D\u0434\u0430 {1}", Math.round(f.first / Math.min(f.count, 3)), Math.round(f.last));
-        get("frameLow").textContent = tr("\u041C\u0438\u043D\u0438\u043C\u0443\u043C \u0437\u0430 \u0441\u0435\u043A\u0443\u043D\u0434\u0443 \xB7 {0} FPS \u043D\u0430 {1} \xB7 {2} \xB7 \u043A\u0430\u0434\u0440\u043E\u0432 \u0434\u043E\u043B\u044C\u0448\u0435 50 \u043C\u0441 \u2014 {3}", Math.round(f.worst), unitText(f.where, "\u043C"), f.width === 1216 ? f.height + "p" : f.width === 1280 ? "720p" : "Full HD", f.slow);
+        get("frameLow").textContent = tr("\u041C\u0438\u043D\u0438\u043C\u0443\u043C \u0437\u0430 \u0441\u0435\u043A\u0443\u043D\u0434\u0443 \xB7 {0} FPS \u043D\u0430 {1} \xB7 {2} \xB7 \u043A\u0430\u0434\u0440\u043E\u0432 \u0434\u043E\u043B\u044C\u0448\u0435 50 \u043C\u0441 \u2014 {3}", Math.round(f.worst), unitText(f.where, "\u043C"), phoneLayout ? f.width === 1216 ? f.height + "p" : f.width === 1280 ? "720p" : "Full HD" : f.width + " \xD7 " + f.height, f.slow);
       }, streamAround = function(s) {
         streamAfterFire(s);
         if (ensureChevrons) ensureChevrons(s);
@@ -69579,6 +69603,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           requestAnimationFrame(animate);
           return;
         }
+        if (desktopDisplay?.densityChanged(now)) desktopSize(true);
         const elapsed = driveClamp((now - clockLast) * 1e-3, 0, 0.083);
         clockLast = now;
         const input = inputState();
@@ -69900,9 +69925,10 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         renderer.forceContextLoss();
         launch.selectWinter(rally2, arm, startKey);
       }, desktopSize = function(apply) {
-        const actual = phoneLayout ? { width: phonePixels(desktopPercent), height: phonePixels(desktopPercent) * 9 / 16 } : desktopRenderSize(desktopPercent);
+        const actual = phoneLayout ? { width: phonePixels(desktopPercent), height: phonePixels(desktopPercent) * 9 / 16 } : desktopDisplay.measure(desktopPercent);
         if (phoneLayout && lightPhone && actual.width === 1216 && !visibleFrame.x)
           actual.height = Math.round(actual.height * (1 - visibleFrame.y - visibleFrame.top));
+        if (apply && !exportingMovie && !phoneLayout) desktopDisplay.apply(actual);
         get("renderPx").textContent = actual.width + " \xD7 " + actual.height;
         get("renderPercent").textContent = desktopPercent + "%";
         get("renderScale").value = desktopPercent;
@@ -69910,7 +69936,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         if (apply && !exportingMovie) {
           clearTimeout(renderTimer);
           if (phoneLayout) sizeDrive(actual.width);
-          else resizeDesktopRender(desktopPercent);
+          else sizeDrive(actual.width, actual.height);
           nextRear = null;
           dirty = true;
         }
@@ -70438,11 +70464,13 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         }
         translateMenu();
         languagePicker = languageMenu(lifetime.signal, translateMenu);
-        watchWindow("resize", () => {
+        const resizeDisplay = () => {
           desktopSize(false);
           clearTimeout(renderTimer);
           renderTimer = setTimeout(() => desktopSize(true), 100);
-        });
+        };
+        watchWindow("resize", resizeDisplay);
+        desktopDisplay?.watch(lifetime.signal, resizeDisplay);
         desktopSize(true);
       };
       const get = (id) => document.getElementById(id), keys = /* @__PURE__ */ new Set(), canvas = renderer.domElement;
@@ -86354,30 +86382,15 @@ ${phoneLayout ? `   vec3 through=outside+cameraScatter(uv,drops.xy+slope*.58,str
       }
     };
     const phonePixels = (percent) => Math.round(percent * 1.2) * 16;
-    let desktopPercent = handheld ? Math.round(displayModes[displayMode].width / 19.2) : 80;
+    let desktopPercent = handheld ? Math.round(displayModes[displayMode].width / 19.2) : 100;
     {
       const saved = Number(readPref("percent", desktopPercent));
       if (saved >= 50 && saved <= 100) desktopPercent = Math.round(saved);
     }
-    function desktopRenderSize(percent = desktopPercent) {
-      const cssWidth = Math.max(1, window.innerWidth), cssHeight = Math.max(1, window.innerHeight);
-      const scale = Math.min(100, Math.max(50, Number(percent) || 50)) / 100;
-      const longest = Math.max(cssWidth, cssHeight);
-      const pixels = Math.max(1, Math.floor(Math.min(1920, longest * (window.devicePixelRatio || 1)) * scale));
-      return {
-        width: Math.max(1, Math.round(pixels * cssWidth / longest)),
-        height: Math.max(1, Math.round(pixels * cssHeight / longest))
-      };
-    }
-    function resizeDesktopRender(percent = desktopPercent) {
-      if (handheld) return { width: renderer.domElement.width, height: renderer.domElement.height };
-      const size = desktopRenderSize(percent);
-      sizeDrive(size.width, size.height);
-      return size;
-    }
-    const initialScreen = handheld ? null : desktopRenderSize();
+    const desktopDisplay = handheld ? null : createDesktopDisplay(renderer);
+    const initialScreen = desktopDisplay?.apply(desktopDisplay.measure(desktopPercent));
     const w = initialScreen?.width ?? phonePixels(desktopPercent), h = initialScreen?.height ?? w * 9 / 16;
-    renderer.setSize(w, h, false);
+    if (handheld) renderer.setSize(w, h, false);
     const updateShadows = setupWorldShadows(T, renderer, world, lightUniforms), updateCar = buildInterior();
     const landscape = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, depthTexture: new T.DepthTexture(w, h) }), cockpit = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, samples: offline ? 4 : 0, resolveDepthBuffer: !handheld });
     const fx = new T.Scene(), eyeQuad = new T.OrthographicCamera(-1, 1, 1, -1, 0, 2);
@@ -86446,7 +86459,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
     }
     function applyDriveProjection(focal) {
       const shape = u.actionLens.value, center = mix(0.98, 0.998 * 1.06 / Math.tan(1.06), shape);
-      cam.fov = wc.fov = 360 / PI * Math.atan(Math.tan(PI / 6) * (17.5 / focal) * 0.98 * (1 - 0.134 * shape) / center * u.sensorCrop.value.y);
+      cam.fov = wc.fov = 360 / PI * Math.atan(Math.tan(PI / 6) * (17.5 / focal) * 0.98 * (1 - 0.134 * shape) / center);
       cam.updateProjectionMatrix();
       wc.updateProjectionMatrix();
     }
@@ -88859,7 +88872,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         box.hidden = !f.count;
         if (!f.count) return;
         get("frameValues").textContent = tr("FPS \xB7 \u0441\u0442\u0430\u0440\u0442 {0}   /   \u043F\u043E\u0441\u043B\u0435\u0434\u043D\u044F\u044F \u0441\u0435\u043A\u0443\u043D\u0434\u0430 {1}", Math.round(f.first / Math.min(f.count, 3)), Math.round(f.last));
-        get("frameLow").textContent = tr("\u041C\u0438\u043D\u0438\u043C\u0443\u043C \u0437\u0430 \u0441\u0435\u043A\u0443\u043D\u0434\u0443 \xB7 {0} FPS \u043D\u0430 {1} \xB7 {2} \xB7 \u043A\u0430\u0434\u0440\u043E\u0432 \u0434\u043E\u043B\u044C\u0448\u0435 50 \u043C\u0441 \u2014 {3}", Math.round(f.worst), unitText(f.where, "\u043C"), f.width === 1216 ? f.height + "p" : f.width === 1280 ? "720p" : "Full HD", f.slow);
+        get("frameLow").textContent = tr("\u041C\u0438\u043D\u0438\u043C\u0443\u043C \u0437\u0430 \u0441\u0435\u043A\u0443\u043D\u0434\u0443 \xB7 {0} FPS \u043D\u0430 {1} \xB7 {2} \xB7 \u043A\u0430\u0434\u0440\u043E\u0432 \u0434\u043E\u043B\u044C\u0448\u0435 50 \u043C\u0441 \u2014 {3}", Math.round(f.worst), unitText(f.where, "\u043C"), phoneLayout ? f.width === 1216 ? f.height + "p" : f.width === 1280 ? "720p" : "Full HD" : f.width + " \xD7 " + f.height, f.slow);
       }, streamAround = function(s) {
         if (!endless) return;
         updRoad.ensure(s);
@@ -91104,6 +91117,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           requestAnimationFrame(animate);
           return;
         }
+        if (desktopDisplay?.densityChanged(now)) desktopSize(true);
         const elapsed = driveClamp((now - clockLast) * 1e-3, 0, 0.083);
         clockLast = now;
         const input = inputState();
@@ -91334,9 +91348,10 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       }, startRoute = function(wantEndless) {
         exitWinter({ fragment: wantEndless ? freshRally() : "#sprint", hud: showHUD });
       }, desktopSize = function(apply) {
-        const actual = phoneLayout ? { width: phonePixels(desktopPercent), height: phonePixels(desktopPercent) * 9 / 16 } : desktopRenderSize(desktopPercent);
+        const actual = phoneLayout ? { width: phonePixels(desktopPercent), height: phonePixels(desktopPercent) * 9 / 16 } : desktopDisplay.measure(desktopPercent);
         if (phoneLayout && lightPhone && actual.width === 1216 && !visibleFrame.x)
           actual.height = Math.round(actual.height * (1 - visibleFrame.y - visibleFrame.top));
+        if (apply && !exportingMovie && !phoneLayout) desktopDisplay.apply(actual);
         get("renderPx").textContent = actual.width + " \xD7 " + actual.height;
         get("renderPercent").textContent = desktopPercent + "%";
         get("renderScale").value = desktopPercent;
@@ -91344,7 +91359,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         if (apply && !exportingMovie) {
           clearTimeout(renderTimer);
           if (phoneLayout) sizeDrive(actual.width);
-          else resizeDesktopRender(desktopPercent);
+          else sizeDrive(actual.width, actual.height);
           nextRear = null;
           dirty = true;
         }
@@ -91785,11 +91800,13 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         }
         translateMenu();
         languagePicker = languageMenu(lifetime.signal, translateMenu);
-        watchWindow("resize", () => {
+        const resizeDisplay = () => {
           desktopSize(false);
           clearTimeout(renderTimer);
           renderTimer = setTimeout(() => desktopSize(true), 100);
-        });
+        };
+        watchWindow("resize", resizeDisplay);
+        desktopDisplay?.watch(lifetime.signal, resizeDisplay);
         desktopSize(true);
       };
       const get = (id) => document.getElementById(id), keys = /* @__PURE__ */ new Set(), canvas = renderer.domElement;
