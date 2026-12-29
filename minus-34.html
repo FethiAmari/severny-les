@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="−34°">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>−34° · Ралли и спринт · v118 · Pioneer</title>
+<title>−34° · Ралли и спринт · v119 · Pioneer</title>
 <script>
 // Set up touch handling before parsing the game bundle and compiling shaders.
 (()=>{
@@ -1731,10 +1731,6 @@ html.handheld body.north.home.driverPage #intro h1[dir]{
 .north #windshieldPhone svg{flex:none}
 .north #windshieldPhone kbd{font:500 12px/1.35 var(--ui);min-width:22px;padding:1px 5px;text-align:center;border:1px solid #ffffff3b;background:#ffffff09;color:#d7dae0;border-radius:5px}
 @media(max-height:700px){.north #pause #preferences #windshieldPhone{min-height:38px}}
-.handheld .north #pause #preferences #windshieldPhone{min-height:44px;gap:8px}
-@media(orientation:landscape) and (max-height:430px) and (min-width:620px){
- .handheld .north #pause #preferences #windshieldPhone{min-height:clamp(34px,calc((100dvh - 180px)/6),39px);padding-block:4px}
-}
 @media(prefers-reduced-motion:reduce){.north #windshieldPhone i:after{transition:none}}
 .north #gearDial.manual:after{
  content:'M';position:absolute;top:82%;left:50%;transform:translateX(-50%);
@@ -3118,7 +3114,7 @@ const phoneText={
    if(column>=0)for(const [k,row] of Object.entries(dictionary))words[k]=row[column];
    root.lang=languages[active][2];
    decimal=new Intl.NumberFormat(root.lang,{numberingSystem:'latn'}).formatToParts(1.1).find(x=>x.type==='decimal')?.value||'.';
-   document.title='−34° · '+tr('Ралли и спринт')+' · v118 · Pioneer';
+   document.title='−34° · '+tr('Ралли и спринт')+' · v119 · Pioneer';
    document.getElementById('load').textContent=tr('Подготовка трассы…');
  }
  function select(code){
@@ -48296,10 +48292,14 @@ void main() {
     return { measure, apply, watch, densityChanged };
   }
 'use strict';
-// As with the shared gearbox, the two maps share a preference per device layout.
-// Only a deliberate change writes this key. An absent value means off.
-const windshieldPrefs=window.windshieldPrefs=(()=>{
-  const key='sever.'+(document.documentElement.classList.contains('handheld')?'mobile':'desktop')+'.windshield';
+// Follow the game's layout, including touch devices in landscape. A tablet
+// using a desktop user agent or mouse can still report a fine pointer.
+// A laptop with a touchscreen and a primary mouse keeps the desktop feature.
+const mobileCockpit = document.documentElement.classList.contains('handheld') ||
+  navigator.userAgentData?.mobile === true || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const windshieldPrefs = mobileCockpit ? null : window.windshieldPrefs=(()=>{
+  const key='sever.desktop.windshield';
   let enabled=false,scene=null;
   try {enabled=localStorage.getItem(key)==='1'}catch{}
   const refresh=()=>window.dispatchEvent(new Event('windshieldchange'));
@@ -48785,7 +48785,7 @@ function createPioneerAux({prepare,connect,changed}) {
   }
   return {attach,detach,choose,stop,state,present,audioOnly,get active(){return !!current},get pending(){return pending}};
 }
-window.createPioneerAux=createPioneerAux;
+if(windshieldPrefs)window.createPioneerAux=createPioneerAux;
 
 'use strict';
 // All visible UI goes through this single sRGB canvas onto the glass mesh.
@@ -67439,7 +67439,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
         entrySource = null;
       }
       function enterRace() {
-        if (window.pioneer.playing || window.pioneer.aux.active) return;
+        if (window.pioneer.playing || window.pioneer.aux?.active) return;
         if (!mix2 || muted || !settings.volume || document.hidden || read().mode !== "run") return;
         try {
           if (!entryBuffer) {
@@ -70163,8 +70163,10 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           ["previous", "BracketLeft", "\u041F\u0440\u0435\u0434\u044B\u0434\u0443\u0449\u0438\u0439 \u0442\u0440\u0435\u043A"],
           ["next", "BracketRight", "\u0421\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0439 \u0442\u0440\u0435\u043A"],
           ["zoom", "KeyI", "\u041F\u0440\u0438\u0431\u043B\u0438\u0437\u0438\u0442\u044C \u043C\u0430\u0433\u043D\u0438\u0442\u043E\u043B\u0443"],
-          ["windshield", "KeyT", "Смартфон на лобовом"],
-          ["phoneView", "KeyY", "Приблизить смартфон"],
+          ...(windshieldPrefs ? [
+            ["windshield", "KeyT", "Смартфон на лобовом"],
+            ["phoneView", "KeyY", "Приблизить смартфон"]
+          ] : []),
           ["continue", "KeyC", "\u0415\u0445\u0430\u0442\u044C \u0434\u0430\u043B\u044C\u0448\u0435"],
           ["lightning", "Digit0", "\u041C\u043E\u043B\u043D\u0438\u044F"],
           ["lightningAlt", "Numpad0", "\u041C\u043E\u043B\u043D\u0438\u044F"]
@@ -70231,7 +70233,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           bindings[id] = code;
         }
         const saved = keyboardSession || read(pref), legacy = read(old);
-        const extras = ["windshield", "phoneView"], baseIds = ids.filter(k=>!extras.includes(k));
+        const extras = windshieldPrefs ? ["windshield", "phoneView"] : [], baseIds = ids.filter(k=>!extras.includes(k));
         if (saved && baseIds.every(id=>valid(saved[id])) && new Set(baseIds.map(id=>saved[id])).size===baseIds.length) {
           const used = new Set(baseIds.map(id=>saved[id]));
           for (const id of baseIds) bindings[id] = saved[id];
@@ -70324,7 +70326,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         section("", ["gas", "brake", "left", "right", "handbrake", "wiper"]);
         section("\u0420\u0443\u0447\u043D\u0430\u044F \u043A\u043E\u0440\u043E\u0431\u043A\u0430", ["up", "down"]);
         const reverse = make(group2, "p", "bindingReverse");
-        section("\u0414\u0440\u0443\u0433\u0438\u0435 \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u044F", ["pause", "restart", "hud", "record", "screen", "sound", "windshield", "phoneView"]);
+        section("\u0414\u0440\u0443\u0433\u0438\u0435 \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u044F", ["pause", "restart", "hud", "record", "screen", "sound", ...extras]);
         section("\u041C\u0430\u0433\u043D\u0438\u0442\u043E\u043B\u0430", ["radio", "play", "previous", "next", "zoom"]);
         section("\u0422\u043E\u043B\u044C\u043A\u043E \u0432 \xAB\u041B\u0435\u0441\u043D\u043E\u043C \u043F\u043E\u0436\u0430\u0440\u0435\xBB", ["continue", "lightning"]);
         const look = make(group2, "div", "bindingLook");
@@ -70376,7 +70378,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           rebuild();
           clearKeys();
           keyboardSession = { ...bindings };
-          window.windshieldPrefs.refresh();
+          windshieldPrefs?.refresh();
           try {
             localStorage.setItem(pref, JSON.stringify(bindings));
             volatile = false;
@@ -71501,26 +71503,29 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
             fullscreen();
           }, isFreeDrive);
         }
-        const phoneSwitch = document.createElement("button");
-        phoneSwitch.type = "button";
-        phoneSwitch.id = "windshieldPhone";
-        phoneSwitch.setAttribute("role", "switch");
-        phoneSwitch.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2.6"/><path d="M18.5 10v4"/></svg><span></span><kbd dir="ltr" aria-hidden="true" hidden></kbd><small aria-hidden="true"></small><i aria-hidden="true"></i>';
-        get("openSeat").after(phoneSwitch);
-        function syncPhoneSwitch() {
-          const prefs = window.windshieldPrefs;
-          const key = phoneLayout ? "" : prefs.label();
-          const cap = phoneSwitch.querySelector("kbd");
-          cap.hidden = !key;
-          cap.textContent = key;
-          if (key) phoneSwitch.setAttribute("aria-keyshortcuts", key);
-          else phoneSwitch.removeAttribute("aria-keyshortcuts");
-          phoneSwitch.setAttribute("aria-checked", String(prefs.enabled));
-          phoneSwitch.querySelector("span").textContent = tr("Смартфон на лобовом");
-          phoneSwitch.querySelector("small").textContent = tr(prefs.enabled ? "Вкл." : "Выкл.");
+        let syncPhoneSwitch;
+        if (windshieldPrefs) {
+          const phoneSwitch = document.createElement("button");
+          phoneSwitch.type = "button";
+          phoneSwitch.id = "windshieldPhone";
+          phoneSwitch.setAttribute("role", "switch");
+          phoneSwitch.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2.6"/><path d="M18.5 10v4"/></svg><span></span><kbd dir="ltr" aria-hidden="true" hidden></kbd><small aria-hidden="true"></small><i aria-hidden="true"></i>';
+          get("openSeat").after(phoneSwitch);
+          syncPhoneSwitch = () => {
+            const prefs = window.windshieldPrefs;
+            const key = prefs.label();
+            const cap = phoneSwitch.querySelector("kbd");
+            cap.hidden = !key;
+            cap.textContent = key;
+            if (key) phoneSwitch.setAttribute("aria-keyshortcuts", key);
+            else phoneSwitch.removeAttribute("aria-keyshortcuts");
+            phoneSwitch.setAttribute("aria-checked", String(prefs.enabled));
+            phoneSwitch.querySelector("span").textContent = tr("Смартфон на лобовом");
+            phoneSwitch.querySelector("small").textContent = tr(prefs.enabled ? "Вкл." : "Выкл.");
+          };
+          phoneSwitch.addEventListener("click", () => window.windshieldPrefs.toggle(), {signal:lifetime.signal});
+          watchWindow("windshieldchange", syncPhoneSwitch);
         }
-        phoneSwitch.addEventListener("click", () => window.windshieldPrefs.toggle(), {signal:lifetime.signal});
-        watchWindow("windshieldchange", syncPhoneSwitch);
         driverDesk = buildDriverMenu({
           get,
           baseKey: recordKey,
@@ -71541,7 +71546,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         });
         function translateMenu() {
           bindLabels();
-          syncPhoneSwitch();
+          syncPhoneSwitch?.();
           driverDesk.labels();
           showAutoLightning();
           if (fireMenu) {
@@ -72289,43 +72294,45 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         introGo();
         readyGas = false;
       }
-      const screenMap={value:null};
-      let phoneLife=null;
-      function acceptPhoneKey(){
-        return !driverDesk?.open&&!desktopPad?.capturing&&!gearKeys?.capturing&&
-          !window.pioneer.open&&!window.pioneer.focus&&!movie.blocked&&!get('screenHelp').open&&
-          !get('touchEditor')?.open&&get('languageBackdrop').hidden&&
-          (mode==='run'||mode==='ready'||mode==='pause'&&get('keySheet').hidden);
-      }
-      const canViewPhone=()=>mode==='run'&&!car.crashing&&!peek&&!inspectMirror&&acceptPhoneKey();
-      function removePhone(){
-        phoneLife?.abort();
-        phoneLife=windshield=null;
-      }
-      function syncWindshield(){
-        if(!!windshield===windshieldPrefs.enabled)return;
-        if(!windshieldPrefs.enabled)removePhone();
-        else{
-          phoneLife=new AbortController();
-          windshield=mountWindshield({
-            T,cam,u,cabin,canvas,visibleFrame,screenMap,winter:false,signal:phoneLife.signal,available:canViewPhone,
-            onPause:fixed=>{
-              clearKeys();drag=null;readyGas=false;waitForTriggers=true;
-              clockLast=performance.now();dirty=true;
-              if(fixed)closeDriveHints();
-              else if(mode==='run'&&!lifetime.signal.aborted)audioDrive.wake();
-            }
-          });
+      if (windshieldPrefs) {
+        const screenMap={value:null};
+        let phoneLife=null;
+        function acceptPhoneKey(){
+          return !driverDesk?.open&&!desktopPad?.capturing&&!gearKeys?.capturing&&
+            !window.pioneer.open&&!window.pioneer.focus&&!movie.blocked&&!get('screenHelp').open&&
+            !get('touchEditor')?.open&&get('languageBackdrop').hidden&&
+            (mode==='run'||mode==='ready'||mode==='pause'&&get('keySheet').hidden);
         }
-        dirty=true;
+        const canViewPhone=()=>mode==='run'&&!car.crashing&&!peek&&!inspectMirror&&acceptPhoneKey();
+        function removePhone(){
+          phoneLife?.abort();
+          phoneLife=windshield=null;
+        }
+        function syncWindshield(){
+          if(!!windshield===windshieldPrefs.enabled)return;
+          if(!windshieldPrefs.enabled)removePhone();
+          else{
+            phoneLife=new AbortController();
+            windshield=mountWindshield({
+              T,cam,u,cabin,canvas,visibleFrame,screenMap,winter:false,signal:phoneLife.signal,available:canViewPhone,
+              onPause:fixed=>{
+                clearKeys();drag=null;readyGas=false;waitForTriggers=true;
+                clockLast=performance.now();dirty=true;
+                if(fixed)closeDriveHints();
+                else if(mode==='run'&&!lifetime.signal.aborted)audioDrive.wake();
+              }
+            });
+          }
+          dirty=true;
+        }
+        lifetime.signal.addEventListener('abort',removePhone,{once:true});
+        watchWindow('windshieldchange',syncWindshield);
+        windshieldPrefs.bind({
+          device:()=>windshield, accepts:acceptPhoneKey, available:canViewPhone,
+          logical:code=>gearKeys?gearKeys.logical(code):code,
+          label:()=>gearKeys?gearKeys.cap('windshield'):'T'
+        },lifetime.signal);
       }
-      lifetime.signal.addEventListener('abort',removePhone,{once:true});
-      watchWindow('windshieldchange',syncWindshield);
-      windshieldPrefs.bind({
-        device:()=>windshield, accepts:acceptPhoneKey, available:canViewPhone,
-        logical:code=>gearKeys?gearKeys.logical(code):code,
-        label:()=>gearKeys?gearKeys.cap('windshield'):'T'
-      },lifetime.signal);
       if (mode === "ready") titleFrame(performance.now());
       else draw(1);
       dirty = false;
@@ -72931,7 +72938,7 @@ dialog.wide{width:min(948px,96vw)}
           graph.tune(settings, unprocessed, true);
           graph.volume(muted ? 0 : volume, true);
           ac.createMediaElementSource(audio).connect(input);
-          graph.auxInput = input;
+          if (windshieldPrefs) graph.auxInput = input;
           engine = graph;
           audio.volume = 1;
           audio.muted = false;
@@ -72948,12 +72955,13 @@ dialog.wide{width:min(948px,96vw)}
     }
     const bar = { value: 0 }, crest = { value: 0 };
     let timer = 0;
-    const aux = window.createPioneerAux({
+    const aux = windshieldPrefs && window.createPioneerAux({
       prepare(){enableAudio();return engine},
       connect(){audio.pause();window.pioneer.stopEntry?.();unprocessed=false;applyTuning()},
       changed(){wakeLevel();status()}
     });
-    const monitoring=()=>playing()||aux.active;
+    const auxOn=()=>aux?.active===true;
+    const monitoring=()=>playing()||auxOn();
     function refreshLevel() {
       timer = 0;
       const [n, h] = engine ? engine.level(performance.now(), monitoring() && !muted && volume > 0) : [0, 0];
@@ -73175,18 +73183,18 @@ dialog.wide{width:min(948px,96vw)}
     function progress() {
       const t2 = audio.currentTime, len = audio.duration;
       $("#clock").textContent = duration(t2) + " / " + duration(len);
-      $("#seek").disabled = aux.active || !(len > 0);
+      $("#seek").disabled = auxOn() || !(len > 0);
       $("#seek").value = len ? Math.round(t2 / len * 1e3) : 0;
     }
     function status() {
-      $("#song").textContent = aux.active ? "AUX · Pioneer" : items()?.name || t("empty");
-      $("#position").textContent = aux.active ? "LIVE" : items() ? pad(idx + 1) + " / " + pad(list.length) : "USB";
+      $("#song").textContent = auxOn() ? "AUX · Pioneer" : items()?.name || t("empty");
+      $("#position").textContent = auxOn() ? "LIVE" : items() ? pad(idx + 1) + " / " + pad(list.length) : "USB";
       $("#toggle").innerHTML = playing() ? '<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></svg>';
       $("#toggle").title = t(playing() ? "pause" : "play") + (touch ? "" : " \xB7 " + (bindings?.cap("play") || "K"));
       $("#toggle").setAttribute("aria-label", $("#toggle").title);
-      $("#toggle").disabled = aux.active;
-      $("#back").disabled = $("#next").disabled = aux.active || !items();
-      $("#source").textContent = aux.active ? "AUX" : t(broken ? "error" : playing() ? "playing" : items() ? "pause" : "library");
+      $("#toggle").disabled = auxOn();
+      $("#back").disabled = $("#next").disabled = auxOn() || !items();
+      $("#source").textContent = auxOn() ? "AUX" : t(broken ? "error" : playing() ? "playing" : items() ? "pause" : "library");
       $("#list").querySelectorAll("li").forEach((el, i) => el.classList.toggle("active", i === idx));
       progress();
       oldFrame = "";
@@ -73225,7 +73233,7 @@ dialog.wide{width:min(948px,96vw)}
     }
     async function play() {
       if (!items()) return $("#files").click();
-      if(aux.active||aux.pending)aux.stop();
+      if(auxOn()||aux?.pending)aux.stop();
       const ticket = seq;
       try {
         enableAudio();
@@ -73413,7 +73421,7 @@ dialog.wide{width:min(948px,96vw)}
     const onColor = "#e1ecf5";
     function draw() {
       if (!ctx) return;
-      const message = movieFace?.message ?? (aux.active ? "AUX  TAB" : broken ? "FILE ERROR" : items()?.name?.toUpperCase() || "--FRONT  USB--");
+      const message = movieFace?.message ?? (auxOn() ? "AUX  TAB" : broken ? "FILE ERROR" : items()?.name?.toUpperCase() || "--FRONT  USB--");
       const on = movieFace?.on ?? monitoring(), off = movieFace?.off ?? muted;
       const now = performance.now();
       if (lastText !== message) {
@@ -73561,7 +73569,7 @@ dialog.wide{width:min(948px,96vw)}
         }
         return;
       }
-      if (aux.active && code !== "KeyO") return;
+      if (auxOn() && code !== "KeyO") return;
       if (code === "KeyO" || !list.length && !dialog.open) show();
       else if (code === "KeyK") toggle();
       else step(code === "BracketLeft" ? -1 : 1);
@@ -73604,8 +73612,7 @@ dialog.wide{width:min(948px,96vw)}
         lastText = oldFrame = "";
         draw();
       },
-      aux,
-      audioText: t,
+      ...(aux ? {aux, audioText:t} : {}),
       cabinForMovie: createCabin,
       captureMusic() {
         const item = items(), on = playing();
@@ -75512,10 +75519,6 @@ html:lang(ar) #driveModes{direction:rtl}
 .north #windshieldPhone svg{flex:none}
 .north #windshieldPhone kbd{font:500 12px/1.35 var(--ui);min-width:22px;padding:1px 5px;text-align:center;border:1px solid #ffffff3b;background:#ffffff09;color:#d7dae0;border-radius:5px}
 @media(max-height:700px){.north #pause #preferences #windshieldPhone{min-height:38px}}
-.handheld .north #pause #preferences #windshieldPhone{min-height:44px;gap:8px}
-@media(orientation:landscape) and (max-height:430px) and (min-width:620px){
- .handheld .north #pause #preferences #windshieldPhone{min-height:clamp(34px,calc((100dvh - 180px)/6),39px);padding-block:4px}
-}
 @media(prefers-reduced-motion:reduce){.north #windshieldPhone i:after{transition:none}}
 .north #gearDial.manual:after{
  content:'M';position:absolute;top:82%;left:50%;transform:translateX(-50%);
@@ -88848,7 +88851,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
         entrySource = null;
       }
       function enterRace() {
-        if (window.pioneer.playing || window.pioneer.aux.active) return;
+        if (window.pioneer.playing || window.pioneer.aux?.active) return;
         if (!mix2 || muted || !settings.volume || document.hidden || read().mode !== "run") return;
         try {
           if (!entryBuffer) {
@@ -91362,8 +91365,10 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           ["previous", "BracketLeft", "\u041F\u0440\u0435\u0434\u044B\u0434\u0443\u0449\u0438\u0439 \u0442\u0440\u0435\u043A"],
           ["next", "BracketRight", "\u0421\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0439 \u0442\u0440\u0435\u043A"],
           ["zoom", "KeyI", "\u041F\u0440\u0438\u0431\u043B\u0438\u0437\u0438\u0442\u044C \u043C\u0430\u0433\u043D\u0438\u0442\u043E\u043B\u0443"],
-          ["windshield", "KeyT", "Смартфон на лобовом"],
-          ["phoneView", "KeyY", "Приблизить смартфон"],
+          ...(windshieldPrefs ? [
+            ["windshield", "KeyT", "Смартфон на лобовом"],
+            ["phoneView", "KeyY", "Приблизить смартфон"]
+          ] : []),
           ["continue", "KeyC", "\u0415\u0445\u0430\u0442\u044C \u0434\u0430\u043B\u044C\u0448\u0435"],
           ["lightning", "Digit0", "\u041C\u043E\u043B\u043D\u0438\u044F"],
           ["lightningAlt", "Numpad0", "\u041C\u043E\u043B\u043D\u0438\u044F"]
@@ -91430,7 +91435,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           bindings[id] = code;
         }
         const saved = keyboardSession || read(pref), legacy = read(old);
-        const extras = ["windshield", "phoneView"], baseIds = ids.filter(k=>!extras.includes(k));
+        const extras = windshieldPrefs ? ["windshield", "phoneView"] : [], baseIds = ids.filter(k=>!extras.includes(k));
         if (saved && baseIds.every(id=>valid(saved[id])) && new Set(baseIds.map(id=>saved[id])).size===baseIds.length) {
           const used = new Set(baseIds.map(id=>saved[id]));
           for (const id of baseIds) bindings[id] = saved[id];
@@ -91523,7 +91528,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         section("", ["gas", "brake", "left", "right", "handbrake", "wiper"]);
         section("\u0420\u0443\u0447\u043D\u0430\u044F \u043A\u043E\u0440\u043E\u0431\u043A\u0430", ["up", "down"]);
         const reverse = make(group2, "p", "bindingReverse");
-        section("\u0414\u0440\u0443\u0433\u0438\u0435 \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u044F", ["pause", "restart", "hud", "record", "screen", "sound", "windshield", "phoneView"]);
+        section("\u0414\u0440\u0443\u0433\u0438\u0435 \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u044F", ["pause", "restart", "hud", "record", "screen", "sound", ...extras]);
         section("\u041C\u0430\u0433\u043D\u0438\u0442\u043E\u043B\u0430", ["radio", "play", "previous", "next", "zoom"]);
         section("\u0422\u043E\u043B\u044C\u043A\u043E \u0432 \xAB\u041B\u0435\u0441\u043D\u043E\u043C \u043F\u043E\u0436\u0430\u0440\u0435\xBB", ["continue", "lightning"]);
         const look = make(group2, "div", "bindingLook");
@@ -91575,7 +91580,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           rebuild();
           clearKeys();
           keyboardSession = { ...bindings };
-          window.windshieldPrefs.refresh();
+          windshieldPrefs?.refresh();
           try {
             localStorage.setItem(pref, JSON.stringify(bindings));
             volatile = false;
@@ -93042,26 +93047,29 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
             fullscreen();
           });
         }
-        const phoneSwitch = document.createElement("button");
-        phoneSwitch.type = "button";
-        phoneSwitch.id = "windshieldPhone";
-        phoneSwitch.setAttribute("role", "switch");
-        phoneSwitch.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2.6"/><path d="M18.5 10v4"/></svg><span></span><kbd dir="ltr" aria-hidden="true" hidden></kbd><small aria-hidden="true"></small><i aria-hidden="true"></i>';
-        get("openSeat").after(phoneSwitch);
-        function syncPhoneSwitch() {
-          const prefs = window.windshieldPrefs;
-          const key = phoneLayout ? "" : prefs.label();
-          const cap = phoneSwitch.querySelector("kbd");
-          cap.hidden = !key;
-          cap.textContent = key;
-          if (key) phoneSwitch.setAttribute("aria-keyshortcuts", key);
-          else phoneSwitch.removeAttribute("aria-keyshortcuts");
-          phoneSwitch.setAttribute("aria-checked", String(prefs.enabled));
-          phoneSwitch.querySelector("span").textContent = tr("Смартфон на лобовом");
-          phoneSwitch.querySelector("small").textContent = tr(prefs.enabled ? "Вкл." : "Выкл.");
+        let syncPhoneSwitch;
+        if (windshieldPrefs) {
+          const phoneSwitch = document.createElement("button");
+          phoneSwitch.type = "button";
+          phoneSwitch.id = "windshieldPhone";
+          phoneSwitch.setAttribute("role", "switch");
+          phoneSwitch.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2.6"/><path d="M18.5 10v4"/></svg><span></span><kbd dir="ltr" aria-hidden="true" hidden></kbd><small aria-hidden="true"></small><i aria-hidden="true"></i>';
+          get("openSeat").after(phoneSwitch);
+          syncPhoneSwitch = () => {
+            const prefs = window.windshieldPrefs;
+            const key = prefs.label();
+            const cap = phoneSwitch.querySelector("kbd");
+            cap.hidden = !key;
+            cap.textContent = key;
+            if (key) phoneSwitch.setAttribute("aria-keyshortcuts", key);
+            else phoneSwitch.removeAttribute("aria-keyshortcuts");
+            phoneSwitch.setAttribute("aria-checked", String(prefs.enabled));
+            phoneSwitch.querySelector("span").textContent = tr("Смартфон на лобовом");
+            phoneSwitch.querySelector("small").textContent = tr(prefs.enabled ? "Вкл." : "Выкл.");
+          };
+          phoneSwitch.addEventListener("click", () => window.windshieldPrefs.toggle(), {signal:lifetime.signal});
+          watchWindow("windshieldchange", syncPhoneSwitch);
         }
-        phoneSwitch.addEventListener("click", () => window.windshieldPrefs.toggle(), {signal:lifetime.signal});
-        watchWindow("windshieldchange", syncPhoneSwitch);
         driverDesk = buildDriverMenu({
           get,
           baseKey: recordKey,
@@ -93094,7 +93102,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         function translateMenu() {
           simple?.labels();
           bindLabels();
-          syncPhoneSwitch();
+          syncPhoneSwitch?.();
           shiftCaps();
           driverDesk.labels();
           if (phoneLayout) {
@@ -93758,43 +93766,45 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         if (launch.startKey && launch.startKey !== "Enter") keys.add(launch.startKey);
         readyGas = launch.startKey === "Enter" && !phoneLayout && !desktopPad?.active;
       }
-      const screenMap={value:null};
-      let phoneLife=null;
-      function acceptPhoneKey(){
-        return !wheelNoticeOpen()&&!driverDesk?.open&&!desktopPad?.capturing&&!gearKeys?.capturing&&
-          !window.pioneer.open&&!window.pioneer.focus&&!movie.blocked&&!get('screenHelp').open&&
-          !get('touchEditor')?.open&&get('languageBackdrop').hidden&&
-          (mode==='run'||mode==='ready'||mode==='pause'&&get('keySheet').hidden);
-      }
-      const canViewPhone=()=>mode==='run'&&!car.crashing&&!peek&&!inspectMirror&&acceptPhoneKey();
-      function removePhone(){
-        phoneLife?.abort();
-        phoneLife=windshield=null;
-      }
-      function syncWindshield(){
-        if(!!windshield===windshieldPrefs.enabled)return;
-        if(!windshieldPrefs.enabled)removePhone();
-        else{
-          phoneLife=new AbortController();
-          windshield=mountWindshield({
-            T,cam,u,cabin,canvas,visibleFrame,screenMap,winter:true,signal:phoneLife.signal,available:canViewPhone,
-            onPause:fixed=>{
-              clearKeys();drag=null;readyGas=false;waitForTriggers=true;
-              clockLast=performance.now();dirty=true;
-              if(fixed)closeDriveHints();
-              else if(mode==='run'&&!lifetime.signal.aborted)audioDrive.wake();
-            }
-          });
+      if (windshieldPrefs) {
+        const screenMap={value:null};
+        let phoneLife=null;
+        function acceptPhoneKey(){
+          return !wheelNoticeOpen()&&!driverDesk?.open&&!desktopPad?.capturing&&!gearKeys?.capturing&&
+            !window.pioneer.open&&!window.pioneer.focus&&!movie.blocked&&!get('screenHelp').open&&
+            !get('touchEditor')?.open&&get('languageBackdrop').hidden&&
+            (mode==='run'||mode==='ready'||mode==='pause'&&get('keySheet').hidden);
         }
-        dirty=true;
+        const canViewPhone=()=>mode==='run'&&!car.crashing&&!peek&&!inspectMirror&&acceptPhoneKey();
+        function removePhone(){
+          phoneLife?.abort();
+          phoneLife=windshield=null;
+        }
+        function syncWindshield(){
+          if(!!windshield===windshieldPrefs.enabled)return;
+          if(!windshieldPrefs.enabled)removePhone();
+          else{
+            phoneLife=new AbortController();
+            windshield=mountWindshield({
+              T,cam,u,cabin,canvas,visibleFrame,screenMap,winter:true,signal:phoneLife.signal,available:canViewPhone,
+              onPause:fixed=>{
+                clearKeys();drag=null;readyGas=false;waitForTriggers=true;
+                clockLast=performance.now();dirty=true;
+                if(fixed)closeDriveHints();
+                else if(mode==='run'&&!lifetime.signal.aborted)audioDrive.wake();
+              }
+            });
+          }
+          dirty=true;
+        }
+        lifetime.signal.addEventListener('abort',removePhone,{once:true});
+        watchWindow('windshieldchange',syncWindshield);
+        windshieldPrefs.bind({
+          device:()=>windshield, accepts:acceptPhoneKey, available:canViewPhone,
+          logical:code=>gearKeys?gearKeys.logical(code):code,
+          label:()=>gearKeys?gearKeys.cap('windshield'):'T'
+        },lifetime.signal);
       }
-      lifetime.signal.addEventListener('abort',removePhone,{once:true});
-      watchWindow('windshieldchange',syncWindshield);
-      windshieldPrefs.bind({
-        device:()=>windshield, accepts:acceptPhoneKey, available:canViewPhone,
-        logical:code=>gearKeys?gearKeys.logical(code):code,
-        label:()=>gearKeys?gearKeys.cap('windshield'):'T'
-      },lifetime.signal);
       if (mode === "ready") titleFrame(performance.now());
       else draw(1);
       dirty = false;
