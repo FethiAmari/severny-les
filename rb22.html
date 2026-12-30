@@ -3407,9 +3407,13 @@ return RB22GLTF;};</script>
     steerGain: -0.105, steerMax: 1.9,
     // emissives
     lcdEmissive: 2.05, ledEmissive: 3.4, kersEmissive: 2.4,
-    // model-space constants (model +z = nose, y up, metres)
+    // model-space constants (root-local frame: +z = nose, +y = up, metres)
+    // The steering wheel (rim face, LCD, LEDs, buttons) lies in the model x/y
+    // plane at z = 0.66..0.80, so it spins about model +z through the hub
+    // centre. steerAxis is applied in pivot-local space (= root-local, the
+    // model's own axes have already been rotated by root.rotation.y = PI).
     pivot: [0, 0.578, 0.723],
-    steerAxis: [0, 0.5081, 0.8613]
+    steerAxis: [0, 0, 1]
   };
 
   const ENV_VERT = `
