@@ -12,7 +12,11 @@ export function applyReskin(htmlInput, { log = true } = {}) {
   let html = htmlInput.replace(/\r\n/g, "\n");
   const reskin = fs.readFileSync(path.join(root, "src-reskin", "rb22-reskin.js"), "utf8");
   const bundle = fs.readFileSync(path.join(root, "assets", "gltf-loader.bundle.js"), "utf8");
-  const glbB64 = fs.readFileSync(path.join(root, "assets", "rb22.glb")).toString("base64");
+  // Light build: the RB22 model is NOT inlined (that was ~25 MB of base64
+  // per page). The page fetches the shrunk ../rb22.glb at runtime
+  // (tools/shrink-glb.mjs), so it downloads once and caches across pages.
+  if (!fs.existsSync(path.join(repo, "rb22.glb")))
+    throw new Error("repo-root rb22.glb missing: run `npm run shrink:glb` first");
 
   for (const [name, text] of [["reskin", reskin], ["bundle", bundle]]) {
     if (/<\/script/i.test(text)) throw new Error(name + " contains </script");
@@ -24,8 +28,7 @@ export function applyReskin(htmlInput, { log = true } = {}) {
   if (firstMain < 0) throw new Error("main script tag not found");
   const injected =
     `<script id="rb22-gltf-bundle">window.__rb22MakeGLTF=function(){${bundle}\nreturn RB22GLTF;};</script>\n` +
-    `<script id="rb22-reskin-src">${reskin}</script>\n` +
-    `<script id="rb22glb" type="text/plain">${glbB64}</script>\n`;
+    `<script id="rb22-reskin-src">${reskin}</script>\n`;
   html = html.slice(0, firstMain) + injected + html.slice(firstMain);
 
   // ---------------------------------------------------------------- winter-scoped patches

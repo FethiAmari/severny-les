@@ -43,8 +43,8 @@ files in `assets/`:
 
 `npm run build` runs `tools/build-reskin.mjs`, which:
 
-1. inserts the GLTF loader bundle, `src-reskin/rb22-reskin.js`, and the GLB
-   (base64, `#rb22glb`) before the game's main script;
+1. inserts the GLTF loader bundle and `src-reskin/rb22-reskin.js` before the
+   game's main script (the model itself is external, see Light build);
 2. applies a small set of text patches **only inside `mountWinter`**:
    * `buildInterior()` returns the RB22 rig built by `__rb22BuildInterior`;
    * disables the sedan-only cockpit overlays (`belowDash`, bonnet blur, glass film);
@@ -55,6 +55,24 @@ files in `assets/`:
 
 The build asserts every patch matches exactly once and fails loudly otherwise.
 
+## Light build (external model)
+
+The pages no longer inline the RB22 model as base64 (~25 MB per page).
+`npm run shrink:glb` (`tools/shrink-glb.mjs`) decimates/quantizes the master
+`assets/rb22.glb` (18.8 MB, 219,938 verts) into `../rb22.glb` at the repo root
+(~5.6 MB, ~67k verts; cockpit/wheel/tyres protected, part names and bounds
+preserved). Both pages `fetch("rb22.glb")` relative to the page, so the model
+downloads once and caches across `rb22.html` / `monza.html` on GitHub Pages
+or Vercel. Hosted only: opening a page via `file://` cannot fetch the model
+and shows a load error. Regenerate after any master-model change:
+
+```powershell
+cd rb22-src
+npm install
+npm run shrink:glb   # -> ../rb22.glb
+npm run build; npm run build:monza
+```
+
 ## Monza golden-hour sprint (`../monza.html`)
 
 ```powershell
@@ -62,7 +80,7 @@ npm run build:monza   # node tools/build-monza.mjs -> ../monza.html
 ```
 
 This runs the same reskin build input through `applyMonza` to produce a second
-self-contained file, `../monza.html`, from `../minus-34.html`. It keeps the
+second file, `../monza.html`, from `../minus-34.html`. It keeps the
 winter engine in non-endless sprint mode and replaces the winter route with a
 procedural 3-lap, 5.79 km Monza-style circuit:
 
@@ -94,8 +112,7 @@ procedural 3-lap, 5.79 km Monza-style circuit:
   split overlays are disabled for this route.
 
 `applyMonza` asserts that every anchor matches the expected number of times
-and fails loudly otherwise. The full output is ~40 MB because the original
-game, the RB22 model and the Monza dressing are all inlined.
+and fails loudly otherwise.
 
 ```powershell
 node tools/monza-drive.mjs m1     # headless smoke test -> dev/shots/m1-*.png

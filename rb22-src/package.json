@@ -11,13 +11,22 @@
     "bundle:gltf": "node tools/build-gltf-bundle.mjs",
     "test:visual": "node tools/reskin-drive.mjs",
     "test:steer": "node tools/steer-angle-test.mjs",
+<<<<<<< ours
     "test:tyre": "node tools/tyre-spin-test.mjs"
+=======
+    "test:tyre": "node tools/tyre-spin-test.mjs",
+    "shrink:glb": "node tools/shrink-glb.mjs"
+>>>>>>> theirs
   },
   "dependencies": {
     "three": "^0.187.0"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
-    "playwright-core": "^1.66.1"
+    "playwright-core": "^1.66.1",
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "meshoptimizer": "^1.3.0"
   }
 }

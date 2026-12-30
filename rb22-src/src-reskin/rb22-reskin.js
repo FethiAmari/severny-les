@@ -1,8 +1,10 @@
 // RB22 cockpit reskin for the winter engine (minus-34.html).
 // Injected as a classic script before the game bundle; exposes
 // window.__rb22BuildInterior(env) which buildInterior() calls first.
-// The GLB (Dave Love, CC-BY-4.0) is embedded in #rb22glb, the GLTFLoader
-// bundle in window.__rb22MakeGLTF(). Nothing here touches world/physics.
+// The GLB (Dave Love, CC-BY-4.0) is fetched as the external, shrunk
+// rb22.glb next to the page (light build; hosted only, file:// cannot
+// fetch it), the GLTFLoader bundle is in window.__rb22MakeGLTF().
+// Nothing here touches world/physics.
 (function () {
   "use strict";
 
@@ -205,7 +207,7 @@ void main(){
     const getDetail = env.getDetail, lanternColors = env.lanternColors, roseLampColor = env.roseLampColor;
     const tune = Object.assign({}, CFG, window.__rb22Tune || {});
     const PI = Math.PI;
-    if (!window.__rb22MakeGLTF || !document.getElementById("rb22glb")) return null;
+    if (!window.__rb22MakeGLTF) return null;
 
     // live rear-view mirrors: one rear camera (same setup as the original winter
     // car) rendered into a wide target; each mirror glass samples its own crop.
@@ -664,18 +666,36 @@ void main(){
       state.lcdKey = "";
     }
 
+    function loadError(err) {
+      state.loaded = false;
+      state.loadError = String(err && err.message || err);
+      console.error("RB22 model failed to load:", err);
+      let el = document.getElementById("rb22LoadError");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "rb22LoadError";
+        el.style.cssText = "position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:60;" +
+          "max-width:min(520px,88vw);padding:12px 16px;border-radius:10px;background:#1a0505e6;" +
+          "color:#ffd9d4;font:600 14px/1.45 system-ui,Segoe UI,Arial,sans-serif;text-align:center";
+        document.body.appendChild(el);
+      }
+      el.textContent = "RB22 model (rb22.glb) failed to load. This build must be hosted " +
+        "(GitHub Pages / Vercel) with rb22.glb next to the page — opening the file directly will not work.";
+    }
+
     function boot() {
       try {
         globalThis.__rb22Three = T;
         const gl = globalThis.__rb22GLTF || (globalThis.__rb22GLTF = window.__rb22MakeGLTF());
         const loader = new gl.GLTFLoader();
-        const b64 = document.getElementById("rb22glb").textContent.replace(/\s+/g, "");
-        const bin = atob(b64);
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        loader.parse(bytes.buffer, "", onLoaded, (err) => console.error("RB22 GLB failed:", err));
+        // Relative path: works at domain root and under a Pages subpath,
+        // and the browser caches rb22.glb across rb22.html / monza.html.
+        fetch("rb22.glb")
+          .then((r) => { if (!r.ok) throw new Error("rb22.glb HTTP " + r.status); return r.arrayBuffer(); })
+          .then((buf) => loader.parse(buf, "", onLoaded, loadError))
+          .catch(loadError);
       } catch (err) {
-        console.error("RB22 boot failed:", err);
+        loadError(err);
       }
     }
 
