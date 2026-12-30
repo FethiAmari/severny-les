@@ -17,35 +17,36 @@
     const st = document.createElement("style");
     st.id = "monzaHudStyle";
     st.textContent =
-      "#monzaHud{position:fixed;right:clamp(14px,2vw,30px);top:clamp(62px,11vh,104px);z-index:36;display:none;min-width:212px;padding:10px 14px 9px;" +
-      "border-radius:10px;background:linear-gradient(160deg,#0a0e16d9,#070a10b8);border:1px solid #ffffff1c;box-shadow:0 6px 22px #0009;" +
+      // Compact lap card: two small rows, never more than ~52vw in portrait.
+      "#monzaHud{position:fixed;right:calc(env(safe-area-inset-right,0px) + 8px);top:calc(env(safe-area-inset-top,0px) + 8px);z-index:36;display:none;width:min(52vw,190px);padding:6px 9px 7px;box-sizing:border-box;" +
+      "border-radius:9px;background:linear-gradient(160deg,#0a0e16b8,#070a1099);border:1px solid #ffffff17;box-shadow:0 4px 14px #0007;" +
       "color:#f2f4f7;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;pointer-events:none;text-shadow:0 1px 2px #000c;" +
-      "backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}" +
+      "backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}" +
       "#monzaHud.on{display:block}" +
-      "#note{display:none!important}" +
+      // Base game's top-left elapsed/meters/progress (#distance) duplicates this card in Monza.
+      "#note,#distance{display:none!important}" +
       "body.clean #monzaHud{display:none!important}" +
-      "#monzaHud .mz-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:12px;letter-spacing:.08em}" +
-      "#monzaHud .mz-lap{font-weight:700;font-size:13px;color:#fff}" +
-      "#monzaHud .mz-wet{font-size:9px;color:#ffcf9e;letter-spacing:.12em}" +
-      "#monzaHud .mz-cur{display:block;font-size:27px;font-weight:600;line-height:1.12;margin-top:4px;letter-spacing:.01em;font-variant-numeric:tabular-nums}" +
-      "#monzaHud .mz-sub{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:10px;color:#aeb6c2;letter-spacing:.06em}" +
-      "#monzaHud .mz-sub b{color:#f4f5f7;font-weight:600;margin-left:4px}" +
-      "#monzaHud .mz-bar{height:2px;margin-top:8px;border-radius:2px;background:#ffffff1c;overflow:hidden}" +
+      "#monzaHud .mz-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;white-space:nowrap}" +
+      "#monzaHud .mz-lap{font-weight:700;font-size:11px;letter-spacing:.07em;color:#ffcf9e}" +
+      "#monzaHud .mz-cur{font-size:17px;font-weight:600;line-height:1.1;letter-spacing:.01em;font-variant-numeric:tabular-nums}" +
+      "#monzaHud .mz-sub{display:flex;justify-content:space-between;gap:6px;margin-top:3px;font-size:8.5px;color:#aeb6c2;letter-spacing:.04em;white-space:nowrap}" +
+      "#monzaHud .mz-sub b{color:#f4f5f7;font-weight:600;margin-left:2px;font-variant-numeric:tabular-nums}" +
+      "#monzaHud .mz-bar{height:2px;margin-top:5px;border-radius:2px;background:#ffffff1c;overflow:hidden}" +
       "#monzaHud .mz-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#d4322c,#ff7a59)}" +
-      "#monzaHud[data-state=final] .mz-wet{color:#ffb199}" +
-      "@media(max-width:700px){#monzaHud{min-width:168px;padding:7px 10px;right:8px;top:8px}#monzaHud .mz-cur{font-size:21px}#monzaHud .mz-sub{font-size:9px}}" +
+      "#monzaHud[data-state=final] .mz-lap{color:#ffb199}" +
+      "@media(max-width:700px){#monzaHud{width:min(54vw,168px);padding:5px 8px 6px}#monzaHud .mz-cur{font-size:15px}#monzaHud .mz-sub{font-size:8px}}" +
+      "@media(max-height:500px){#monzaHud{width:min(34vw,170px);top:calc(env(safe-area-inset-top,0px) + 6px);padding:5px 8px 6px}#monzaHud .mz-cur{font-size:15px}#monzaHud .mz-sub{font-size:8px}}" +
       "#monzaFade{position:fixed;inset:0;z-index:34;pointer-events:none;background:radial-gradient(120% 90% at 50% 55%,#101a28f2,#04070df7);opacity:0;transition:opacity .6s ease-out}" +
-      "#monzaBanner{position:fixed;left:50%;top:19%;transform:translate(-50%,-50%) scale(.96);z-index:35;pointer-events:none;opacity:0;" +
-      "padding:10px 22px;border-radius:999px;background:#0a0e16d0;border:1px solid #ffffff2a;color:#fff;font:700 16px/1 ui-monospace,Consolas,monospace;" +
-      "letter-spacing:.14em;text-shadow:0 2px 8px #000;white-space:nowrap}" +
-      "#monzaBanner.show{animation:mzBanner 2.6s ease-out forwards}" +
+      "#monzaBanner{position:fixed;left:50%;top:16%;transform:translate(-50%,-50%) scale(.96);z-index:35;pointer-events:none;opacity:0;max-width:92vw;box-sizing:border-box;" +
+      "padding:8px 16px;border-radius:999px;background:#0a0e16c4;border:1px solid #ffffff2a;color:#fff;font:700 14px/1 ui-monospace,Consolas,monospace;" +
+      "letter-spacing:.12em;text-shadow:0 2px 8px #000;white-space:nowrap}" +
+      "#monzaBanner.show{animation:mzBanner 2.2s ease-out forwards}" +
       "@keyframes mzBanner{0%{opacity:0;transform:translate(-50%,-50%) scale(.9)}10%{opacity:1;transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-56%) scale(1)}}";
     document.head.appendChild(st);
     const wrap = document.createElement("div");
     wrap.id = "monzaHud";
     wrap.innerHTML =
-      '<div class="mz-top"><span class="mz-lap" id="mzLap">LAP 1 / 3</span><span class="mz-wet">MONZA \xB7 GOLDEN HOUR</span></div>' +
-      '<span class="mz-cur" id="mzCur">0:00.000</span>' +
+      '<div class="mz-top"><span class="mz-lap" id="mzLap">LAP 1 / 3</span><span class="mz-cur" id="mzCur">0:00.000</span></div>' +
       '<div class="mz-sub"><span>LAST<b id="mzLast">\u2014</b></span><span>BEST<b id="mzBest">\u2014</b></span><span>TOTAL<b id="mzTotal">\u2014</b></span></div>' +
       '<div class="mz-bar"><i id="mzBar"></i></div>';
     document.body.appendChild(wrap);
