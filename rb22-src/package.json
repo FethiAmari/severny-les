@@ -11,12 +11,8 @@
     "bundle:gltf": "node tools/build-gltf-bundle.mjs",
     "test:visual": "node tools/reskin-drive.mjs",
     "test:steer": "node tools/steer-angle-test.mjs",
-<<<<<<< ours
-    "test:tyre": "node tools/tyre-spin-test.mjs"
-=======
     "test:tyre": "node tools/tyre-spin-test.mjs",
     "shrink:glb": "node tools/shrink-glb.mjs"
->>>>>>> theirs
   },
   "dependencies": {
     "three": "^0.187.0"
