@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Monza">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Monza · Night Rain · 3 laps</title>
+<title>Monza · Golden Hour · 3 laps</title>
 <script>
 // Set up touch handling before parsing the game bundle and compiling shaders.
 (()=>{
@@ -3115,7 +3115,7 @@ const phoneText={
    if(column>=0)for(const [k,row] of Object.entries(dictionary))words[k]=row[column];
    root.lang=languages[active][2];
    decimal=new Intl.NumberFormat(root.lang,{numberingSystem:'latn'}).formatToParts(1.1).find(x=>x.type==='decimal')?.value||'.';
-   document.title='Monza · Night Rain · 3 laps';
+   document.title='Monza · Golden Hour · 3 laps';
    document.getElementById('load').textContent=tr('Подготовка трассы…');
  }
  function select(code){
@@ -3204,7 +3204,7 @@ const phoneText={
  </div>
 </section>
 <section id="pause" hidden><div class="menu">
-<div id="pauseMode" class="tag">Monza · Night Rain &nbsp; / &nbsp; 5,79 км</div><h2 id="menuTitle">Пауза</h2>
+<div id="pauseMode" class="tag">Monza · Golden Hour &nbsp; / &nbsp; 5,79 км</div><h2 id="menuTitle">Пауза</h2>
 <div class="row"><button id="resume" class="primary">Продолжить</button><button id="repeat" title="С начала · R">На старт</button></div>
 <div id="frameReport" hidden><span id="frameValues"></span><span id="frameLow"></span></div>
 <div class="options"><button id="assist" aria-pressed="true">Помощь · вкл</button><button id="optic">Оптика</button><button id="hidehud" aria-pressed="true">Интерфейс</button><button id="wipe">Взмах щёток</button></div>
@@ -3295,9 +3295,9 @@ const phoneText={
  <label for="barrel">Искажение<output for="barrel">17%</output></label>
  <input type="range" min="0" max="100" step="1" value="17" id="barrel" aria-label="Бочкообразная дисторсия">
  <label for="fringe">Хроматические аберрации<output for="fringe">0%</output></label>
- <input type="range" min="0" max="100" step="1" value="0" id="fringe" aria-label="Хроматические аберрации">
+ <input type="range" min="0" max="100" step="1" value="18" id="fringe" aria-label="Хроматические аберрации">
  <label for="edgeBlur">Размытие краёв<output for="edgeBlur">0%</output></label>
- <input type="range" min="0" max="100" step="1" value="0" id="edgeBlur" aria-label="Размытие краёв">
+ <input type="range" min="0" max="100" step="1" value="22" id="edgeBlur" aria-label="Размытие краёв">
  </div>
  <div class="row"><button id="compareLens" aria-pressed="false">Без эффектов <kbd>B</kbd></button><button id="resetLens" title="Начальные значения">Сбросить</button></div>
 </section>
@@ -3358,7 +3358,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
  -->
-<script id="monza-world-src">// Monza night-rain dressing + lap HUD for the winter engine (minus-34.html).
+<script id="monza-world-src">// Monza golden-hour dressing + lap HUD for the winter engine (minus-34.html).
 // Injected as a classic script. Exposes:
 //   window.__monzaHud.create()/flash(...)   - lap overlay + wrap fade
 //   window.__monzaDress(env)                - procedural scenery builder
@@ -3386,7 +3386,7 @@ THE SOFTWARE.
       "body.clean #monzaHud{display:none!important}" +
       "#monzaHud .mz-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:12px;letter-spacing:.08em}" +
       "#monzaHud .mz-lap{font-weight:700;font-size:13px;color:#fff}" +
-      "#monzaHud .mz-wet{font-size:9px;color:#8fb8e6;letter-spacing:.12em}" +
+      "#monzaHud .mz-wet{font-size:9px;color:#ffcf9e;letter-spacing:.12em}" +
       "#monzaHud .mz-cur{display:block;font-size:27px;font-weight:600;line-height:1.12;margin-top:4px;letter-spacing:.01em;font-variant-numeric:tabular-nums}" +
       "#monzaHud .mz-sub{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:10px;color:#aeb6c2;letter-spacing:.06em}" +
       "#monzaHud .mz-sub b{color:#f4f5f7;font-weight:600;margin-left:4px}" +
@@ -3404,7 +3404,7 @@ THE SOFTWARE.
     const wrap = document.createElement("div");
     wrap.id = "monzaHud";
     wrap.innerHTML =
-      '<div class="mz-top"><span class="mz-lap" id="mzLap">LAP 1 / 3</span><span class="mz-wet">MONZA \xB7 NIGHT RAIN</span></div>' +
+      '<div class="mz-top"><span class="mz-lap" id="mzLap">LAP 1 / 3</span><span class="mz-wet">MONZA \xB7 GOLDEN HOUR</span></div>' +
       '<span class="mz-cur" id="mzCur">0:00.000</span>' +
       '<div class="mz-sub"><span>LAST<b id="mzLast">\u2014</b></span><span>BEST<b id="mzBest">\u2014</b></span><span>TOTAL<b id="mzTotal">\u2014</b></span></div>' +
       '<div class="mz-bar"><i id="mzBar"></i></div>';
@@ -3466,6 +3466,8 @@ THE SOFTWARE.
     }
   };
   window.__monzaHud = hudApi;
+  // Golden hour cockpit: dark silhouette, warm rim, bright wheel LCD/LEDs.
+  window.__rb22Tune = { hemiIntensity: 0.22, fillIntensity: 0.25, rimIntensity: 0.9, rimColor: 0xffb066, rimPos: [-2.4, 1.2, -2.6], lcdEmissive: 2.6, ledEmissive: 4.2 };
 
   // ------------------------------------------------------------------ scenery
   window.__monzaDress = function (env) {
@@ -3475,7 +3477,7 @@ THE SOFTWARE.
     const ramp01 = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
     const hash = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
     const edgeAt = (s, side) => roadSurface(s, side < 0 ? -0.01 : 0.01).edge;
-    // Exact terrain height from the road grid (includes wet grass shoulder, rolling parkland and the cross-slope bank).
+    // Exact terrain height from the road grid (includes dry grass shoulder, rolling parkland and the cross-slope bank).
     function baseY(s, off) {
       const x = Math.max(-64.9, Math.min(64.9, off));
       return roadSurface(s, x).worldHeight + 0.004;
@@ -3789,7 +3791,7 @@ THE SOFTWARE.
         const dxi = (i - 2) * 0.66;
         addGeo(s, "emis", unitBox,
           matrixAt(px + alongX * dxi + towardX * 0.30, py, pz + alongZ * dxi + towardZ * 0.30, yaw, 0.52, 0.32, 0.42),
-          [4.4, 4.0, 3.1]);
+          [0.55, 0.42, 0.28]);
       }
       exclude(s - 2, s + 2, side, offAbs - 1.6, offAbs + 1.6);
     }
@@ -3801,8 +3803,8 @@ THE SOFTWARE.
       const trunkH = h * 0.34;
       cyl(s, off, 0, 0.36, trunkH, 0.36, [0.075, 0.060, 0.045]);
       const tint = 0.72 + 0.56 * g2;
-      const leaf = [0.026 * tint, 0.058 * tint, 0.024 * tint];
-      const leaf2 = [0.033 * tint, 0.070 * tint, 0.028 * tint];
+      const leaf = [0.055 * tint, 0.110 * tint, 0.040 * tint];
+      const leaf2 = [0.070 * tint, 0.130 * tint, 0.045 * tint];
       const w = h * (0.17 + 0.05 * g);
       cone(s, off + (g - 0.5) * 0.4, h * 0.16, w, h * 0.56, w, leaf);
       cone(s, off + (g2 - 0.5) * 0.5, h * 0.36, w * 0.88, h * 0.50, w * 0.88, leaf2);
@@ -3975,7 +3977,7 @@ THE SOFTWARE.
         if (s > 2566 && s < 2788) continue;                         // Ascari gravel
         const g = side < 0 ? r.gl : r.gr;
         if (g > 0.25) continue;
-        armcoRun(side, s, Math.min(s + 6, env.worldEnd - 40), 2.05);
+        armcoRun(side, s, Math.min(s + 6, env.worldEnd - 40), 1.55);
       }
     }
 
@@ -4017,7 +4019,7 @@ void main(){
 varying vec3 vP, vN, vC;
 void main(){
   vec3 n = normalize(vN);
-  vec3 lit = vC * (vec3(0.030, 0.040, 0.062) + winterLight(vP, n));
+  vec3 lit = vC * (vec3(0.14, 0.10, 0.06) + winterLight(vP, n));
   gl_FragColor = vec4(winterFog(lit, vP), 1.0);
   #include <colorspace_fragment>
 }`;
@@ -4055,14 +4057,14 @@ void main(){
   vec4 t = texture2D(fenceMap, vUv);
   if (t.a < 0.30) discard;
   vec3 n = normalize(vN);
-  vec3 lit = t.rgb * (0.045 + 0.85 * winterLight(vP, n));
+  vec3 lit = t.rgb * (0.20 + 0.85 * winterLight(vP, n));
   gl_FragColor = vec4(winterFog(lit, vP), 1.0);
   #include <colorspace_fragment>
 }`;
     const matLit = new T.ShaderMaterial({ uniforms: { ...lightUniforms }, vertexShader: LIT_VERT, fragmentShader: LIT_FRAG });
-    matLit.name = "Monza structures, wet concrete and garlands";
+    matLit.name = "Monza structures and garlands";
     const matEmis = new T.ShaderMaterial({ uniforms: { ...lightUniforms }, vertexShader: LIT_VERT, fragmentShader: EMIS_FRAG });
-    matEmis.name = "Monza floodlights and lit windows";
+    matEmis.name = "Monza lit windows and beacons";
     const matFence = new T.ShaderMaterial({ uniforms: { ...lightUniforms, fenceMap: { value: fenceTexture() } }, vertexShader: FENCE_VERT, fragmentShader: FENCE_FRAG, side: T.DoubleSide });
     matFence.name = "Monza catch fencing";
     const signMats = new Map();
@@ -4167,8 +4169,13 @@ return RB22GLTF;};</script>
     rimColor: 0x8aa4d8, rimIntensity: 0.30, rimPos: [-2.4, 1.6, -2.6],
     lampTarget: [0, 0.58, -0.95], shadowExtent: 2.55, shadowExtentY: 2.0,
     exposureScale: 1.3,
-    // steering wheel
-    steerGain: -0.105, steerMax: 1.9,
+    // steering wheel: st.angle is the original game's hand/grip angle (cruise
+    // target up to +/-2.24 rad), and the sedan rim turns by rimFromGrip(angle)
+    // (~1 rad in a normal corner, ~1.68 rad at full cruise lock). The old
+    // -0.105 gain turned the RB22 wheel only ~3-13 degrees, which read as a
+    // static model. Use the same grip curve, sign-flipped for the RB22 pivot
+    // axis, capped at an F1-style lock instead of the sedan's parking turns.
+    steerGain: -1, steerMax: 2.7,
     // emissives
     lcdEmissive: 2.05, ledEmissive: 3.4, kersEmissive: 2.4,
     // model-space constants (root-local frame: +z = nose, +y = up, metres)
@@ -4393,12 +4400,22 @@ void main(){
       ledMat: null, kersMat: null, lcdMat: null
     };
 
+    // Same grip-to-rim curve the original sedan wheel uses (rimFromGrip in
+    // minus-34.html), so the RB22 wheel turns as far as the game intends.
+    // directRim states already carry a rim angle, so they skip the curve.
+    function rimAngle(raw, direct) {
+      if (direct) return raw;
+      const p = Math.abs(raw);
+      const upper = 0.025 + Math.min(p, 1.25) + 0.442 * Math.tanh(Math.max(0, p - 1.25) / 0.442);
+      return Math.sign(raw) * (upper - 0.025 + Math.max(0, p - 3.55));
+    }
     function poseSteer(st) {
       const raw = Number.isFinite(st && st.angle) ? st.angle : 0;
-      let a = raw * tune.steerGain;
+      let a = rimAngle(raw, !!(st && st.directRim)) * tune.steerGain;
       if (a > tune.steerMax) a = tune.steerMax;
       else if (a < -tune.steerMax) a = -tune.steerMax;
       state.steer = a;
+      state.steerDeg = Math.round(a * 180 / PI);
       state.raw = raw;
       pivot.quaternion.setFromAxisAngle(steerAxis, a);
     }
@@ -4582,7 +4599,10 @@ void main(){
       });
 
       // steering wheel parts are re-parented to the pivot
-      for (const n of wheelNames) if (meshes[n]) pivot.attach(meshes[n]);
+      state.wheelParts = [];
+      for (const n of wheelNames) if (meshes[n]) { pivot.attach(meshes[n]); state.wheelParts.push(n); }
+      if (state.wheelParts.length !== wheelNames.length)
+        console.warn("RB22 steering wheel parts missing:", wheelNames.filter((n) => !meshes[n]));
 
       // shift LED strip
       if (meshes.Object_27) {
@@ -51866,7 +51886,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
           vec3 n=normalize(vTreeNormal);
           ${barkMode ? `
           vec3 base=sampleTree.rgb;
-          base*=vec3(.44,.52,.46)*(.86+.28*smoothstep(.3,.9,n.y));
+          base*=vec3(.62,.66,.55)*(.86+.28*smoothstep(.3,.9,n.y));
           ` : `
           if(sampleTree.a<0.37) discard;
           vec3 base=sampleTree.rgb/max(.001,sampleTree.a);
@@ -72573,7 +72593,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         get("intro").append(title, choice);
         if (fireMenu) {
           const tracks = [
-            ["winterSprint", "Monza · Night Rain", 5.793, "M30 6v42M30 9h38l-9 10 9 10H30M22 15l-4 8M15 22l-4 8M22 31l-4 8"],
+            ["winterSprint", "Monza · Golden Hour", 5.793, "M30 6v42M30 9h38l-9 10 9 10H30M22 15l-4 8M15 22l-4 8M22 31l-4 8"],
             ["fireSprint", "\u041B\u0435\u0441\u043D\u043E\u0439 \u043F\u043E\u0436\u0430\u0440", 2.28, "M48 50c-11 0-19-7-19-17 0-7 4-12 9-17 0 5 1 7 3 8 5-6 8-13 6-21 8 5 13 13 13 22 2-1 4-4 5-7 8 16 1 32-17 32ZM48 50c-6 0-9-5-7-10 2-4 5-5 8-12 2 6 7 9 7 14s-4 8-8 8Z"]
           ];
           for (const [id, name, km, icon] of tracks) {
@@ -75015,7 +75035,7 @@ dialog.wide{width:min(948px,96vw)}
     const cold = !!next;
     if (!winterDOM) {
       const template = document.createElement("template");
-      template.innerHTML = '\n<dialog class="menu" id="screenHelp" aria-labelledby="screenHeading">\n <h2 id="screenHeading">\u0418\u0433\u0440\u0430 \u0431\u0435\u0437 \u043F\u0430\u043D\u0435\u043B\u0435\u0439 Safari</h2>\n <p>\u041E\u0442\u043A\u0440\u043E\u0439 \u0438\u0433\u0440\u0443 \u0432 Safari. \u041D\u0430\u0436\u043C\u0438 \xAB\u041F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F\xBB \u0438 \u0432\u044B\u0431\u0435\u0440\u0438 \xAB\u041D\u0430 \u044D\u043A\u0440\u0430\u043D \u201E\u0414\u043E\u043C\u043E\u0439\u201C\xBB.</p>\n <p>\u0415\u0441\u043B\u0438 \u0435\u0441\u0442\u044C \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0430\u0442\u0435\u043B\u044C \xAB\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u043A\u0430\u043A \u0432\u0435\u0431\u2011\u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435\xBB, \u0432\u043A\u043B\u044E\u0447\u0438 \u0435\u0433\u043E. \u041D\u0430\u0436\u043C\u0438 \xAB\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C\xBB \u0438 \u0437\u0430\u043F\u0443\u0441\u0442\u0438 \u0438\u0433\u0440\u0443 \u0441 \u0438\u043A\u043E\u043D\u043A\u0438.</p>\n <button type="button" id="copyGame" hidden>\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0441\u0441\u044B\u043B\u043A\u0443</button>\n <form method="dialog"><button class="primary">\u041F\u043E\u043D\u044F\u0442\u043D\u043E</button></form>\n</dialog>\n<main id="stage" aria-label="\u0417\u0438\u043C\u043D\u044F\u044F \u0442\u0440\u0430\u0441\u0441\u0430, \u0432\u0438\u0434 \u0438\u0437 \u0441\u0430\u043B\u043E\u043D\u0430 BMW"></main>\n<div id="load">\u041F\u043E\u0434\u0433\u043E\u0442\u043E\u0432\u043A\u0430 \u0442\u0440\u0430\u0441\u0441\u044B\u2026</div>\n\n<audio id="sound" preload="none" loop muted ></audio>\n<dialog id="moviePanel" class="menu" aria-labelledby="movieTitle" aria-describedby="movieDetail">\n<div class="tag">MP4 &nbsp; / &nbsp; 1920 \xD7 1080 &nbsp; / &nbsp; 30 \u043A\u0430\u0434\u0440\u043E\u0432/\u0441</div>\n<h2 id="movieTitle">\u0417\u0430\u043F\u0438\u0441\u044C \u0437\u0430\u0435\u0437\u0434\u0430</h2><p id="movieDetail"></p>\n<div id="movieTrack" role="progressbar" aria-label="\u042D\u043A\u0441\u043F\u043E\u0440\u0442 \u0437\u0430\u0435\u0437\u0434\u0430" aria-valuemin="0" aria-valuemax="100" hidden><div id="movieBar"></div></div>\n<div id="movieControls">\n<a hidden class="primary" id="movieDownload" download><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>\u0421\u043A\u0430\u0447\u0430\u0442\u044C MP4</a>\n<button id="movieAgain" class="primary" hidden>\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C \u044D\u043A\u0441\u043F\u043E\u0440\u0442</button><button id="movieClose">\u0417\u0430\u043A\u0440\u044B\u0442\u044C</button></div>\n</dialog>\n<div id="actions"><button id="movie" aria-keyshortcuts="V" title="\u0417\u0430\u043F\u0438\u0441\u0430\u0442\u044C \u0437\u0430\u0435\u0437\u0434 \xB7 V"><i aria-hidden="true"></i><span id="movieText" class="btnLabel">\u0417\u0430\u043F\u0438\u0441\u0430\u0442\u044C \u0437\u0430\u0435\u0437\u0434</span><kbd class="btnLabel">V</kbd></button><button id="motor" title="\u0417\u0432\u0443\u043A \xB7 M" aria-label="\u0417\u0432\u0443\u043A"><svg viewBox="0 0 24 24"><path d="M11 4 5.8 9H2.5v6h3.3l5.2 5Z"/><path id="motorWave" d="M15 8.5a5 5 0 0 1 0 7M18 5a9.5 9.5 0 0 1 0 14"/><path id="motorMute" d="m15 9 6 6m0-6-6 6"/></svg></button>\n<a id="authorProfile" href="https://www.instagram.com/mamon.xx" target="_blank" rel="noopener noreferrer" dir="ltr" aria-label="Instagram \xB7 mamon.xx" title="Instagram \xB7 mamon.xx"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.75" y="2.75" width="18.5" height="18.5" rx="5.4"/><circle cx="12" cy="12" r="4.45"/><circle cx="17.63" cy="6.45" r="1.16" fill="currentColor" stroke="none"/></svg><span>mamon.xx</span></a>\n<button id="options" aria-label="\u041F\u0430\u0443\u0437\u0430 \u0438 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438" title="\u041F\u0430\u0443\u0437\u0430 \u0438 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \xB7 Esc"><svg viewBox="0 0 24 24"><path d="M5 5h14M5 12h14M5 19h14"/></svg><span class="btnLabel">\u0423\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435</span></button>\n<button id="full" aria-label="\u0412\u043E \u0432\u0435\u0441\u044C \u044D\u043A\u0440\u0430\u043D" title="\u0412\u043E \u0432\u0435\u0441\u044C \u044D\u043A\u0440\u0430\u043D \xB7 L"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button></div>\n<section id="intro">\n<div id="scalePicker">\n <svg class="scaleIcon" aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v3m-4 0h8M6 13l4-4 3 3 4-4"/></svg>\n <span class="scaleTitle" aria-hidden="true">\u0413\u0440\u0430\u0444\u0438\u043A\u0430</span><span id="scaleLabel" aria-hidden="true">Full HD</span>\n <svg class="chevron" aria-hidden="true" viewBox="0 0 20 20"><path d="m5 8 5 5 5-5"/></svg>\n <select id="resolution" aria-label="\u0420\u0430\u0437\u0440\u0435\u0448\u0435\u043D\u0438\u0435 \u0438\u0433\u0440\u044B" title="\u0412\u044B\u0431\u0440\u0430\u0442\u044C \u0440\u0430\u0437\u0440\u0435\u0448\u0435\u043D\u0438\u0435">\n  <option value="native">Full HD \xB7 1920 \xD7 1080</option>\n  <option value="hd">720p \xB7 1280 \xD7 720</option>\n  <option value="compact">684p \xB7 1216 \xD7 684</option>\n </select>\n</div>\n<div><div id="chooseMode" role="group" aria-label="\u0420\u0435\u0436\u0438\u043C \u0437\u0430\u0435\u0437\u0434\u0430">\n<button id="chooseRally" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 12C9 8 7.7 6.6 5.4 6.6A5.4 5.4 0 0 0 5.4 17.4C10.8 17.4 13.2 6.6 18.6 6.6A5.4 5.4 0 0 1 18.6 17.4C16.3 17.4 15 16 12 12Z"/></svg>\u0411\u0435\u0441\u043A\u043E\u043D\u0435\u0447\u043D\u043E\u0435 \u0440\u0430\u043B\u043B\u0438</button>\n<button id="chooseSprint" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v3m6 3 2-2m-8 8 3-4"/></svg>\u0421\u043F\u0440\u0438\u043D\u0442 \xB7 2,5 \u043A\u043C</button>\n</div><h1 dir="ltr">\u221234\xB0</h1>\n<div class="row"><button id="start" class="primary"><kbd>W</kbd> \u0414\u0430\u0442\u044C \u0433\u0430\u0437 <svg viewBox="0 0 20 20"><path d="M5 4l5 6-5 6M11 4l5 6-5 6"/></svg></button>\n<div class="keyBar"><span><kbd>A</kbd><kbd>D</kbd> \u0420\u0443\u043B\u044C</span><span><kbd>S</kbd> \u0422\u043E\u0440\u043C\u043E\u0437</span><span><kbd>\u041F\u0440\u043E\u0431\u0435\u043B</kbd> \u0420\u0443\u0447\u043D\u0438\u043A</span></div></div>\n<div id="routeInfo"><button id="copyCode" title="\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u043A\u043E\u0434 \u0442\u0440\u0430\u0441\u0441\u044B"><svg viewBox="0 0 20 20"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M4 13H3V3h10v1"/></svg><span id="seedLabel"></span></button><button id="newRally">\u041D\u043E\u0432\u0430\u044F \u0442\u0440\u0430\u0441\u0441\u0430</button><span id="miniBest"></span></div></div>\n<div class="map"><svg id="mapView" viewBox="0 0 320 66" aria-label="\u041F\u0440\u043E\u0444\u0438\u043B\u044C \u0442\u0440\u0430\u0441\u0441\u044B"></svg><div class="mapLegend"><span id="mapCaption">BMW E34 &nbsp; \xB7 &nbsp; \u0417\u0430\u0434\u043D\u0438\u0439 \u043F\u0440\u0438\u0432\u043E\u0434</span><span id="bestIntro"></span></div></div>\n</section>\n<section id="hud" hidden>\n<div id="distance"><div class="row"><span id="elapsed">0:00.00</span><span id="meters">0 <span>/ 2500 \u043C</span></span></div><div id="line"><i id="fill"></i></div><div id="rallyBest" hidden></div></div>\n<div id="note"><svg viewBox="0 0 32 32"><path id="turnIcon"/></svg><div><div id="noteDistance"></div><div id="noteSpeed"></div></div></div>\n<div id="speedo"><span id="kmh">0</span><div><span id="gear">1</span><small>\u043A\u043C/\u0447</small></div></div>\n<div id="status"><div id="stateLabel"></div><div id="stateText"></div></div></section>\n<div id="touch">\n<div><button data-key="KeyA" aria-label="\u0412\u043B\u0435\u0432\u043E"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button data-key="KeyD" aria-label="\u0412\u043F\u0440\u0430\u0432\u043E"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>\n<div>\n<button type="button" class="shiftKey" hidden data-key="KeyU" aria-label="\u041F\u0435\u0440\u0435\u0434\u0430\u0447\u0430 \u0432\u044B\u0448\u0435"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></button>\n<button type="button" class="shiftKey" hidden data-key="KeyJ" aria-label="\u041F\u0435\u0440\u0435\u0434\u0430\u0447\u0430 \u043D\u0438\u0436\u0435"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16"/></svg></button>\n<button data-key="Space">\u0420\u0443\u0447\u043D\u0438\u043A</button><button data-key="KeyS">\u0422\u043E\u0440\u043C\u043E\u0437</button><button data-key="KeyW">\u0413\u0430\u0437</button></div>\n</div>\n<div id="toast" hidden></div>\n<section id="audioPanel" role="dialog" aria-modal="true" aria-labelledby="audioTitle" hidden>\n <div class="mixBox">\n  <header><h2 id="audioTitle">\u0417\u0432\u0443\u043A</h2>\n   <button id="soundMode" aria-pressed="true" title="\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0438\u043B\u0438 \u0432\u044B\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0437\u0432\u0443\u043A \xB7 M">\u0417\u0432\u0443\u043A \u0432\u043A\u043B.</button>\n   <button id="resetAudio" title="\u0418\u0441\u0445\u043E\u0434\u043D\u044B\u0435 \u0437\u043D\u0430\u0447\u0435\u043D\u0438\u044F \u043D\u0430 \u0432\u0441\u0435\u0445 \u0432\u043A\u043B\u0430\u0434\u043A\u0430\u0445">\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C \u0432\u0441\u0451</button>\n   <button id="closeAudio" title="\u041D\u0430\u0437\u0430\u0434 \xB7 Esc" aria-label="\u0412\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F \u0432 \u043C\u0435\u043D\u044E \u043F\u0430\u0443\u0437\u044B"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button>\n  </header>\n  <div class="listen">\n   <div class="listenBar" role="group" aria-label="\u041F\u0440\u043E\u0441\u043B\u0443\u0448\u0438\u0432\u0430\u043D\u0438\u0435 \u043C\u043E\u0442\u043E\u0440\u0430 \u0438 \u0432\u044B\u0445\u043B\u043E\u043F\u0430">\n    <button id="testIdle" aria-pressed="false">\u0425\u043E\u043B\u043E\u0441\u0442\u044B\u0435</button>\n    <button id="testGas" aria-pressed="false">\u041F\u043E\u0434 \u0433\u0430\u0437\u043E\u043C</button>\n    <span id="mixRPM">\u2014 \u043E\u0431/\u043C\u0438\u043D</span>\n   </div>\n   <div class="meterRow">\u041F\u0440\u0438\u0433\u043B\u0443\u0448\u0435\u043D\u0438\u0435 \u043C\u043E\u0442\u043E\u0440\u0430<i aria-hidden="true"><b id="duckBar"></b></i><output id="duckValue" aria-live="off">0,0 \u0434\u0411</output></div>\n  </div>\n  <nav aria-label="\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0437\u0432\u0443\u043A\u0430">\n   <button id="audioTabMix" aria-pressed="true">\u041C\u0438\u043A\u0441</button>\n   <button id="audioTabMotor" aria-pressed="false">\u041C\u043E\u0442\u043E\u0440</button>\n   <button id="audioTabExhaust" aria-pressed="false">\u0412\u044B\u0445\u043B\u043E\u043F</button>\n   <button id="audioTabSide" aria-pressed="false">\u0421\u0430\u0439\u0434\u0447\u0435\u0439\u043D</button>\n  </nav>\n  <div id="mixControls"></div>\n  <div id="saveMixBox"><div><strong id="mixCaption"></strong><small id="mixHint" role="status">\u0412\u0441\u0435 23 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0432 \u043E\u0434\u043D\u043E\u043C \u0444\u0430\u0439\u043B\u0435</small></div>\n    <button id="saveMix" type="button" title="\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u0442\u0435\u043A\u0443\u0449\u0438\u0435 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0434\u043B\u044F \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u0430 \u043D\u0430 iPhone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>\u041C\u0438\u043A\u0441 \u0434\u043B\u044F iPhone</button>\n  </div>\n </div>\n</section>\n<section id="pause" hidden><div class="menu">\n<div id="pauseMode" class="tag">\u221234\xB0 &nbsp; / &nbsp; 2,5 \u043A\u043C</div><h2 id="menuTitle">\u041F\u0430\u0443\u0437\u0430</h2>\n<div class="row"><button id="resume" class="primary">\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C</button><button id="repeat" title="\u0421 \u043D\u0430\u0447\u0430\u043B\u0430 \xB7 R">\u041D\u0430 \u0441\u0442\u0430\u0440\u0442</button></div>\n<div id="frameReport" hidden><span id="frameValues"></span><span id="frameLow"></span></div>\n<div class="options"><button id="assist" aria-pressed="true">\u041F\u043E\u043C\u043E\u0449\u044C \xB7 \u0432\u043A\u043B</button><button id="optic">\u041E\u043F\u0442\u0438\u043A\u0430</button><button id="hidehud" aria-pressed="true">\u0418\u043D\u0442\u0435\u0440\u0444\u0435\u0439\u0441</button><button id="wipe">\u0412\u0437\u043C\u0430\u0445 \u0449\u0451\u0442\u043E\u043A</button></div>\n<div id="movieTools">\n<button id="moviePause" title="MP4 \xB7 Full HD \xB7 30 \u043A\u0430\u0434\u0440\u043E\u0432/\u0441 \xB7 \u0421\u0442\u0435\u0440\u0435\u043E" aria-keyshortcuts="V"><i aria-hidden="true"></i><strong id="moviePauseText">\u0417\u0430\u043F\u0438\u0441\u0430\u0442\u044C \u0437\u0430\u0435\u0437\u0434</strong><kbd>V</kbd></button>\n<button id="movieRetry" hidden>\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C \u044D\u043A\u0441\u043F\u043E\u0440\u0442</button><button id="movieLast" hidden>\u041F\u043E\u0441\u043B\u0435\u0434\u043D\u0438\u0439 MP4</button></div>\n<button id="openAudio"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 5v14M12 2v20M16 8v8M20 6v12"/></svg><strong>\u0417\u0432\u0443\u043A</strong><small>\u041C\u0438\u043A\u0441, \u0444\u0438\u043B\u044C\u0442\u0440, \u043C\u043E\u0442\u043E\u0440 \u0438 \u0432\u044B\u0445\u043B\u043E\u043F</small><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>\n<div id="cameraSettings" role="group" aria-labelledby="cameraTitle">\n <header><strong id="cameraTitle">\u041A\u0430\u043C\u0435\u0440\u0430</strong><button id="resetCamera" aria-label="\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C \u043D\u0430\u043A\u043B\u043E\u043D \u0433\u043E\u043B\u043E\u0432\u044B \u0438 \u0442\u0440\u044F\u0441\u043A\u0443" title="\u0412\u0435\u0440\u043D\u0443\u0442\u044C \u043E\u0431\u0430 \u044D\u0444\u0444\u0435\u043A\u0442\u0430 \u043A 100%">\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C</button></header>\n <div class="cameraRanges">\n  <div>\n   <div class="cameraScale"><label for="leanStrength">\u041D\u0430\u043A\u043B\u043E\u043D \u0433\u043E\u043B\u043E\u0432\u044B</label><output id="leanStrengthValue" for="leanStrength">100%</output></div>\n   <input type="range" min="0" max="200" step="1" value="100" id="leanStrength" title="\u0414\u0432\u043E\u0439\u043D\u043E\u0439 \u0449\u0435\u043B\u0447\u043E\u043A \u0434\u043B\u044F \u0441\u0431\u0440\u043E\u0441\u0430 \u0434\u043E 100%">\n  </div>\n  <div>\n   <div class="cameraScale"><label for="impactStrength">\u0422\u0440\u044F\u0441\u043A\u0430 \u043F\u0440\u0438 \u0443\u0434\u0430\u0440\u0430\u0445</label><output id="impactStrengthValue" for="impactStrength">100%</output></div>\n   <input type="range" min="0" max="200" step="1" value="100" id="impactStrength" title="\u0414\u0432\u043E\u0439\u043D\u043E\u0439 \u0449\u0435\u043B\u0447\u043E\u043A \u0434\u043B\u044F \u0441\u0431\u0440\u043E\u0441\u0430 \u0434\u043E 100%">\n  </div>\n </div>\n <div class="viewSettings">\n  <button id="openSeat" aria-controls="seatPanel">\u041F\u043E\u0441\u0430\u0434\u043A\u0430 \u0438 \u043E\u0431\u044A\u0435\u043A\u0442\u0438\u0432<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>\n  <button id="openMirrors" aria-controls="mirrorPanel">\u0411\u043E\u043A\u043E\u0432\u044B\u0435 \u0437\u0435\u0440\u043A\u0430\u043B\u0430<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>\n </div>\n</div>\n<div class="helpRow"><b>\u0413\u0430\u0437 \xB7 \u0442\u043E\u0440\u043C\u043E\u0437 / \u0437\u0430\u0434\u043D\u0438\u0439 \u0445\u043E\u0434</b><span><kbd>W</kbd> <kbd>S</kbd> &nbsp; \u0438\u043B\u0438 &nbsp; \u2191 \u2193</span></div>\n<div class="helpRow"><b>\u0420\u0443\u043B\u044C \xB7 \u0440\u0443\u0447\u043D\u0438\u043A</b><span><kbd>A</kbd> <kbd>D</kbd> &nbsp; <kbd>\u041F\u0440\u043E\u0431\u0435\u043B</kbd></span></div>\n<div class="helpRow"><b>\u041D\u0430 \u0441\u0442\u0430\u0440\u0442</b><span><kbd>R</kbd></span></div>\n<div class="helpRow"><b>\u0414\u0432\u043E\u0440\u043D\u0438\u043A\u0438 \xB7 \u0441\u043A\u0440\u044B\u0442\u044C \u0438\u043D\u0442\u0435\u0440\u0444\u0435\u0439\u0441</b><span><kbd>E</kbd> <kbd>H</kbd></span></div>\n<div class="helpRow"><b>\u041E\u0431\u0437\u043E\u0440 \xB7 \u043F\u0430\u0443\u0437\u0430</b><span>\u041F\u043E\u0442\u044F\u043D\u0443\u0442\u044C \u043C\u044B\u0448\u044C\u044E &nbsp; <kbd>Esc</kbd></span></div>\n\n<p>\u0412 \u043F\u043E\u0432\u043E\u0440\u043E\u0442\u0435 \u043A\u043E\u0440\u043E\u0442\u043A\u043E \u043F\u043E\u0442\u044F\u043D\u0438 \u0440\u0443\u0447\u043D\u0438\u043A \u0438 \u043E\u0442\u043F\u0443\u0441\u0442\u0438. \u0414\u0435\u0440\u0436\u0438 \u0433\u0430\u0437, \u0443\u0433\u043E\u043B \u043B\u043E\u0432\u0438 \u043A\u043E\u0440\u043E\u0442\u043A\u0438\u043C\u0438 \u043D\u0430\u0436\u0430\u0442\u0438\u044F\u043C\u0438 \u0432 \u0441\u0442\u043E\u0440\u043E\u043D\u0443 \u0437\u0430\u043D\u043E\u0441\u0430. \u0414\u043B\u044F \u0432\u044B\u0445\u043E\u0434\u0430 \u043F\u0440\u0438\u043E\u0442\u043F\u0443\u0441\u0442\u0438 \u0433\u0430\u0437 \u0438 \u043F\u043E\u0434\u0435\u0440\u0436\u0438 \u043A\u043E\u043D\u0442\u0440\u0440\u0443\u043B\u044C \u0447\u0443\u0442\u044C \u0434\u043E\u043B\u044C\u0448\u0435.</p>\n</div></section>\n<section id="mirrorPanel" aria-labelledby="mirrorTitle" hidden>\n <strong id="mirrorTitle">\u0411\u043E\u043A\u043E\u0432\u044B\u0435 \u0437\u0435\u0440\u043A\u0430\u043B\u0430</strong>\n <div class="views" role="group" aria-label="\u0420\u0430\u043A\u0443\u0440\u0441 \u0434\u043B\u044F \u043F\u0440\u043E\u0432\u0435\u0440\u043A\u0438">\n   <button id="mirrorLeft" aria-pressed="true" aria-label="\u041F\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u043D\u0430 \u043B\u0435\u0432\u043E\u0435 \u0437\u0435\u0440\u043A\u0430\u043B\u043E">\u041B\u0435\u0432\u043E\u0435</button>\n   <button id="mirrorRight" aria-pressed="false" aria-label="\u041F\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u043D\u0430 \u043F\u0440\u0430\u0432\u043E\u0435 \u0437\u0435\u0440\u043A\u0430\u043B\u043E">\u041F\u0440\u0430\u0432\u043E\u0435</button>\n   <button id="mirrorDriver" aria-pressed="false">\u0417\u0430 \u0440\u0443\u043B\u0451\u043C</button>\n </div>\n <div class="cameraRanges">\n  <div class="cameraScale"><label for="mirrorHeight">\u0412\u044B\u0441\u043E\u0442\u0430 \u043D\u0430 \u0441\u0442\u043E\u0439\u043A\u0435</label><output id="mirrorHeightValue" for="mirrorHeight">0 \u0441\u043C</output></div>\n  <input id="mirrorHeight" type="range" min="-4" max="10" step="0.5" value="0">\n  <div class="cameraScale"><label for="mirrorSize">\u0420\u0430\u0437\u043C\u0435\u0440 \u0441 \u043A\u0440\u0435\u043F\u043B\u0435\u043D\u0438\u0435\u043C</label><output id="mirrorSizeValue" for="mirrorSize">100%</output></div>\n  <input id="mirrorSize" type="range" min="70" max="130" step="1" value="100">\n  <small>\u041E\u0431\u0430 \u0437\u0435\u0440\u043A\u0430\u043B\u0430 \u043C\u0435\u043D\u044F\u044E\u0442\u0441\u044F \u0432\u043C\u0435\u0441\u0442\u0435. \u041E\u0441\u043D\u043E\u0432\u0430\u043D\u0438\u0435 \u043A\u0430\u0436\u0434\u043E\u0433\u043E \u043E\u0441\u0442\u0430\u0451\u0442\u0441\u044F \u043D\u0430 \u0441\u0442\u043E\u0439\u043A\u0435.</small>\n </div>\n <div class="row"><button id="resetMirrors">\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C</button><button id="closeMirrors" class="primary">\u0413\u043E\u0442\u043E\u0432\u043E <kbd>Esc</kbd></button></div>\n</section>\n<section id="seatPanel" aria-labelledby="seatTitle" hidden>\n <strong id="seatTitle">\u041F\u043E\u0441\u0430\u0434\u043A\u0430 \u0438 \u043E\u0431\u044A\u0435\u043A\u0442\u0438\u0432</strong>\n <div class="views" role="group" aria-label="\u0420\u0435\u0436\u0438\u043C \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u043E\u0431\u044A\u0435\u043A\u0442\u0438\u0432\u0430">\n  <button id="seatTab" aria-controls="seatBase" aria-pressed="true">\u041F\u043E\u0441\u0430\u0434\u043A\u0430</button>\n  <button id="speedLensTab" aria-controls="speedPane" aria-pressed="false">\u041D\u0430 \u0441\u043A\u043E\u0440\u043E\u0441\u0442\u0438</button>\n </div>\n <div class="cameraRanges" id="seatBase">\n  <div class="cameraScale"><label for="focalLength">\u0424\u043E\u043A\u0443\u0441\u043D\u043E\u0435 \u0440\u0430\u0441\u0441\u0442\u043E\u044F\u043D\u0438\u0435</label><output id="focalLengthValue" for="focalLength">18 \u043C\u043C</output></div>\n  <small id="focalHint">\u042D\u043A\u0432\u0438\u0432\u0430\u043B\u0435\u043D\u0442 \u0434\u043B\u044F \u043A\u0430\u0434\u0440\u0430 \u0448\u0438\u0440\u0438\u043D\u043E\u0439 36 \u043C\u043C</small>\n  <input id="focalLength" type="range" min="14" max="35" step="0.5" value="18" aria-describedby="focalHint">\n  <div class="cameraScale"><label for="seatX">\u0412\u043B\u0435\u0432\u043E / \u0432\u043F\u0440\u0430\u0432\u043E</label><output id="seatXValue" for="seatX">0 \u0441\u043C</output></div>\n  <input id="seatX" type="range" min="-10" max="10" step="1" value="0">\n  <div class="cameraScale"><label for="seatY">\u041D\u0438\u0436\u0435 / \u0432\u044B\u0448\u0435</label><output id="seatYValue" for="seatY">0 \u0441\u043C</output></div>\n  <input id="seatY" type="range" min="-8" max="8" step="1" value="0">\n  <div class="cameraScale"><label for="seatZ">\u041D\u0430\u0437\u0430\u0434 / \u0432\u043F\u0435\u0440\u0451\u0434</label><output id="seatZValue" for="seatZ">0 \u0441\u043C</output></div>\n  <input id="seatZ" type="range" min="-12" max="10" step="1" value="0">\n  <div class="cameraScale"><label for="seatPitch">\u041D\u0430\u043A\u043B\u043E\u043D \u0432\u0437\u0433\u043B\u044F\u0434\u0430</label><output id="seatPitchValue" for="seatPitch">+4\xB0</output></div>\n  <input id="seatPitch" type="range" min="-8" max="8" step="0.5" value="4" aria-label="\u041D\u0430\u043A\u043B\u043E\u043D \u0432\u0437\u0433\u043B\u044F\u0434\u0430, \u043F\u043E\u043B\u043E\u0436\u0438\u0442\u0435\u043B\u044C\u043D\u044B\u0435 \u0437\u043D\u0430\u0447\u0435\u043D\u0438\u044F \u0432\u0432\u0435\u0440\u0445">\n </div>\n <div class="cameraRanges" id="speedPane" hidden>\n  <div class="cameraScale"><label for="speedLensEnabled">\u0420\u0430\u0441\u0448\u0438\u0440\u0435\u043D\u0438\u0435 \u043A\u0430\u0434\u0440\u0430</label><button id="speedLensEnabled" aria-pressed="true">\u0412\u043A\u043B.</button></div>\n  <div class="cameraScale"><label for="speedStart">\u041D\u0430\u0447\u0430\u043B\u043E</label><output id="speedStartValue" for="speedStart">75 \u043A\u043C/\u0447</output></div>\n  <input type="range" min="0" max="155" step="1" value="75" id="speedStart">\n  <div class="cameraScale"><label for="speedEnd">\u041F\u043E\u043B\u043D\u043E\u0435 \u0440\u0430\u0441\u0448\u0438\u0440\u0435\u043D\u0438\u0435</label><output id="speedEndValue" for="speedEnd">120 \u043A\u043C/\u0447</output></div>\n  <input type="range" min="5" max="160" step="1" value="120" id="speedEnd">\n  <div class="cameraScale"><label for="speedFocal">\u041A\u043E\u043D\u0435\u0447\u043D\u043E\u0435 \u0444\u043E\u043A\u0443\u0441\u043D\u043E\u0435</label><output id="speedFocalValue" for="speedFocal">16 \u043C\u043C</output></div>\n  <input type="range" min="14" max="18" step="0.5" value="16" id="speedFocal">\n  <small id="speedLensRange"></small>\n  <div id="speedSample">\n   <div class="cameraScale"><label for="speedPreview">\u041F\u0440\u0435\u0434\u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440</label><output id="speedPreviewValue" for="speedPreview">120 \u043A\u043C/\u0447</output></div>\n   <input type="range" min="0" max="160" step="1" value="120" id="speedPreview">\n   <div class="cameraScale">\u0412 \u043A\u0430\u0434\u0440\u0435 \u0441\u0435\u0439\u0447\u0430\u0441 <output id="speedLensValue" for="speedPreview speedFocal speedEnd speedStart">16 \u043C\u043C</output></div>\n  </div>\n </div>\n <div class="row"><button id="resetSeat" title="\u0412\u0435\u0440\u043D\u0443\u0442\u044C \u043D\u0430\u0447\u0430\u043B\u044C\u043D\u044B\u0435 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u043F\u043E\u0441\u0430\u0434\u043A\u0438 \u0438 \u043E\u0431\u044A\u0435\u043A\u0442\u0438\u0432\u0430">\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C</button><button id="closeSeat" class="primary">\u0413\u043E\u0442\u043E\u0432\u043E <kbd>Esc</kbd></button></div>\n</section>\n<section id="lensPanel" aria-label="\u041E\u043F\u0442\u0438\u043A\u0430" hidden>\n <div class="topline"><strong>\u041E\u043F\u0442\u0438\u043A\u0430</strong><button id="closeLens" title="\u0417\u0430\u043A\u0440\u044B\u0442\u044C" aria-label="\u0417\u0430\u043A\u0440\u044B\u0442\u044C \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>\n <div id="sliders">\n <label for="barrel">\u0418\u0441\u043A\u0430\u0436\u0435\u043D\u0438\u0435<output for="barrel">17%</output></label>\n <input type="range" min="0" max="100" step="1" value="17" id="barrel" aria-label="\u0411\u043E\u0447\u043A\u043E\u043E\u0431\u0440\u0430\u0437\u043D\u0430\u044F \u0434\u0438\u0441\u0442\u043E\u0440\u0441\u0438\u044F">\n <label for="fringe">\u0425\u0440\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438\u0435 \u0430\u0431\u0435\u0440\u0440\u0430\u0446\u0438\u0438<output for="fringe">0%</output></label>\n <input type="range" min="0" max="100" step="1" value="0" id="fringe" aria-label="\u0425\u0440\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438\u0435 \u0430\u0431\u0435\u0440\u0440\u0430\u0446\u0438\u0438">\n <label for="edgeBlur">\u0420\u0430\u0437\u043C\u044B\u0442\u0438\u0435 \u043A\u0440\u0430\u0451\u0432<output for="edgeBlur">0%</output></label>\n <input type="range" min="0" max="100" step="1" value="0" id="edgeBlur" aria-label="\u0420\u0430\u0437\u043C\u044B\u0442\u0438\u0435 \u043A\u0440\u0430\u0451\u0432">\n </div>\n <div class="row"><button id="compareLens" aria-pressed="false">\u0411\u0435\u0437 \u044D\u0444\u0444\u0435\u043A\u0442\u043E\u0432 <kbd>B</kbd></button><button id="resetLens" title="\u041D\u0430\u0447\u0430\u043B\u044C\u043D\u044B\u0435 \u0437\u043D\u0430\u0447\u0435\u043D\u0438\u044F">\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C</button></div>\n</section>\n\n<section id="finish" hidden><div><div class="tag" id="finishTitle">\u0424\u0438\u043D\u0438\u0448 &nbsp; / &nbsp; 2,5 \u043A\u043C</div><h2 id="total"></h2>\n<p id="result"></p><div class="row"><button id="again" class="primary" aria-keyshortcuts="R Enter"><kbd>R</kbd> \u0415\u0449\u0451 \u0437\u0430\u0435\u0437\u0434</button><button id="finishMenu">\u041C\u0435\u043D\u044E</button></div></div></section>\n<section id="crash" hidden aria-labelledby="crashTitle" aria-describedby="crashDistance">\n <div role="status" aria-atomic="true"><div class="tag" id="crashDistance"></div><h2 id="crashTitle">\u0423\u0434\u0430\u0440 \u0432 \u0434\u0435\u0440\u0435\u0432\u043E</h2></div>\n <div class="row"><button id="crashStart" class="primary" aria-keyshortcuts="R Enter"><kbd>R</kbd> \u041D\u0430 \u0441\u0442\u0430\u0440\u0442</button><button id="crashMenu">\u041C\u0435\u043D\u044E</button></div>\n</section>\n';
+      template.innerHTML = '\n<dialog class="menu" id="screenHelp" aria-labelledby="screenHeading">\n <h2 id="screenHeading">\u0418\u0433\u0440\u0430 \u0431\u0435\u0437 \u043F\u0430\u043D\u0435\u043B\u0435\u0439 Safari</h2>\n <p>\u041E\u0442\u043A\u0440\u043E\u0439 \u0438\u0433\u0440\u0443 \u0432 Safari. \u041D\u0430\u0436\u043C\u0438 \xAB\u041F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F\xBB \u0438 \u0432\u044B\u0431\u0435\u0440\u0438 \xAB\u041D\u0430 \u044D\u043A\u0440\u0430\u043D \u201E\u0414\u043E\u043C\u043E\u0439\u201C\xBB.</p>\n <p>\u0415\u0441\u043B\u0438 \u0435\u0441\u0442\u044C \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0430\u0442\u0435\u043B\u044C \xAB\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u043A\u0430\u043A \u0432\u0435\u0431\u2011\u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435\xBB, \u0432\u043A\u043B\u044E\u0447\u0438 \u0435\u0433\u043E. \u041D\u0430\u0436\u043C\u0438 \xAB\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C\xBB \u0438 \u0437\u0430\u043F\u0443\u0441\u0442\u0438 \u0438\u0433\u0440\u0443 \u0441 \u0438\u043A\u043E\u043D\u043A\u0438.</p>\n <button type="button" id="copyGame" hidden>\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0441\u0441\u044B\u043B\u043A\u0443</button>\n <form method="dialog"><button class="primary">\u041F\u043E\u043D\u044F\u0442\u043D\u043E</button></form>\n</dialog>\n<main id="stage" aria-label="\u0417\u0438\u043C\u043D\u044F\u044F \u0442\u0440\u0430\u0441\u0441\u0430, \u0432\u0438\u0434 \u0438\u0437 \u0441\u0430\u043B\u043E\u043D\u0430 BMW"></main>\n<div id="load">\u041F\u043E\u0434\u0433\u043E\u0442\u043E\u0432\u043A\u0430 \u0442\u0440\u0430\u0441\u0441\u044B\u2026</div>\n\n<audio id="sound" preload="none" loop muted ></audio>\n<dialog id="moviePanel" class="menu" aria-labelledby="movieTitle" aria-describedby="movieDetail">\n<div class="tag">MP4 &nbsp; / &nbsp; 1920 \xD7 1080 &nbsp; / &nbsp; 30 \u043A\u0430\u0434\u0440\u043E\u0432/\u0441</div>\n<h2 id="movieTitle">\u0417\u0430\u043F\u0438\u0441\u044C \u0437\u0430\u0435\u0437\u0434\u0430</h2><p id="movieDetail"></p>\n<div id="movieTrack" role="progressbar" aria-label="\u042D\u043A\u0441\u043F\u043E\u0440\u0442 \u0437\u0430\u0435\u0437\u0434\u0430" aria-valuemin="0" aria-valuemax="100" hidden><div id="movieBar"></div></div>\n<div id="movieControls">\n<a hidden class="primary" id="movieDownload" download><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>\u0421\u043A\u0430\u0447\u0430\u0442\u044C MP4</a>\n<button id="movieAgain" class="primary" hidden>\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C \u044D\u043A\u0441\u043F\u043E\u0440\u0442</button><button id="movieClose">\u0417\u0430\u043A\u0440\u044B\u0442\u044C</button></div>\n</dialog>\n<div id="actions"><button id="movie" aria-keyshortcuts="V" title="\u0417\u0430\u043F\u0438\u0441\u0430\u0442\u044C \u0437\u0430\u0435\u0437\u0434 \xB7 V"><i aria-hidden="true"></i><span id="movieText" class="btnLabel">\u0417\u0430\u043F\u0438\u0441\u0430\u0442\u044C \u0437\u0430\u0435\u0437\u0434</span><kbd class="btnLabel">V</kbd></button><button id="motor" title="\u0417\u0432\u0443\u043A \xB7 M" aria-label="\u0417\u0432\u0443\u043A"><svg viewBox="0 0 24 24"><path d="M11 4 5.8 9H2.5v6h3.3l5.2 5Z"/><path id="motorWave" d="M15 8.5a5 5 0 0 1 0 7M18 5a9.5 9.5 0 0 1 0 14"/><path id="motorMute" d="m15 9 6 6m0-6-6 6"/></svg></button>\n<a id="authorProfile" href="https://www.instagram.com/mamon.xx" target="_blank" rel="noopener noreferrer" dir="ltr" aria-label="Instagram \xB7 mamon.xx" title="Instagram \xB7 mamon.xx"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.75" y="2.75" width="18.5" height="18.5" rx="5.4"/><circle cx="12" cy="12" r="4.45"/><circle cx="17.63" cy="6.45" r="1.16" fill="currentColor" stroke="none"/></svg><span>mamon.xx</span></a>\n<button id="options" aria-label="\u041F\u0430\u0443\u0437\u0430 \u0438 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438" title="\u041F\u0430\u0443\u0437\u0430 \u0438 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \xB7 Esc"><svg viewBox="0 0 24 24"><path d="M5 5h14M5 12h14M5 19h14"/></svg><span class="btnLabel">\u0423\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435</span></button>\n<button id="full" aria-label="\u0412\u043E \u0432\u0435\u0441\u044C \u044D\u043A\u0440\u0430\u043D" title="\u0412\u043E \u0432\u0435\u0441\u044C \u044D\u043A\u0440\u0430\u043D \xB7 L"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button></div>\n<section id="intro">\n<div id="scalePicker">\n <svg class="scaleIcon" aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v3m-4 0h8M6 13l4-4 3 3 4-4"/></svg>\n <span class="scaleTitle" aria-hidden="true">\u0413\u0440\u0430\u0444\u0438\u043A\u0430</span><span id="scaleLabel" aria-hidden="true">Full HD</span>\n <svg class="chevron" aria-hidden="true" viewBox="0 0 20 20"><path d="m5 8 5 5 5-5"/></svg>\n <select id="resolution" aria-label="\u0420\u0430\u0437\u0440\u0435\u0448\u0435\u043D\u0438\u0435 \u0438\u0433\u0440\u044B" title="\u0412\u044B\u0431\u0440\u0430\u0442\u044C \u0440\u0430\u0437\u0440\u0435\u0448\u0435\u043D\u0438\u0435">\n  <option value="native">Full HD \xB7 1920 \xD7 1080</option>\n  <option value="hd">720p \xB7 1280 \xD7 720</option>\n  <option value="compact">684p \xB7 1216 \xD7 684</option>\n </select>\n</div>\n<div><div id="chooseMode" role="group" aria-label="\u0420\u0435\u0436\u0438\u043C \u0437\u0430\u0435\u0437\u0434\u0430">\n<button id="chooseRally" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 12C9 8 7.7 6.6 5.4 6.6A5.4 5.4 0 0 0 5.4 17.4C10.8 17.4 13.2 6.6 18.6 6.6A5.4 5.4 0 0 1 18.6 17.4C16.3 17.4 15 16 12 12Z"/></svg>\u0411\u0435\u0441\u043A\u043E\u043D\u0435\u0447\u043D\u043E\u0435 \u0440\u0430\u043B\u043B\u0438</button>\n<button id="chooseSprint" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v3m6 3 2-2m-8 8 3-4"/></svg>\u0421\u043F\u0440\u0438\u043D\u0442 \xB7 2,5 \u043A\u043C</button>\n</div><h1 dir="ltr">\u221234\xB0</h1>\n<div class="row"><button id="start" class="primary"><kbd>W</kbd> \u0414\u0430\u0442\u044C \u0433\u0430\u0437 <svg viewBox="0 0 20 20"><path d="M5 4l5 6-5 6M11 4l5 6-5 6"/></svg></button>\n<div class="keyBar"><span><kbd>A</kbd><kbd>D</kbd> \u0420\u0443\u043B\u044C</span><span><kbd>S</kbd> \u0422\u043E\u0440\u043C\u043E\u0437</span><span><kbd>\u041F\u0440\u043E\u0431\u0435\u043B</kbd> \u0420\u0443\u0447\u043D\u0438\u043A</span></div></div>\n<div id="routeInfo"><button id="copyCode" title="\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u043A\u043E\u0434 \u0442\u0440\u0430\u0441\u0441\u044B"><svg viewBox="0 0 20 20"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M4 13H3V3h10v1"/></svg><span id="seedLabel"></span></button><button id="newRally">\u041D\u043E\u0432\u0430\u044F \u0442\u0440\u0430\u0441\u0441\u0430</button><span id="miniBest"></span></div></div>\n<div class="map"><svg id="mapView" viewBox="0 0 320 66" aria-label="\u041F\u0440\u043E\u0444\u0438\u043B\u044C \u0442\u0440\u0430\u0441\u0441\u044B"></svg><div class="mapLegend"><span id="mapCaption">BMW E34 &nbsp; \xB7 &nbsp; \u0417\u0430\u0434\u043D\u0438\u0439 \u043F\u0440\u0438\u0432\u043E\u0434</span><span id="bestIntro"></span></div></div>\n</section>\n<section id="hud" hidden>\n<div id="distance"><div class="row"><span id="elapsed">0:00.00</span><span id="meters">0 <span>/ 2500 \u043C</span></span></div><div id="line"><i id="fill"></i></div><div id="rallyBest" hidden></div></div>\n<div id="note"><svg viewBox="0 0 32 32"><path id="turnIcon"/></svg><div><div id="noteDistance"></div><div id="noteSpeed"></div></div></div>\n<div id="speedo"><span id="kmh">0</span><div><span id="gear">1</span><small>\u043A\u043C/\u0447</small></div></div>\n<div id="status"><div id="stateLabel"></div><div id="stateText"></div></div></section>\n<div id="touch">\n<div><button data-key="KeyA" aria-label="\u0412\u043B\u0435\u0432\u043E"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button data-key="KeyD" aria-label="\u0412\u043F\u0440\u0430\u0432\u043E"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>\n<div>\n<button type="button" class="shiftKey" hidden data-key="KeyU" aria-label="\u041F\u0435\u0440\u0435\u0434\u0430\u0447\u0430 \u0432\u044B\u0448\u0435"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></button>\n<button type="button" class="shiftKey" hidden data-key="KeyJ" aria-label="\u041F\u0435\u0440\u0435\u0434\u0430\u0447\u0430 \u043D\u0438\u0436\u0435"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16"/></svg></button>\n<button data-key="Space">\u0420\u0443\u0447\u043D\u0438\u043A</button><button data-key="KeyS">\u0422\u043E\u0440\u043C\u043E\u0437</button><button data-key="KeyW">\u0413\u0430\u0437</button></div>\n</div>\n<div id="toast" hidden></div>\n<section id="audioPanel" role="dialog" aria-modal="true" aria-labelledby="audioTitle" hidden>\n <div class="mixBox">\n  <header><h2 id="audioTitle">\u0417\u0432\u0443\u043A</h2>\n   <button id="soundMode" aria-pressed="true" title="\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0438\u043B\u0438 \u0432\u044B\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0437\u0432\u0443\u043A \xB7 M">\u0417\u0432\u0443\u043A \u0432\u043A\u043B.</button>\n   <button id="resetAudio" title="\u0418\u0441\u0445\u043E\u0434\u043D\u044B\u0435 \u0437\u043D\u0430\u0447\u0435\u043D\u0438\u044F \u043D\u0430 \u0432\u0441\u0435\u0445 \u0432\u043A\u043B\u0430\u0434\u043A\u0430\u0445">\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C \u0432\u0441\u0451</button>\n   <button id="closeAudio" title="\u041D\u0430\u0437\u0430\u0434 \xB7 Esc" aria-label="\u0412\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F \u0432 \u043C\u0435\u043D\u044E \u043F\u0430\u0443\u0437\u044B"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button>\n  </header>\n  <div class="listen">\n   <div class="listenBar" role="group" aria-label="\u041F\u0440\u043E\u0441\u043B\u0443\u0448\u0438\u0432\u0430\u043D\u0438\u0435 \u043C\u043E\u0442\u043E\u0440\u0430 \u0438 \u0432\u044B\u0445\u043B\u043E\u043F\u0430">\n    <button id="testIdle" aria-pressed="false">\u0425\u043E\u043B\u043E\u0441\u0442\u044B\u0435</button>\n    <button id="testGas" aria-pressed="false">\u041F\u043E\u0434 \u0433\u0430\u0437\u043E\u043C</button>\n    <span id="mixRPM">\u2014 \u043E\u0431/\u043C\u0438\u043D</span>\n   </div>\n   <div class="meterRow">\u041F\u0440\u0438\u0433\u043B\u0443\u0448\u0435\u043D\u0438\u0435 \u043C\u043E\u0442\u043E\u0440\u0430<i aria-hidden="true"><b id="duckBar"></b></i><output id="duckValue" aria-live="off">0,0 \u0434\u0411</output></div>\n  </div>\n  <nav aria-label="\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0437\u0432\u0443\u043A\u0430">\n   <button id="audioTabMix" aria-pressed="true">\u041C\u0438\u043A\u0441</button>\n   <button id="audioTabMotor" aria-pressed="false">\u041C\u043E\u0442\u043E\u0440</button>\n   <button id="audioTabExhaust" aria-pressed="false">\u0412\u044B\u0445\u043B\u043E\u043F</button>\n   <button id="audioTabSide" aria-pressed="false">\u0421\u0430\u0439\u0434\u0447\u0435\u0439\u043D</button>\n  </nav>\n  <div id="mixControls"></div>\n  <div id="saveMixBox"><div><strong id="mixCaption"></strong><small id="mixHint" role="status">\u0412\u0441\u0435 23 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0432 \u043E\u0434\u043D\u043E\u043C \u0444\u0430\u0439\u043B\u0435</small></div>\n    <button id="saveMix" type="button" title="\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u0442\u0435\u043A\u0443\u0449\u0438\u0435 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0434\u043B\u044F \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u0430 \u043D\u0430 iPhone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>\u041C\u0438\u043A\u0441 \u0434\u043B\u044F iPhone</button>\n  </div>\n </div>\n</section>\n<section id="pause" hidden><div class="menu">\n<div id="pauseMode" class="tag">\u221234\xB0 &nbsp; / &nbsp; 2,5 \u043A\u043C</div><h2 id="menuTitle">\u041F\u0430\u0443\u0437\u0430</h2>\n<div class="row"><button id="resume" class="primary">\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C</button><button id="repeat" title="\u0421 \u043D\u0430\u0447\u0430\u043B\u0430 \xB7 R">\u041D\u0430 \u0441\u0442\u0430\u0440\u0442</button></div>\n<div id="frameReport" hidden><span id="frameValues"></span><span id="frameLow"></span></div>\n<div class="options"><button id="assist" aria-pressed="true">\u041F\u043E\u043C\u043E\u0449\u044C \xB7 \u0432\u043A\u043B</button><button id="optic">\u041E\u043F\u0442\u0438\u043A\u0430</button><button id="hidehud" aria-pressed="true">\u0418\u043D\u0442\u0435\u0440\u0444\u0435\u0439\u0441</button><button id="wipe">\u0412\u0437\u043C\u0430\u0445 \u0449\u0451\u0442\u043E\u043A</button></div>\n<div id="movieTools">\n<button id="moviePause" title="MP4 \xB7 Full HD \xB7 30 \u043A\u0430\u0434\u0440\u043E\u0432/\u0441 \xB7 \u0421\u0442\u0435\u0440\u0435\u043E" aria-keyshortcuts="V"><i aria-hidden="true"></i><strong id="moviePauseText">\u0417\u0430\u043F\u0438\u0441\u0430\u0442\u044C \u0437\u0430\u0435\u0437\u0434</strong><kbd>V</kbd></button>\n<button id="movieRetry" hidden>\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C \u044D\u043A\u0441\u043F\u043E\u0440\u0442</button><button id="movieLast" hidden>\u041F\u043E\u0441\u043B\u0435\u0434\u043D\u0438\u0439 MP4</button></div>\n<button id="openAudio"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 5v14M12 2v20M16 8v8M20 6v12"/></svg><strong>\u0417\u0432\u0443\u043A</strong><small>\u041C\u0438\u043A\u0441, \u0444\u0438\u043B\u044C\u0442\u0440, \u043C\u043E\u0442\u043E\u0440 \u0438 \u0432\u044B\u0445\u043B\u043E\u043F</small><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>\n<div id="cameraSettings" role="group" aria-labelledby="cameraTitle">\n <header><strong id="cameraTitle">\u041A\u0430\u043C\u0435\u0440\u0430</strong><button id="resetCamera" aria-label="\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C \u043D\u0430\u043A\u043B\u043E\u043D \u0433\u043E\u043B\u043E\u0432\u044B \u0438 \u0442\u0440\u044F\u0441\u043A\u0443" title="\u0412\u0435\u0440\u043D\u0443\u0442\u044C \u043E\u0431\u0430 \u044D\u0444\u0444\u0435\u043A\u0442\u0430 \u043A 100%">\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C</button></header>\n <div class="cameraRanges">\n  <div>\n   <div class="cameraScale"><label for="leanStrength">\u041D\u0430\u043A\u043B\u043E\u043D \u0433\u043E\u043B\u043E\u0432\u044B</label><output id="leanStrengthValue" for="leanStrength">100%</output></div>\n   <input type="range" min="0" max="200" step="1" value="100" id="leanStrength" title="\u0414\u0432\u043E\u0439\u043D\u043E\u0439 \u0449\u0435\u043B\u0447\u043E\u043A \u0434\u043B\u044F \u0441\u0431\u0440\u043E\u0441\u0430 \u0434\u043E 100%">\n  </div>\n  <div>\n   <div class="cameraScale"><label for="impactStrength">\u0422\u0440\u044F\u0441\u043A\u0430 \u043F\u0440\u0438 \u0443\u0434\u0430\u0440\u0430\u0445</label><output id="impactStrengthValue" for="impactStrength">100%</output></div>\n   <input type="range" min="0" max="200" step="1" value="100" id="impactStrength" title="\u0414\u0432\u043E\u0439\u043D\u043E\u0439 \u0449\u0435\u043B\u0447\u043E\u043A \u0434\u043B\u044F \u0441\u0431\u0440\u043E\u0441\u0430 \u0434\u043E 100%">\n  </div>\n </div>\n <div class="viewSettings">\n  <button id="openSeat" aria-controls="seatPanel">\u041F\u043E\u0441\u0430\u0434\u043A\u0430 \u0438 \u043E\u0431\u044A\u0435\u043A\u0442\u0438\u0432<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>\n  <button id="openMirrors" aria-controls="mirrorPanel">\u0411\u043E\u043A\u043E\u0432\u044B\u0435 \u0437\u0435\u0440\u043A\u0430\u043B\u0430<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>\n </div>\n</div>\n<div class="helpRow"><b>\u0413\u0430\u0437 \xB7 \u0442\u043E\u0440\u043C\u043E\u0437 / \u0437\u0430\u0434\u043D\u0438\u0439 \u0445\u043E\u0434</b><span><kbd>W</kbd> <kbd>S</kbd> &nbsp; \u0438\u043B\u0438 &nbsp; \u2191 \u2193</span></div>\n<div class="helpRow"><b>\u0420\u0443\u043B\u044C \xB7 \u0440\u0443\u0447\u043D\u0438\u043A</b><span><kbd>A</kbd> <kbd>D</kbd> &nbsp; <kbd>\u041F\u0440\u043E\u0431\u0435\u043B</kbd></span></div>\n<div class="helpRow"><b>\u041D\u0430 \u0441\u0442\u0430\u0440\u0442</b><span><kbd>R</kbd></span></div>\n<div class="helpRow"><b>\u0414\u0432\u043E\u0440\u043D\u0438\u043A\u0438 \xB7 \u0441\u043A\u0440\u044B\u0442\u044C \u0438\u043D\u0442\u0435\u0440\u0444\u0435\u0439\u0441</b><span><kbd>E</kbd> <kbd>H</kbd></span></div>\n<div class="helpRow"><b>\u041E\u0431\u0437\u043E\u0440 \xB7 \u043F\u0430\u0443\u0437\u0430</b><span>\u041F\u043E\u0442\u044F\u043D\u0443\u0442\u044C \u043C\u044B\u0448\u044C\u044E &nbsp; <kbd>Esc</kbd></span></div>\n\n<p>\u0412 \u043F\u043E\u0432\u043E\u0440\u043E\u0442\u0435 \u043A\u043E\u0440\u043E\u0442\u043A\u043E \u043F\u043E\u0442\u044F\u043D\u0438 \u0440\u0443\u0447\u043D\u0438\u043A \u0438 \u043E\u0442\u043F\u0443\u0441\u0442\u0438. \u0414\u0435\u0440\u0436\u0438 \u0433\u0430\u0437, \u0443\u0433\u043E\u043B \u043B\u043E\u0432\u0438 \u043A\u043E\u0440\u043E\u0442\u043A\u0438\u043C\u0438 \u043D\u0430\u0436\u0430\u0442\u0438\u044F\u043C\u0438 \u0432 \u0441\u0442\u043E\u0440\u043E\u043D\u0443 \u0437\u0430\u043D\u043E\u0441\u0430. \u0414\u043B\u044F \u0432\u044B\u0445\u043E\u0434\u0430 \u043F\u0440\u0438\u043E\u0442\u043F\u0443\u0441\u0442\u0438 \u0433\u0430\u0437 \u0438 \u043F\u043E\u0434\u0435\u0440\u0436\u0438 \u043A\u043E\u043D\u0442\u0440\u0440\u0443\u043B\u044C \u0447\u0443\u0442\u044C \u0434\u043E\u043B\u044C\u0448\u0435.</p>\n</div></section>\n<section id="mirrorPanel" aria-labelledby="mirrorTitle" hidden>\n <strong id="mirrorTitle">\u0411\u043E\u043A\u043E\u0432\u044B\u0435 \u0437\u0435\u0440\u043A\u0430\u043B\u0430</strong>\n <div class="views" role="group" aria-label="\u0420\u0430\u043A\u0443\u0440\u0441 \u0434\u043B\u044F \u043F\u0440\u043E\u0432\u0435\u0440\u043A\u0438">\n   <button id="mirrorLeft" aria-pressed="true" aria-label="\u041F\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u043D\u0430 \u043B\u0435\u0432\u043E\u0435 \u0437\u0435\u0440\u043A\u0430\u043B\u043E">\u041B\u0435\u0432\u043E\u0435</button>\n   <button id="mirrorRight" aria-pressed="false" aria-label="\u041F\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u043D\u0430 \u043F\u0440\u0430\u0432\u043E\u0435 \u0437\u0435\u0440\u043A\u0430\u043B\u043E">\u041F\u0440\u0430\u0432\u043E\u0435</button>\n   <button id="mirrorDriver" aria-pressed="false">\u0417\u0430 \u0440\u0443\u043B\u0451\u043C</button>\n </div>\n <div class="cameraRanges">\n  <div class="cameraScale"><label for="mirrorHeight">\u0412\u044B\u0441\u043E\u0442\u0430 \u043D\u0430 \u0441\u0442\u043E\u0439\u043A\u0435</label><output id="mirrorHeightValue" for="mirrorHeight">0 \u0441\u043C</output></div>\n  <input id="mirrorHeight" type="range" min="-4" max="10" step="0.5" value="0">\n  <div class="cameraScale"><label for="mirrorSize">\u0420\u0430\u0437\u043C\u0435\u0440 \u0441 \u043A\u0440\u0435\u043F\u043B\u0435\u043D\u0438\u0435\u043C</label><output id="mirrorSizeValue" for="mirrorSize">100%</output></div>\n  <input id="mirrorSize" type="range" min="70" max="130" step="1" value="100">\n  <small>\u041E\u0431\u0430 \u0437\u0435\u0440\u043A\u0430\u043B\u0430 \u043C\u0435\u043D\u044F\u044E\u0442\u0441\u044F \u0432\u043C\u0435\u0441\u0442\u0435. \u041E\u0441\u043D\u043E\u0432\u0430\u043D\u0438\u0435 \u043A\u0430\u0436\u0434\u043E\u0433\u043E \u043E\u0441\u0442\u0430\u0451\u0442\u0441\u044F \u043D\u0430 \u0441\u0442\u043E\u0439\u043A\u0435.</small>\n </div>\n <div class="row"><button id="resetMirrors">\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C</button><button id="closeMirrors" class="primary">\u0413\u043E\u0442\u043E\u0432\u043E <kbd>Esc</kbd></button></div>\n</section>\n<section id="seatPanel" aria-labelledby="seatTitle" hidden>\n <strong id="seatTitle">\u041F\u043E\u0441\u0430\u0434\u043A\u0430 \u0438 \u043E\u0431\u044A\u0435\u043A\u0442\u0438\u0432</strong>\n <div class="views" role="group" aria-label="\u0420\u0435\u0436\u0438\u043C \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u043E\u0431\u044A\u0435\u043A\u0442\u0438\u0432\u0430">\n  <button id="seatTab" aria-controls="seatBase" aria-pressed="true">\u041F\u043E\u0441\u0430\u0434\u043A\u0430</button>\n  <button id="speedLensTab" aria-controls="speedPane" aria-pressed="false">\u041D\u0430 \u0441\u043A\u043E\u0440\u043E\u0441\u0442\u0438</button>\n </div>\n <div class="cameraRanges" id="seatBase">\n  <div class="cameraScale"><label for="focalLength">\u0424\u043E\u043A\u0443\u0441\u043D\u043E\u0435 \u0440\u0430\u0441\u0441\u0442\u043E\u044F\u043D\u0438\u0435</label><output id="focalLengthValue" for="focalLength">18 \u043C\u043C</output></div>\n  <small id="focalHint">\u042D\u043A\u0432\u0438\u0432\u0430\u043B\u0435\u043D\u0442 \u0434\u043B\u044F \u043A\u0430\u0434\u0440\u0430 \u0448\u0438\u0440\u0438\u043D\u043E\u0439 36 \u043C\u043C</small>\n  <input id="focalLength" type="range" min="14" max="35" step="0.5" value="18" aria-describedby="focalHint">\n  <div class="cameraScale"><label for="seatX">\u0412\u043B\u0435\u0432\u043E / \u0432\u043F\u0440\u0430\u0432\u043E</label><output id="seatXValue" for="seatX">0 \u0441\u043C</output></div>\n  <input id="seatX" type="range" min="-10" max="10" step="1" value="0">\n  <div class="cameraScale"><label for="seatY">\u041D\u0438\u0436\u0435 / \u0432\u044B\u0448\u0435</label><output id="seatYValue" for="seatY">0 \u0441\u043C</output></div>\n  <input id="seatY" type="range" min="-8" max="8" step="1" value="0">\n  <div class="cameraScale"><label for="seatZ">\u041D\u0430\u0437\u0430\u0434 / \u0432\u043F\u0435\u0440\u0451\u0434</label><output id="seatZValue" for="seatZ">0 \u0441\u043C</output></div>\n  <input id="seatZ" type="range" min="-12" max="10" step="1" value="0">\n  <div class="cameraScale"><label for="seatPitch">\u041D\u0430\u043A\u043B\u043E\u043D \u0432\u0437\u0433\u043B\u044F\u0434\u0430</label><output id="seatPitchValue" for="seatPitch">+4\xB0</output></div>\n  <input id="seatPitch" type="range" min="-8" max="8" step="0.5" value="4" aria-label="\u041D\u0430\u043A\u043B\u043E\u043D \u0432\u0437\u0433\u043B\u044F\u0434\u0430, \u043F\u043E\u043B\u043E\u0436\u0438\u0442\u0435\u043B\u044C\u043D\u044B\u0435 \u0437\u043D\u0430\u0447\u0435\u043D\u0438\u044F \u0432\u0432\u0435\u0440\u0445">\n </div>\n <div class="cameraRanges" id="speedPane" hidden>\n  <div class="cameraScale"><label for="speedLensEnabled">\u0420\u0430\u0441\u0448\u0438\u0440\u0435\u043D\u0438\u0435 \u043A\u0430\u0434\u0440\u0430</label><button id="speedLensEnabled" aria-pressed="true">\u0412\u043A\u043B.</button></div>\n  <div class="cameraScale"><label for="speedStart">\u041D\u0430\u0447\u0430\u043B\u043E</label><output id="speedStartValue" for="speedStart">75 \u043A\u043C/\u0447</output></div>\n  <input type="range" min="0" max="155" step="1" value="75" id="speedStart">\n  <div class="cameraScale"><label for="speedEnd">\u041F\u043E\u043B\u043D\u043E\u0435 \u0440\u0430\u0441\u0448\u0438\u0440\u0435\u043D\u0438\u0435</label><output id="speedEndValue" for="speedEnd">120 \u043A\u043C/\u0447</output></div>\n  <input type="range" min="5" max="160" step="1" value="120" id="speedEnd">\n  <div class="cameraScale"><label for="speedFocal">\u041A\u043E\u043D\u0435\u0447\u043D\u043E\u0435 \u0444\u043E\u043A\u0443\u0441\u043D\u043E\u0435</label><output id="speedFocalValue" for="speedFocal">16 \u043C\u043C</output></div>\n  <input type="range" min="14" max="18" step="0.5" value="16" id="speedFocal">\n  <small id="speedLensRange"></small>\n  <div id="speedSample">\n   <div class="cameraScale"><label for="speedPreview">\u041F\u0440\u0435\u0434\u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440</label><output id="speedPreviewValue" for="speedPreview">120 \u043A\u043C/\u0447</output></div>\n   <input type="range" min="0" max="160" step="1" value="120" id="speedPreview">\n   <div class="cameraScale">\u0412 \u043A\u0430\u0434\u0440\u0435 \u0441\u0435\u0439\u0447\u0430\u0441 <output id="speedLensValue" for="speedPreview speedFocal speedEnd speedStart">16 \u043C\u043C</output></div>\n  </div>\n </div>\n <div class="row"><button id="resetSeat" title="\u0412\u0435\u0440\u043D\u0443\u0442\u044C \u043D\u0430\u0447\u0430\u043B\u044C\u043D\u044B\u0435 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u043F\u043E\u0441\u0430\u0434\u043A\u0438 \u0438 \u043E\u0431\u044A\u0435\u043A\u0442\u0438\u0432\u0430">\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C</button><button id="closeSeat" class="primary">\u0413\u043E\u0442\u043E\u0432\u043E <kbd>Esc</kbd></button></div>\n</section>\n<section id="lensPanel" aria-label="\u041E\u043F\u0442\u0438\u043A\u0430" hidden>\n <div class="topline"><strong>\u041E\u043F\u0442\u0438\u043A\u0430</strong><button id="closeLens" title="\u0417\u0430\u043A\u0440\u044B\u0442\u044C" aria-label="\u0417\u0430\u043A\u0440\u044B\u0442\u044C \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>\n <div id="sliders">\n <label for="barrel">\u0418\u0441\u043A\u0430\u0436\u0435\u043D\u0438\u0435<output for="barrel">17%</output></label>\n <input type="range" min="0" max="100" step="1" value="17" id="barrel" aria-label="\u0411\u043E\u0447\u043A\u043E\u043E\u0431\u0440\u0430\u0437\u043D\u0430\u044F \u0434\u0438\u0441\u0442\u043E\u0440\u0441\u0438\u044F">\n <label for="fringe">\u0425\u0440\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438\u0435 \u0430\u0431\u0435\u0440\u0440\u0430\u0446\u0438\u0438<output for="fringe">0%</output></label>\n <input type="range" min="0" max="100" step="1" value="18" id="fringe" aria-label="\u0425\u0440\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438\u0435 \u0430\u0431\u0435\u0440\u0440\u0430\u0446\u0438\u0438">\n <label for="edgeBlur">\u0420\u0430\u0437\u043C\u044B\u0442\u0438\u0435 \u043A\u0440\u0430\u0451\u0432<output for="edgeBlur">0%</output></label>\n <input type="range" min="0" max="100" step="1" value="22" id="edgeBlur" aria-label="\u0420\u0430\u0437\u043C\u044B\u0442\u0438\u0435 \u043A\u0440\u0430\u0451\u0432">\n </div>\n <div class="row"><button id="compareLens" aria-pressed="false">\u0411\u0435\u0437 \u044D\u0444\u0444\u0435\u043A\u0442\u043E\u0432 <kbd>B</kbd></button><button id="resetLens" title="\u041D\u0430\u0447\u0430\u043B\u044C\u043D\u044B\u0435 \u0437\u043D\u0430\u0447\u0435\u043D\u0438\u044F">\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C</button></div>\n</section>\n\n<section id="finish" hidden><div><div class="tag" id="finishTitle">\u0424\u0438\u043D\u0438\u0448 &nbsp; / &nbsp; 2,5 \u043A\u043C</div><h2 id="total"></h2>\n<p id="result"></p><div class="row"><button id="again" class="primary" aria-keyshortcuts="R Enter"><kbd>R</kbd> \u0415\u0449\u0451 \u0437\u0430\u0435\u0437\u0434</button><button id="finishMenu">\u041C\u0435\u043D\u044E</button></div></div></section>\n<section id="crash" hidden aria-labelledby="crashTitle" aria-describedby="crashDistance">\n <div role="status" aria-atomic="true"><div class="tag" id="crashDistance"></div><h2 id="crashTitle">\u0423\u0434\u0430\u0440 \u0432 \u0434\u0435\u0440\u0435\u0432\u043E</h2></div>\n <div class="row"><button id="crashStart" class="primary" aria-keyshortcuts="R Enter"><kbd>R</kbd> \u041D\u0430 \u0441\u0442\u0430\u0440\u0442</button><button id="crashMenu">\u041C\u0435\u043D\u044E</button></div>\n</section>\n';
       template.content.querySelector("#sound").src = document.getElementById("sound").src;
       winterDOM = Array.from(template.content.children);
       winterStyle.textContent = `
@@ -78425,13 +78445,13 @@ float lampShadow(int i,vec3 p,vec3 n) {
           vec3 n=normalize(vTreeNormal);
           ${barkMode ? `
           vec3 base=sampleTree.rgb;
-          base*=vec3(.44,.52,.46)*(.86+.28*smoothstep(.3,.9,n.y));
+          base*=vec3(.62,.66,.55)*(.86+.28*smoothstep(.3,.9,n.y));
           ` : `
           if(sampleTree.a<0.37) discard;
           vec3 base=sampleTree.rgb/max(.001,sampleTree.a);
           float frost=smoothstep(.17,.42,min(base.r,base.g))*smoothstep(.10,.34,base.b);
-          base=mix(base,vec3(.026,.042,.030),frost*.93);
-          base*=vec3(.70,.80,.72);
+          base=mix(base,vec3(.045,.085,.035),frost*.93);
+          base*=vec3(.92,1.02,.78);
           n=normalize(n+vec3(0.,max(.0,base.g-.27)*.62,0.));
           `}
           vec3 albedo=base*base;
@@ -79468,7 +79488,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
               }
               y -= 0.007 * bell2((r - 0.82) / 0.36) * (0.55 + 0.45 * noise(wx * 0.33, s * 0.21));
             } else {
-              // wet grass shoulder, then rolling parkland
+              // dry grass shoulder, then rolling parkland
               const lip = 0.052 * kOn * (1 - ramp(0.16, 0.46, d));
               const g = mix(0.008, 0.030, ramp(0, 0.5, d)) + 0.30 * ramp(0.2, 5.4, d);
               const roll = noise(wx * 0.37, s * 0.31) * 0.035 * ramp(0.7, 3.2, d);
@@ -79564,7 +79584,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
     varying float vGlade;
     varying float beamTransmission;
     ${WORLD_LIGHT}
-    float wetBand(float a,float b,float x,float f){return smoothstep(a-f,a+f,x)*(1.-smoothstep(b-f,b+f,x));}
+    float dryBand(float a,float b,float x,float f){return smoothstep(a-f,a+f,x)*(1.-smoothstep(b-f,b+f,x));}
     void main(){
       vec3 P=vSnowPosition;
       vec3 N=normalize(vSnowNormal);
@@ -79577,10 +79597,10 @@ float lampShadow(int i,vec3 p,vec3 n) {
         float tf=1.-smoothstep(-.05,.03,d);
         float kerbR=smoothstep(-1.14,-.84,d)*(1.-smoothstep(.12,.46,d))*smoothstep(.25,.75,sideK);
         float gravR=smoothstep(0.,.07,d)*smoothstep(.30,.72,grav);
-        vec3 b=mix(vec3(.012,.022,.011)+vec3(0.,.006,0.)*step(.5,grav),vec3(.030,.033,.038),tf);
-        b=mix(b,vec3(.46,.035,.028),kerbR);
-        b=mix(b,vec3(.060,.054,.046),gravR);
-        b=mix(b,vec3(.52,.54,.56)*.8,wetBand(-.48,-.12,d,.02)*tf*(1.-kerbR));
+        vec3 b=mix(vec3(.030,.052,.020)+vec3(.012,.010,0.)*step(.5,grav),vec3(.058,.055,.052),tf);
+        b=mix(b,vec3(.52,.045,.032),kerbR);
+        b=mix(b,vec3(.16,.135,.105),gravR);
+        b=mix(b,vec3(.52,.54,.56)*.8,dryBand(-.48,-.12,d,.02)*tf*(1.-kerbR));
         vec3 lit=winterLight(P,N)*b;
         gl_FragColor=vec4(winterFog(lit,P),1.);
         #include <colorspace_fragment>
@@ -79597,7 +79617,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
       float kerbMask=smoothstep(-1.14,-.84,d)*(1.-smoothstep(.12,.46,d))*smoothstep(.25,.75,sideK);
       float gravelMask=smoothstep(0.,.07,d)*smoothstep(.30,.72,grav);
       float grassMask=(1.-tarmac)*(1.-gravelMask)*(1.-kerbMask);
-      float lineMask=wetBand(-.48,-.12,d,.025)*tarmac*(1.-smoothstep(.35,.8,sideK));
+      float lineMask=dryBand(-.48,-.12,d,.025)*tarmac*(1.-smoothstep(.35,.8,sideK));
       // start / finish chequered bands (station 0 and the wrap station 5194.707)
       float slA=s,slB=s-5194.707;
       float bandA=1.-smoothstep(.40,.46,abs(slA)),bandB=1.-smoothstep(.40,.46,abs(slB));
@@ -79610,11 +79630,11 @@ float lampShadow(int i,vec3 p,vec3 n) {
       float rubber=smoothstep(-.14,.30,mid.b+big.b*.7)*track;
       float agg=smoothstep(-.02,.28,fine.b*.7+micro.b*.6+mid.b*.15);
       // ---------------- colours
-      vec3 asphalt=vec3(.030,.033,.038);
+      vec3 asphalt=vec3(.058,.055,.052);
       asphalt*=.80+.42*(big.b+.5)+.26*(mid.b+.5);
       asphalt+=vec3(.008,.009,.010)*rubber;
-      asphalt+=vec3(.034,.037,.043)*agg;
-      float crack=wetBand(-.055,-.022,mid.r+fine.r*.55,.012)*smoothstep(-.1,.25,big.b);
+      asphalt+=vec3(.045,.043,.040)*agg;
+      float crack=dryBand(-.055,-.022,mid.r+fine.r*.55,.012)*smoothstep(-.1,.25,big.b);
       asphalt*=1.-.5*crack;
       // red / white kerbs, 2.4 m stripes
       float stripe=mod(floor(s/2.4+(x<0.?0.:.5)),2.);
@@ -79622,12 +79642,12 @@ float lampShadow(int i,vec3 p,vec3 n) {
       kerbCol*=.80+.26*(fine.b+.5)+.12*(micro.b+.5);
       kerbCol=mix(kerbCol,vec3(.21,.17,.14),smoothstep(.06,.30,mid.a+.15)*.42);
       // wet gravel and grass
-      vec3 gravelCol=mix(vec3(.050,.044,.037),vec3(.145,.128,.106),clamp(micro.b+.5,0.,1.));
+      vec3 gravelCol=mix(vec3(.13,.11,.085),vec3(.30,.26,.20),clamp(micro.b+.5,0.,1.));
       gravelCol*=.70+.40*(fine.b+.5);
       float blade=clamp(fine.b*.5+micro.b*.5+.5,0.,1.);
-      vec3 grassCol=mix(vec3(.008,.020,.007),vec3(.028,.056,.018),blade);
+      vec3 grassCol=mix(vec3(.020,.048,.014),vec3(.052,.105,.030),blade);
       grassCol*=.72+.42*(big.b+.5);
-      grassCol=mix(grassCol,vec3(.040,.032,.018),smoothstep(.02,.28,mid.b)*.42*smoothstep(9.,32.,d));
+      grassCol=mix(grassCol,vec3(.085,.070,.030),smoothstep(.02,.28,mid.b)*.42*smoothstep(9.,32.,d));
       vec3 base=asphalt*tarmac;
       base=mix(base,kerbCol,kerbMask);
       base=mix(base,gravelCol,gravelMask);
@@ -79636,13 +79656,13 @@ float lampShadow(int i,vec3 p,vec3 n) {
       base=mix(base,mix(vec3(.010,.011,.013),vec3(.58,.60,.62),checker),startBand*tarmac*(1.-kerbMask));
       // ---------------- water: sheets, puddles in the ruts, pools at the kerb and on the verge
       float pn=big.b*.85+mid.b*.55+fine.b*.22+.22*farN.b;
-      float puddle=smoothstep(.10,.30,pn+.10*track+.06*(1.-agg));
-      float edgePool=smoothstep(.03,.22,mid.b+.35*big.b+.10)*smoothstep(-.95,-.05,d);
+      float puddle=0.;
+      float edgePool=0.;
       puddle=max(puddle,edgePool*.82);
       puddle*=tarmac*(1.-kerbMask)*(1.-lineMask*.6)*(1.-startBand*.7);
       puddle=clamp(puddle,0.,1.);
-      float gwater=clamp(smoothstep(.02,.22,pn+mid.b*.25),0.,1.)*gravelMask;
-      float gpool=clamp(smoothstep(.10,.30,pn)*.35,0.,1.)*grassMask;
+      float gwater=0.;
+      float gpool=0.;
       float water=clamp(max(max(puddle,gwater*.85),gpool),0.,1.);
       base*=mix(1.,.62,puddle);
       base=mix(base,base*.55,gwater);
@@ -79650,7 +79670,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
       float rough=clamp((1.-water)*(.55+.45*(1.-agg)),0.,1.);
       float bump=.035+.075*rough;
       vec3 n=normalize(N+vec3((fine.r+micro.r*.55)*bump+(mid.r+big.r*.5)*.075*rough,0.,(fine.g+micro.g*.55)*bump+(mid.g+big.g*.5)*.075*rough));
-      float gloss=clamp(.58+.26*agg+.34*puddle-.50*gwater-.34*gpool,.05,.98);
+      float gloss=clamp(.16+.20*agg,.05,.42);
       gloss*=tarmac; // kerbs, gravel and grass are matte
       gloss=clamp(gloss+.42*kerbMask+.07*gravelMask+.16*grassMask*(1.-gpool),0.,.98);
       gloss*=1.-.55*water*(gravelMask+grassMask);
@@ -79659,7 +79679,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
       float NdotV=max(dot(n,V),0.);
       vec3 lit=winterIncident(P,n,beamTransmission,.071)*base;
       // ambient cloud-glow from the lit park and sky
-      lit+=base*vec3(.022,.031,.048)*(1.10+.90*clearing);
+      lit+=base*vec3(.085,.062,.040)*(1.10+.90*clearing);
       float fres=clamp(.035+.965*pow(1.-NdotV,5.),0.,1.);
       vec3 spec=vec3(0.);
       // mirror of the headlights on the wet film
@@ -79667,7 +79687,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
       vec3 hc=normalize(V+lc);
       float coneCar=smoothstep(.18,.9,dot(-lc,aim));
       float spCar=pow(clamp(dot(n,hc),0.,1.),mix(10.,80.,gloss));
-      spec+=vec3(1.,.86,.70)*spCar*coneCar*beamTransmission*gloss*.62*min(1.5,150./cd2);
+      spec+=vec3(1.,.72,.44)*spCar*coneCar*beamTransmission*gloss*.30*min(1.5,150./cd2);
       // the six nearest floodlights
       for(int i=0;i<6;i++){
         vec4 L=lamps[i];
@@ -79687,7 +79707,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
         spec+=tint*k*smoothstep(0.,.55,ndl)*(tight*lobe+broad*.10*gloss);
       }
       // Fresnel sky sheen on standing water
-      lit+=vec3(.010,.016,.030)*fres*(.30+.70*gloss)*(.4+1.2*puddle+1.1*gwater+.5*gpool);
+      lit+=vec3(.16,.085,.038)*fres*(.18+.50*gloss);
       lit+=spec*(.22+.78*fres);
       // wet kerbs and white paint throw back a little of the glare
       lit+=base*fres*.30*(.4+.6*gloss);
@@ -81657,7 +81677,10 @@ vec3 winterLightingParts(vec3 p,vec3 n,float beamThrough,float air,out float dir
  head*=beamThrough*min(1.3,350./d2)*mix(min(1.33,nd*11.),.876,air);
  if(head>.001) head*=headShadow(p,n);
  directBeam=head;
- vec3 light=head*vec3(1.,.84,.706);
+ vec3 light=head*vec3(.25,.20,.16);
+ vec3 sunDir=normalize(vec3(-.48,.30,-.82));
+ light+=vec3(1.30,.74,.38)*max(dot(n,sunDir),0.)*(1.-.5*air);
+ light+=mix(vec3(.10,.075,.05),vec3(.17,.20,.27),clamp(n.y*.5+.5,0.,1.));
  for(int i=0;i<6;i++) {
    vec4 L=lamps[i];
    if(L.w<0.)continue;
@@ -81667,7 +81690,7 @@ vec3 winterLightingParts(vec3 p,vec3 n,float beamThrough,float air,out float dir
    float inv=inversesqrt(rad);
    float vis=mix(clamp(dot(v*inv,n),.0,1.),.92,air);
    float cone=smoothstep(-.05,.8,v.y*inv);
-   float k=(.35+.65*cone)*vis*60./(rad+5.)*(1.-smoothstep(230.,1250.,rad));
+   float k=(.35+.65*cone)*vis*60./(rad+5.)*(1.-smoothstep(230.,1250.,rad))*.15;
    if(k>.001) k*=lampShadow(i,p,n);
    light+=k*lampSurfaceColor(L.w);
  }
@@ -81688,7 +81711,7 @@ uniform bool unshadowedMist;
 uniform vec4 cachedRay[6];
 ${lampPathGLSL}
 float transmittance(float meters){
-  return exp(-meters*(.014+.005*skyGlow+.000053*meters))*
+  return exp(-meters*(.0035+.001*skyGlow+.000012*meters))*
      (1.-smoothstep(.765*fogLimit,fogLimit,meters));
 }
 vec3 fogAtLamp(int i,vec3 r,float endT){
@@ -81771,7 +81794,7 @@ vec3 winterFog(vec3 c,vec3 p) {
  vec3 ray=p-cameraPosition;
  float len=length(ray); vec3 r=ray/max(.001,len);
  float scatter=max(0.,dot(aim,r));
- vec3 haze=vec3(.020,.029,.046)*pow(scatter,30.)*(1.-exp(-len*.040));
+ vec3 haze=vec3(.55,.30,.13)*pow(scatter,26.)*(1.-exp(-len*.030));
  for(int i=0;i<6;i++)haze+=fogAtLamp(i,r,len);
  ${lastLantern ? "if(wordCenter.w>0.)haze+=mistAtWords(r,len);" : ""}
  // Converge to a single, almost black air colour on the trees, snow
@@ -81779,7 +81802,7 @@ vec3 winterFog(vec3 c,vec3 p) {
  // lamp integral intact, including partial occlusion on nearby boughs.
  float through=transmittance(len);
  float low=1.-smoothstep(-.035,.225,r.y);
- vec3 air=vec3(.00024,.00036,.00060)+clearing*low*vec3(.00115,.00155,.00235);
+ vec3 air=vec3(.34,.30,.36)+clearing*low*vec3(.62,.34,.13);
  return c*through+haze+air*(1.-through);
 }`;
     const lightUniforms = { beamMap: { value: reflectorMap() }, clearing: { value: 0 }, airTime: { value: 0 }, fogLimit: { value: 109 }, car: { value: V() }, aim: { value: V() }, beamUp: { value: V(0, 1, 0) }, lamps: { value: Array.from({ length: 6 }, () => new T.Vector4()) }, skyGlow: { value: 1 } };
@@ -82101,9 +82124,9 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
       let f = sat((x - a) / (b - a));
       return f * f * (3 - 2 * f);
     };
-    const gearRatios = [0, 11.45, 7.36, 5.09, 3.98, 3.1];
-    const topSpeedKmh = 150;
-    const upshiftRpm = [0, 5300, 5300, 5300, 4750];
+    const gearRatios = [0, 9.0, 6.4, 5.0, 4.05, 3.4, 2.92, 2.58, 2.35];
+    const topSpeedKmh = 320;
+    const upshiftRpm = [0, 6200, 6200, 6200, 6200, 6200, 6200, 6200];
     function roadAttitude(c) {
       const cb = cos(c.body), sb = sin(c.body);
       let front = 0, rear = 0, right = 0;
@@ -82290,7 +82313,7 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
     }
     function leaveManualSelector(c, braking) {
       let gear = c.u < -0.48 ? -1 : 1;
-      while (gear > 0 && gear < 5 && !lowerGearSafe(c, gear)) gear++;
+      while (gear > 0 && gear < 8 && !lowerGearSafe(c, gear)) gear++;
       selectDrive(c, gear);
       c.holdReverseBrake = braking > 0.05;
     }
@@ -82306,13 +82329,13 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
         if (c.shift >= 1) c.shift = -1;
       } else if (c.gear > 0 && !c.wait) {
         if (sequential) {
-          if (input.shiftStep === 1 && c.gear < 5) shiftTo(c, c.gear + 1);
+          if (input.shiftStep === 1 && c.gear < 8) shiftTo(c, c.gear + 1);
           else if (input.shiftStep === -1 && c.gear > 1 && lowerGearSafe(c, c.gear - 1)) {
             if (input.manualReverse !== true || c.gear !== 2 || c.u >= -0.48) shiftTo(c, c.gear - 1, true);
           }
         } else {
-          if (c.gear < 5 && c.speed * 30.15 * gearRatios[c.gear] > upshiftRpm[c.gear]) shiftTo(c, c.gear + 1);
-          else if (c.gear > 1 && c.speed * 30.15 * gearRatios[c.gear - 1] < 3560) shiftTo(c, c.gear - 1);
+          if (c.gear < 8 && c.speed * 30.15 * gearRatios[c.gear] > upshiftRpm[c.gear]) shiftTo(c, c.gear + 1);
+          else if (c.gear > 1 && c.speed * 30.15 * gearRatios[c.gear - 1] < 4200) shiftTo(c, c.gear - 1);
         }
       }
     }
@@ -82605,7 +82628,7 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
       const sustainedCatch = smoothEdge(0.38, 0.87, slideSide * c.steerInput);
       const digitalRate = raw === 0 ? 10 + 3.8 * recovery + 5.3 * manualCatch : (raw * c.steerInput < 0 ? 14 : 5.2) + recovery * 3.55 + manualCatch * (2.35 + 5.9 * sustainedCatch);
       c.steerInput = respond(c.steerInput, raw, (input.digital ? digitalRate : 18 + 4 * manualCatch) * (1 - 0.18 * easeIn), h2);
-      const low = smoothEdge(0.5, 7, spd), maxLock = 0.066 + 0.497 / (1 + 0.012 * spd * spd);
+      const low = smoothEdge(0.5, 7, spd), maxLock = 0.045 + 0.42 / (1 + 0.010 * spd * spd);
       const slipHelp = input.assist === false || reverse ? 0 : low;
       const desiredAssist = slipHelp * driveClamp(0.66 * c.beta - 0.096 * c.yawRate, -0.36, 0.36) * smoothEdge(0.028, 0.22, abs(c.beta) + abs(c.yawRate) * 0.09);
       c.correct = respond(c.correct, desiredAssist * (1 - drift * (0.2 - 0.155 * c.gas)), 10, h2);
@@ -82630,7 +82653,7 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
       const eased = mix(rackTarget, trimEnd, (0.81 + 0.1 * slideSpeed) * settling);
       const reserve = slideSpeed * smoothEdge(0.36, 0.92, catchInput) * (1 - smoothEdge(0.62, 1.05, abs(c.beta))) * (1 - 0.36 * drift);
       const request = driveClamp(eased * (1 - 0.13 * reserve), -0.555, 0.555);
-      const rackSpeed = 1.72 + 1.08 * recovery + manualCatch * (0.42 + 0.76 * sustainedCatch);
+      const rackSpeed = 3.1 + 1.08 * recovery + manualCatch * (0.42 + 0.76 * sustainedCatch);
       c.delta += driveClamp(request - c.delta, -h2 * rackSpeed, h2 * rackSpeed);
       const yawNeed = driveClamp(2.6 * abs(c.beta) - slideSide * c.yawRate, -0.65, 1);
       const growing = smoothEdge(0, 0.85, -slideSide * c.yawRate);
@@ -82698,12 +82721,12 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
       const rearSpin = 0.5 * (c.wheels[2].rolling + c.wheels[3].rolling);
       if (neutral) c.rpm = respond(c.rpm, 870 + 14 * sin(c.t * 11) + 5850 * engineGas, engineGas > 0.1 ? 7 : 4, h2);
       else c.rpm = respond(c.rpm, max(860 + sin(c.t * 11) * 14, min(6750, abs(rearSpin) * 30.15 * ratio + max(0, 1 - spd / 6) * c.gas * 1660)), 14, h2);
-      const torque = 195 + 43 * bell(c.rpm, 3900, 1880) - 36 * smoothEdge(5450, 6500, c.rpm);
+      const torque = 640 + 90 * bell(c.rpm, 4600, 2200) - 40 * smoothEdge(5450, 6500, c.rpm);
       const reverseSpeed = rolling ? max(0, -c.u) : spd;
       let limiter = reverse ? 1 - smoothEdge(4.1, 7, reverseSpeed) : 1 - smoothEdge(topSpeedKmh - 3, topSpeedKmh + 3, spd * 3.6);
       if (!reverse && c.usedManual && (input.manualShift === true || c.wait > 0))
         limiter *= 1 - smoothEdge(6400, 6750, max(abs(c.u), abs(rearSpin)) * 30.15 * ratio);
-      const drive = (reverse ? -1 : 1) * min(5500, torque * ratio * 0.89 / 0.318) * c.gas * cut * limiter * (1 - 0.98 * c.hand) * (1 - 0.9 * c.brake) * (1 + max(0.5 * c.exitDrive, 0.38 * pull));
+      const drive = (reverse ? -1 : 1) * min(14000, torque * ratio * 0.89 / 0.318) * c.gas * cut * limiter * (1 - 0.98 * c.hand) * (1 - 0.9 * c.brake) * (1 + max(0.5 * c.exitDrive, 0.38 * pull));
       const slideBrake = reverse || c.crashing || c.brake < 1e-4 || input.handbrake > 0.08 ? 0 : c.brake * smoothEdge(36, 60, spd * 3.6) * smoothEdge(0.102, 0.28, abs(c.beta)) * (1 - smoothEdge(0.04, 0.55, c.hand)) * smoothEdge(-0.8, 0, c.u / max(spd, 1));
       let brakeSupport = 0;
       let F = 0, L = 0, M = 0, rough = 0, bank = 0, compression = 0, weight = 0;
@@ -82728,15 +82751,15 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
         const steerAngle = front ? Math.atan2(Math.tan(turn), 1 - b * Math.tan(turn) / driveWB) : 0;
         const sn = sin(steerAngle), cs = cos(steerAngle), across = c.v + c.yawRate * z, forward = c.u - c.yawRate * b;
         const long = forward * cs + across * sn, lat = across * cs - forward * sn;
-        const fz = max(420, mass * ((front ? rearDist : frontDist) * 9.81 + (front ? -1 : 1) * 0.52 * c.az) / driveWB * 0.5 - w2.side * mass * 0.52 * c.ax / (front ? 2.77 : 3.18));
-        const mu = (0.452 + 0.020 * rut + 0.014 * sin(ws * 0.131) + 7e-3 * sin(ws * 0.333 + off) - 0.150 * loose) * (front ? 1 : 1.034);
+        const fz = max(420, mass * ((front ? rearDist : frontDist) * 9.81 + (front ? -1 : 1) * 0.52 * c.az) / driveWB * 0.5 - w2.side * mass * 0.52 * c.ax / (front ? 2.77 : 3.18)) + (front ? 0.48 : 0.62) * spd * spd;
+        const mu = (1.65 + 0.02 * rut - 0.85 * loose) * (front ? 1 : 1.02);
         const bite = pull * (1 - 0.85 * deep);
         const cap = fz * mu * (front ? 1 + 0.031 * set + 0.035 * offGas + 0.18 * c.exitGrip : 1 + 0.034 * offGas + 0.31 * c.exitGrip + 0.32 * recoveryLoad + 0.18 * c.catchHold) * (1 + (front ? 0.17 : 0.21) * bite);
         const longitudinal = front ? cap : cap * (1 + 0.22 * bite);
         const angle = Math.atan2(lat, max(3.7, abs(long)));
         const hand = front ? 0 : c.hand;
         const direction = Math.tanh(long * 2.7);
-        const brakeDemand = c.brake * (front ? 0.32 : 0.18) * mass * 7.7;
+        const brakeDemand = c.brake * (front ? 0.32 : 0.18) * mass * 24;
         const engineDrag = front || neutral || opposing ? 0 : (1 - c.gas) * (min(295, abs(long) * 14) + 106 * coasting);
         const diff = front ? 0 : driveClamp((rearSpin - w2.rolling) * 52, -340, 340);
         const share = 0.5 - driveClamp(0.024 * c.ax, -0.14, 0.14) * w2.side * c.exitDrive;
@@ -82751,12 +82774,12 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
         const brakeLimit = front ? 0.93 : 0.93 - 0.34 * slideBrake;
         const driveForce = driveClamp(ask, -brakeLimit * longitudinal, (0.93 - slideReserve) * longitudinal);
         const balance = sqrt(max(0.01, 1 - (driveForce / longitudinal) ** 2));
-        const flex = Math.tanh(angle * (front ? 14 * (1 + 0.066 * set + 0.048 * offGas) : 15.5 * (1 + 0.05 * offGas))) * (1 - 0.15 * smoothEdge(0.135, 0.51, abs(angle)));
+        const flex = Math.tanh(angle * (front ? 27 * (1 + 0.066 * set + 0.048 * offGas) : 31 * (1 + 0.05 * offGas))) * (1 - 0.15 * smoothEdge(0.135, 0.51, abs(angle)));
         const resisting = front ? smoothEdge(0, 0.15, angle * slideSide) : 0;
         const lateral = -cap * balance * flex * (front ? 1 - 0.56 * recoveryLoad * resisting : 1 - 0.085 * pickup);
         const lock = -0.78 * cap / max(1.7, Math.hypot(lat, long));
         const fx2 = mix(driveForce, lock * long, hand), fy = mix(lateral, lock * lat, hand);
-        const surfaceDrag = (0.018 + 0.050 * loose + (0.028 + 0.082 * smoothEdge(4, 17, spd)) * deep) * fz;
+        const surfaceDrag = (0.008 + 0.09 * loose + (0.03 + 0.10 * smoothEdge(4, 17, spd)) * deep) * fz;
         const drag = surfaceDrag / max(1.8, Math.hypot(long, lat));
         const fl = fx2 * cs - fy * sn - drag * forward, fr = fy * cs + fx2 * sn - drag * across;
         F += fl;
@@ -82809,14 +82832,14 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
         F -= extra * c.u;
         L -= extra * c.v;
       }
-      F -= 0.448 * c.u * abs(c.u);
-      L -= 0.84 * c.v * abs(c.v);
+      F -= 0.30 * c.u * abs(c.u);
+      L -= 2.4 * c.v * abs(c.v);
       if (!c.crashing) {
         const gravity = mass * 9.81 * smoothEdge(0.05, 0.46, spd);
         F -= gravity * sin(c.roadPitch);
         L -= gravity * cos(c.roadPitch) * sin(c.roadRoll);
       }
-      M -= c.yawRate * (470 + 1700 * sat(abs(c.beta) * 2.5) + max(0, 4 - spd) * 375);
+      M -= c.yawRate * (1500 + 2600 * sat(abs(c.beta) * 2.5) + max(0, 4 - spd) * 375);
       const ax = L / mass, az = F / mass, yawAcc = M / 2480;
       const oldYaw = c.yawRate;
       c.yawRate = driveClamp(oldYaw + yawAcc * h2, -3.6, 3.6);
@@ -82875,9 +82898,8 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
       if (neutral) c.gas = engineGas;
       if (c.usedManual && !endless) roundShiftState(c);
       const crossSpeed = c.v - rearDist * c.yawRate;
-      const wetSpray = 0.20 + 0.52 * smoothEdge(5, 30, c.speed);
-      c.sprayL = emitSnow(c, c.plumes[0], crossSpeed, max(wetSpray, c.wheels[0].deep, c.wheels[2].deep), h2);
-      c.sprayR = emitSnow(c, c.plumes[1], crossSpeed, max(wetSpray, c.wheels[1].deep, c.wheels[3].deep), h2);
+      c.sprayL = emitSnow(c, c.plumes[0], crossSpeed, max(c.wheels[0].deep, c.wheels[2].deep), h2);
+      c.sprayR = emitSnow(c, c.plumes[1], crossSpeed, max(c.wheels[1].deep, c.wheels[3].deep), h2);
       const bob = driveClamp(rough, -0.037, 0.045) * 0.53 + 0.93 * rise;
       c.bounce += h2 * ((bob - c.ht) * 174 - 14 * c.bounce);
       c.ht += h2 * c.bounce;
@@ -82895,7 +82917,7 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
       c.seatBack = driveClamp(c.seatBack + c.seatRate * h2, 0, 0.022);
       c.headZ = respond(c.headZ, driveClamp(37e-4 * c.az, -0.036, 0.036), 9, h2);
       headDynamics(c, impulse, hitDirection, hitArm, closing, h2);
-      c.look = respond(c.look, (-0.37 * driveClamp(c.beta, -0.39, 0.39) - 0.11 * c.yawRate) * smoothEdge(2, 10, c.u), 7.8, h2);
+      c.look = respond(c.look, (-0.55 * driveClamp(c.beta, -0.39, 0.39) - 0.16 * c.yawRate) * smoothEdge(2, 10, c.u), 7.8, h2);
       c.roll = c.bodyRoll * 0.74;
       const slipping = abs(c.beta) > 0.102 && c.u > 6 && bank < 0.85;
       c.slide = respond(c.slide, slipping ? 1 : 0, slipping ? 16 : 6, h2);
@@ -87764,9 +87786,9 @@ void main(){
  vec3 rgb=outside*(1.-interior.a)+interior.rgb;
  // Photographic rolloff on direct lights, preserving detail below middle grey.
  rgb=max(vec3(.0),rgb);
- rgb=mix(rgb*.76,rgb,interior.a);
+ rgb*=mix(vec3(1.10,.97,.84),vec3(1.),interior.a);
  rgb=(rgb*(1.73*rgb+.21))/(rgb*(1.87*rgb+.925)+.147);
- rgb*=(1.-.49*rd)*(1.-actionLens*.39*r2*r2);
+ rgb*=(1.-.58*rd)*(1.-actionLens*.39*r2*r2);
  if(rallyFlash>0.){
    float glow=rallyFlash*(.11+.89*smoothstep(.018,.40,dot(screen,screen)));
    rgb*=vec3(1.,1.-.24*glow,1.-.27*glow);
@@ -87887,7 +87909,7 @@ void main(){
   }else{
     // Pick a periodic image of a fixed flake. The camera only chooses
     // which cell to draw. It never advances the flake inside that cell.
-    float fall=2.05+2.25*fract(71.11*z);
+    float fall=.62+.72*fract(71.11*z);
     float phase=11.*y+time*(.79+.44*z);
     bool nearFlake=kind>2.5;
     vec3 cell=nearFlake?vec3(21.,7.,23.):vec3(48.,13.,65.);
@@ -87912,8 +87934,8 @@ void main(){
     float side=abs(dot(q.xz-car.xz,vec2(-aim.z,aim.x)));
     float clear=max(smoothstep(.35,1.08,forward),smoothstep(.93,1.4,side));
     clear=max(clear,1.-smoothstep(-3.9,-2.8,forward));
-    radius=.0034+.0062*fract(z*879.);
-    alpha=.36*smoothstep(.0,.6,q.y-ground)*(1.-smoothstep(27.,48.,length(q-car)))*clear;
+    radius=.009+.018*fract(z*879.);
+    alpha=0.;
     alpha*=1.-smoothstep(10.,16.,q.z-car.z);
     if(nearFlake) {
       radius*=.81;
@@ -87923,7 +87945,7 @@ void main(){
     }
   }
   vec3 ray=q-car;float head=max(0.,dot(normalize(ray),aim));
-  illumination=vec3(.74,.86,1.06)*(.17*pow(head,6.)+.83*lampPair(ray))*min(1.2,218./max(.1,dot(ray,ray)));
+  illumination=vec3(.95,.83,.68)*(.19*pow(head,6.)+.81*lampPair(ray))*min(1.2,218./max(.1,dot(ray,ray)));
   for(int i=0;i<6;i++){
     if(lamps[i].w<0.)continue;
     vec3 l=lamps[i].xyz-q;
@@ -87949,9 +87971,9 @@ void main(){
    vec2 velocityXY=drift.xy+v.xy*drift.z/max(.55,-v.z);
    float rate=length(velocityXY);
    vec2 dir=rate>.001?velocityXY/rate:vec2(1.,0.);
-   float len=min(min(.46,.105*(-v.z)),rate*.019);
+   float len=min(min(.218,.063*(-v.z)),rate*.0117);
    v.xy+=dir*(position.x*(radius+len)-len*.17)+vec2(-dir.y,dir.x)*position.y*radius;
-   alpha*=clamp(radius*3.2/(radius+len),.42,1.)*smoothstep(.55,1.42,-v.z);
+   alpha=0.;
   }else v.xy+=position.xy*radius;
   gl_Position=projectionMatrix*v;
   if(alpha<.001)gl_Position=vec4(3.,3.,1.,1.);
@@ -88921,16 +88943,16 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
     function cameraPose(st) {
       const motion = smoothEdge(0.2, 14, st.speed), distance = st.s;
       const lean = driverCamera.lean * st.headLean, hit = driverCamera.shake;
-      const rough = motion * (85e-5 * sin(1.74 * distance) + 145e-5 * sin(distance * 0.81) + 32e-4 * sin(distance * 0.46) + 0.085 * st.rough);
+      const rough = motion * (85e-5 * sin(1.74 * distance) + 145e-5 * sin(distance * 0.81) + 32e-4 * sin(distance * 0.46) + 0.085 * st.rough + 0.0016 * smoothEdge(25, 80, st.speed) * sin(distance * 2.7));
       cam.position.set(
-        driverCamera.x * 0.01 + st.headX + 2e-3 * motion * sin(distance * 0.243) + 0.10 * lean + hit * st.strikeSide,
-        0.86 + driverCamera.y * 0.01 + rough - 0.055 * lean * lean + hit * st.strikeUp,
-        -0.24 - driverCamera.forward * 0.01 + st.headZ + st.seatBack - 0.012 * abs(st.look) + hit * 0.26 * st.strikePitch
+        driverCamera.x * 0.01 + st.headX + 2e-3 * motion * sin(distance * 0.243) + 0.16 * lean + hit * st.strikeSide,
+        0.80 + driverCamera.y * 0.01 + rough - 0.055 * lean * lean + hit * st.strikeUp,
+        -0.17 - driverCamera.forward * 0.01 + st.headZ + st.seatBack - 0.012 * abs(st.look) + hit * 0.26 * st.strikePitch
       );
       cam.rotation.set(
-        -0.14 + driverCamera.pitch * PI / 180 + lookUp + rough * 0.94 + 0.22 * st.bodyPitch - 0.24 * st.roadPitch + hit * st.strikePitch,
+        -0.09 + driverCamera.pitch * PI / 180 + lookUp + rough * 0.94 + 0.22 * st.bodyPitch - 0.24 * st.roadPitch + hit * st.strikePitch,
         st.look + userYaw + hit * st.hitHeading,
-        -0.24 * st.bodyRoll - 0.32 * st.roadRoll + rough * 0.61 + userRoll - 0.4 * lean + hit * st.strikeRoll,
+        -0.24 * st.bodyRoll - 0.32 * st.roadRoll + rough * 0.61 + userRoll - 0.6 * lean + hit * st.strikeRoll,
         "YXZ"
       );
       if (st.titleShot) {
@@ -89006,7 +89028,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
       const sky = 0.45 + 0.21 * cos(0.031 * s - 0.46) + 0.12 * sin(0.069 * s);
       lightUniforms.skyGlow.value = sky;
       lightUniforms.clearing.value = smoothEdge(1, 23, (gladeWidth(s, -1) + gladeWidth(s, 1)) * 0.5);
-      world.background = skyBase.setRGB(0.020 + 0.052 * sky, 0.030 + 0.070 * sky, 0.052 + 0.098 * sky);
+      world.background = skyBase.setRGB(0.42 + 0.18 * sky, 0.30 + 0.13 * sky, 0.30 + 0.10 * sky);
       updRoad.ensure?.(s);
       updForest(t, s);
     }

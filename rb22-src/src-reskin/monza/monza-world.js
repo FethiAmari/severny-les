@@ -1,4 +1,4 @@
-// Monza night-rain dressing + lap HUD for the winter engine (minus-34.html).
+// Monza golden-hour dressing + lap HUD for the winter engine (minus-34.html).
 // Injected as a classic script. Exposes:
 //   window.__monzaHud.create()/flash(...)   - lap overlay + wrap fade
 //   window.__monzaDress(env)                - procedural scenery builder
@@ -26,7 +26,7 @@
       "body.clean #monzaHud{display:none!important}" +
       "#monzaHud .mz-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:12px;letter-spacing:.08em}" +
       "#monzaHud .mz-lap{font-weight:700;font-size:13px;color:#fff}" +
-      "#monzaHud .mz-wet{font-size:9px;color:#8fb8e6;letter-spacing:.12em}" +
+      "#monzaHud .mz-wet{font-size:9px;color:#ffcf9e;letter-spacing:.12em}" +
       "#monzaHud .mz-cur{display:block;font-size:27px;font-weight:600;line-height:1.12;margin-top:4px;letter-spacing:.01em;font-variant-numeric:tabular-nums}" +
       "#monzaHud .mz-sub{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:10px;color:#aeb6c2;letter-spacing:.06em}" +
       "#monzaHud .mz-sub b{color:#f4f5f7;font-weight:600;margin-left:4px}" +
@@ -44,7 +44,7 @@
     const wrap = document.createElement("div");
     wrap.id = "monzaHud";
     wrap.innerHTML =
-      '<div class="mz-top"><span class="mz-lap" id="mzLap">LAP 1 / 3</span><span class="mz-wet">MONZA \xB7 NIGHT RAIN</span></div>' +
+      '<div class="mz-top"><span class="mz-lap" id="mzLap">LAP 1 / 3</span><span class="mz-wet">MONZA \xB7 GOLDEN HOUR</span></div>' +
       '<span class="mz-cur" id="mzCur">0:00.000</span>' +
       '<div class="mz-sub"><span>LAST<b id="mzLast">\u2014</b></span><span>BEST<b id="mzBest">\u2014</b></span><span>TOTAL<b id="mzTotal">\u2014</b></span></div>' +
       '<div class="mz-bar"><i id="mzBar"></i></div>';
@@ -106,6 +106,8 @@
     }
   };
   window.__monzaHud = hudApi;
+  // Golden hour cockpit: dark silhouette, warm rim, bright wheel LCD/LEDs.
+  window.__rb22Tune = { hemiIntensity: 0.22, fillIntensity: 0.25, rimIntensity: 0.9, rimColor: 0xffb066, rimPos: [-2.4, 1.2, -2.6], lcdEmissive: 2.6, ledEmissive: 4.2 };
 
   // ------------------------------------------------------------------ scenery
   window.__monzaDress = function (env) {
@@ -115,7 +117,7 @@
     const ramp01 = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
     const hash = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
     const edgeAt = (s, side) => roadSurface(s, side < 0 ? -0.01 : 0.01).edge;
-    // Exact terrain height from the road grid (includes wet grass shoulder, rolling parkland and the cross-slope bank).
+    // Exact terrain height from the road grid (includes dry grass shoulder, rolling parkland and the cross-slope bank).
     function baseY(s, off) {
       const x = Math.max(-64.9, Math.min(64.9, off));
       return roadSurface(s, x).worldHeight + 0.004;
@@ -429,7 +431,7 @@
         const dxi = (i - 2) * 0.66;
         addGeo(s, "emis", unitBox,
           matrixAt(px + alongX * dxi + towardX * 0.30, py, pz + alongZ * dxi + towardZ * 0.30, yaw, 0.52, 0.32, 0.42),
-          [4.4, 4.0, 3.1]);
+          [0.55, 0.42, 0.28]);
       }
       exclude(s - 2, s + 2, side, offAbs - 1.6, offAbs + 1.6);
     }
@@ -441,8 +443,8 @@
       const trunkH = h * 0.34;
       cyl(s, off, 0, 0.36, trunkH, 0.36, [0.075, 0.060, 0.045]);
       const tint = 0.72 + 0.56 * g2;
-      const leaf = [0.026 * tint, 0.058 * tint, 0.024 * tint];
-      const leaf2 = [0.033 * tint, 0.070 * tint, 0.028 * tint];
+      const leaf = [0.055 * tint, 0.110 * tint, 0.040 * tint];
+      const leaf2 = [0.070 * tint, 0.130 * tint, 0.045 * tint];
       const w = h * (0.17 + 0.05 * g);
       cone(s, off + (g - 0.5) * 0.4, h * 0.16, w, h * 0.56, w, leaf);
       cone(s, off + (g2 - 0.5) * 0.5, h * 0.36, w * 0.88, h * 0.50, w * 0.88, leaf2);
@@ -615,7 +617,7 @@
         if (s > 2566 && s < 2788) continue;                         // Ascari gravel
         const g = side < 0 ? r.gl : r.gr;
         if (g > 0.25) continue;
-        armcoRun(side, s, Math.min(s + 6, env.worldEnd - 40), 2.05);
+        armcoRun(side, s, Math.min(s + 6, env.worldEnd - 40), 1.55);
       }
     }
 
@@ -657,7 +659,7 @@ void main(){
 varying vec3 vP, vN, vC;
 void main(){
   vec3 n = normalize(vN);
-  vec3 lit = vC * (vec3(0.030, 0.040, 0.062) + winterLight(vP, n));
+  vec3 lit = vC * (vec3(0.14, 0.10, 0.06) + winterLight(vP, n));
   gl_FragColor = vec4(winterFog(lit, vP), 1.0);
   #include <colorspace_fragment>
 }`;
@@ -695,14 +697,14 @@ void main(){
   vec4 t = texture2D(fenceMap, vUv);
   if (t.a < 0.30) discard;
   vec3 n = normalize(vN);
-  vec3 lit = t.rgb * (0.045 + 0.85 * winterLight(vP, n));
+  vec3 lit = t.rgb * (0.20 + 0.85 * winterLight(vP, n));
   gl_FragColor = vec4(winterFog(lit, vP), 1.0);
   #include <colorspace_fragment>
 }`;
     const matLit = new T.ShaderMaterial({ uniforms: { ...lightUniforms }, vertexShader: LIT_VERT, fragmentShader: LIT_FRAG });
-    matLit.name = "Monza structures, wet concrete and garlands";
+    matLit.name = "Monza structures and garlands";
     const matEmis = new T.ShaderMaterial({ uniforms: { ...lightUniforms }, vertexShader: LIT_VERT, fragmentShader: EMIS_FRAG });
-    matEmis.name = "Monza floodlights and lit windows";
+    matEmis.name = "Monza lit windows and beacons";
     const matFence = new T.ShaderMaterial({ uniforms: { ...lightUniforms, fenceMap: { value: fenceTexture() } }, vertexShader: FENCE_VERT, fragmentShader: FENCE_FRAG, side: T.DoubleSide });
     matFence.name = "Monza catch fencing";
     const signMats = new Map();

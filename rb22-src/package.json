@@ -9,7 +9,8 @@
     "build": "node tools/build-reskin.mjs",
     "build:monza": "node tools/build-monza.mjs",
     "bundle:gltf": "node tools/build-gltf-bundle.mjs",
-    "test:visual": "node tools/reskin-drive.mjs"
+    "test:visual": "node tools/reskin-drive.mjs",
+    "test:steer": "node tools/steer-angle-test.mjs"
   },
   "dependencies": {
     "three": "^0.187.0"

@@ -1,4 +1,4 @@
-// Build ../monza.html: Monza night-rain reskin of the original winter game
+// Build ../monza.html: Monza golden-hour reskin of the original winter game
 // (../minus-34.html), on top of the RB22 reskin. Original files are never modified.
 // Usage: node tools/build-monza.mjs
 import fs from "node:fs";

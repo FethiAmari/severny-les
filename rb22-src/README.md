@@ -1,4 +1,4 @@
-# RB22 cockpit reskin & Monza night-rain sprint for −34° (source & build)
+# RB22 cockpit reskin & Monza golden-hour sprint for −34° (source & build)
 
 Fan-made, unofficial reskins of **severny-les**. The build output
 `../rb22.html` is the original game (`../minus-34.html`) with a Red Bull RB22
@@ -9,7 +9,7 @@ visual only.
 
 A second output, `../monza.html`, reuses the same winter engine and RB22
 cockpit for a 3-lap, 5.79 km Monza-style circuit at night in the rain (see
-[Monza night-rain sprint](#monza-night-rain-sprint-monzahtml) below).
+[Monza golden-hour sprint](#monza-golden-hour-sprint-monzahtml) below).
 
 ## Model credit / license
 
@@ -55,7 +55,7 @@ files in `assets/`:
 
 The build asserts every patch matches exactly once and fails loudly otherwise.
 
-## Monza night-rain sprint (`../monza.html`)
+## Monza golden-hour sprint (`../monza.html`)
 
 ```powershell
 npm run build:monza   # node tools/build-monza.mjs -> ../monza.html
@@ -72,19 +72,23 @@ procedural 3-lap, 5.79 km Monza-style circuit:
   `z = -s`). It is a corridor-space approximation built by this fork, not
   survey or GPS data. The layout is closed by wrapping the car and its tracker
   samples back to the start of the corridor at the finish line.
-* **Night rain** (`src-reskin/monza/monza-patches.mjs`): wet road shader with
-  puddles and reflections, rain streaks, wet spray, storm-blue sky and fog,
-  darker wet trees, and wet-road physics (lower grip, more drag and longer
-  braking). Snow, wire poles and finish flags of the winter sprint are disabled
-  on this route.
+* **Golden hour + F1 driving** (`src-reskin/monza/monza-patches.mjs`): dry
+  road shader (no puddles/rain/spray), low warm sun + hemisphere ambient in
+  the world lighting, warm sky/fog, sunlit trees, driver-eye camera (lower,
+  closer, more look-into-bend/roll, speed vibration, warm grade/vignette,
+  fringe/edge-blur defaults), and F1 slick physics: mu ~1.65, downforce
+  wheel load growing with speed^2, stiffer tyres, stronger yaw damping,
+  faster speed-sensitive steering, much stronger brakes (tyre-capped) and
+  an 8-speed box toward 320 km/h. Snow, wire poles and finish flags of the
+  winter sprint are disabled on this route.
 * **Dressing + HUD** (`src-reskin/monza/monza-world.js`): procedural red/white
   kerbs, gravel traps, grass verges, Armco, tyre barriers, catch fencing,
   grandstands, pit wall/buildings, distance boards, marshal posts, a bridge,
-  Lombardy poplars and floodlights, plus the lap/time HUD and lap-wrap flash.
+  Lombardy poplars and (daylight-off) floodlight masts, plus the lap/time HUD and lap-wrap flash.
   All signage is neutral/fictional — no official logos or sponsor marks are
   used.
 * **Flow**: the original menu is kept with `#fireSprint` hidden and the winter
-  sprint entry relabelled **Monza · Night Rain** (5.793 km). Hold **W** to
+  sprint entry relabelled **Monza · Golden Hour** (5.793 km). Hold **W** to
   start; after 3 laps the normal finish screen shows the total time and stores
   the local best under `sever5793.time.*`. Online ranking and sprint guide /
   split overlays are disabled for this route.

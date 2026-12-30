@@ -41,8 +41,13 @@
     rimColor: 0x8aa4d8, rimIntensity: 0.30, rimPos: [-2.4, 1.6, -2.6],
     lampTarget: [0, 0.58, -0.95], shadowExtent: 2.55, shadowExtentY: 2.0,
     exposureScale: 1.3,
-    // steering wheel
-    steerGain: -0.105, steerMax: 1.9,
+    // steering wheel: st.angle is the original game's hand/grip angle (cruise
+    // target up to +/-2.24 rad), and the sedan rim turns by rimFromGrip(angle)
+    // (~1 rad in a normal corner, ~1.68 rad at full cruise lock). The old
+    // -0.105 gain turned the RB22 wheel only ~3-13 degrees, which read as a
+    // static model. Use the same grip curve, sign-flipped for the RB22 pivot
+    // axis, capped at an F1-style lock instead of the sedan's parking turns.
+    steerGain: -1, steerMax: 2.7,
     // emissives
     lcdEmissive: 2.05, ledEmissive: 3.4, kersEmissive: 2.4,
     // model-space constants (root-local frame: +z = nose, +y = up, metres)
@@ -267,12 +272,22 @@ void main(){
       ledMat: null, kersMat: null, lcdMat: null
     };
 
+    // Same grip-to-rim curve the original sedan wheel uses (rimFromGrip in
+    // minus-34.html), so the RB22 wheel turns as far as the game intends.
+    // directRim states already carry a rim angle, so they skip the curve.
+    function rimAngle(raw, direct) {
+      if (direct) return raw;
+      const p = Math.abs(raw);
+      const upper = 0.025 + Math.min(p, 1.25) + 0.442 * Math.tanh(Math.max(0, p - 1.25) / 0.442);
+      return Math.sign(raw) * (upper - 0.025 + Math.max(0, p - 3.55));
+    }
     function poseSteer(st) {
       const raw = Number.isFinite(st && st.angle) ? st.angle : 0;
-      let a = raw * tune.steerGain;
+      let a = rimAngle(raw, !!(st && st.directRim)) * tune.steerGain;
       if (a > tune.steerMax) a = tune.steerMax;
       else if (a < -tune.steerMax) a = -tune.steerMax;
       state.steer = a;
+      state.steerDeg = Math.round(a * 180 / PI);
       state.raw = raw;
       pivot.quaternion.setFromAxisAngle(steerAxis, a);
     }
@@ -456,7 +471,10 @@ void main(){
       });
 
       // steering wheel parts are re-parented to the pivot
-      for (const n of wheelNames) if (meshes[n]) pivot.attach(meshes[n]);
+      state.wheelParts = [];
+      for (const n of wheelNames) if (meshes[n]) { pivot.attach(meshes[n]); state.wheelParts.push(n); }
+      if (state.wheelParts.length !== wheelNames.length)
+        console.warn("RB22 steering wheel parts missing:", wheelNames.filter((n) => !meshes[n]));
 
       // shift LED strip
       if (meshes.Object_27) {
