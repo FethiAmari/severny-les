@@ -48,6 +48,21 @@
     // static model. Use the same grip curve, sign-flipped for the RB22 pivot
     // axis, capped at an F1-style lock instead of the sedan's parking turns.
     steerGain: -1, steerMax: 2.7,
+    // tyres: the GLB merges all four corners into the sidewall/hub/disc
+    // meshes (Object_11..14) with no spin code, so they looked static.
+    // Axle centres/radius measured from the GLB vertex clusters (model
+    // space, +z = nose): front (+/-0.775, 0.322, 1.701) width ~0.35,
+    // rear (+/-0.736, 0.324, -1.701) width ~0.41, radius 0.354 both.
+    tyreRadius: 0.354,
+    tyreCorners: [
+      { x: 0.775, y: 0.322, z: 1.701, front: true },
+      { x: -0.775, y: 0.322, z: 1.701, front: true },
+      { x: 0.736, y: 0.324, z: -1.701, front: false },
+      { x: -0.736, y: 0.324, z: -1.701, front: false }
+    ],
+    // road-wheel yaw from the same grip angle: far smaller than rim angle,
+    // capped at an F1 hairpin lock (~27 deg)
+    roadSteerGain: 0.16, roadSteerMax: 0.48,
     // emissives
     lcdEmissive: 2.05, ledEmissive: 3.4, kersEmissive: 2.4,
     // model-space constants (root-local frame: +z = nose, +y = up, metres)
@@ -290,6 +305,34 @@ void main(){
       state.steerDeg = Math.round(a * 180 / PI);
       state.raw = raw;
       pivot.quaternion.setFromAxisAngle(steerAxis, a);
+      poseTyres(st, raw);
+    }
+    // Tyre spin integrates actual speed over time: angle += v*dt/r.
+    // dt is clamped so tab-switch/pause gaps and clock resets cannot jump
+    // the wheels; reverse (gear < 0, st.speed is unsigned) spins backwards.
+    function spinStep(angle, speed, dt, radius) {
+      const step = Math.max(0, Math.min(0.1, dt || 0));
+      return angle + (speed || 0) * step / radius;
+    }
+    function poseTyres(st, raw) {
+      if (!state.tyres || !state.tyres.length) return;
+      const now = Number.isFinite(st && st.t) ? st.t : performance.now() / 1000;
+      const dt = state.tyreT === undefined ? 0 : now - state.tyreT;
+      state.tyreT = now;
+      const speed = (Number.isFinite(st && st.speed) ? st.speed : 0) * ((st && st.gear) < 0 ? -1 : 1);
+      state.tyreAngle = spinStep(state.tyreAngle || 0, speed, dt, tune.tyreRadius);
+      // model +z = nose: positive rotation.x rolls the top of the tyre
+      // toward the nose, i.e. forward. Positive raw angle = steering left;
+      // model +x is the car's left (root is rotated PI), and positive
+      // rotation.y turns the wheel nose toward +x, i.e. left.
+      let yaw = raw * tune.roadSteerGain;
+      if (yaw > tune.roadSteerMax) yaw = tune.roadSteerMax;
+      else if (yaw < -tune.roadSteerMax) yaw = -tune.roadSteerMax;
+      state.roadYawDeg = Math.round(yaw * 180 / PI);
+      for (const t of state.tyres) {
+        t.spin.rotation.x = state.tyreAngle;
+        if (t.front) t.yaw.rotation.y = yaw;
+      }
     }
     state.loaded = false;
     state.tune = tune;
@@ -476,6 +519,66 @@ void main(){
       if (state.wheelParts.length !== wheelNames.length)
         console.warn("RB22 steering wheel parts missing:", wheelNames.filter((n) => !meshes[n]));
 
+      // tyres: split the merged sidewall/hub/disc meshes (Object_11..14)
+      // into per-corner groups at the axle centres so they can spin (and
+      // the fronts yaw). Triangles are assigned by centroid quadrant in
+      // model space; the four clusters are disjoint in the GLB, and the
+      // inboard brake-duct/suspension carbon stays static as it should.
+      // Rotating the real geometry also rotates the sidewall lettering,
+      // which is the visible spin cue from the cockpit.
+      state.tyres = tune.tyreCorners.map((c) => {
+        const yaw = new T.Group();
+        yaw.name = "RB22_TyreYaw";
+        yaw.position.set(c.x, c.y, c.z);
+        const spin = new T.Group();
+        spin.name = "RB22_TyreSpin";
+        yaw.add(spin);
+        root.add(yaw);
+        return { yaw, spin, front: c.front, sx: Math.sign(c.x), sz: Math.sign(c.z) };
+      });
+      root.updateMatrixWorld(true);
+      const toRoot = new T.Matrix4(), rootInv = new T.Matrix4().copy(root.matrixWorld).invert();
+      const v3 = new T.Vector3();
+      let tyreTris = 0;
+      for (const n of ["Object_11", "Object_12", "Object_13", "Object_14"]) {
+        const mesh = meshes[n];
+        if (!mesh || !mesh.geometry.index) {
+          console.warn("RB22 tyre mesh missing/unindexed:", n);
+          continue;
+        }
+        const geo = mesh.geometry, pos = geo.attributes.position, idx = geo.index.array;
+        toRoot.multiplyMatrices(rootInv, mesh.matrixWorld);
+        const buckets = state.tyres.map(() => []);
+        for (let i = 0; i < idx.length; i += 3) {
+          let cx = 0, cz = 0;
+          for (let k = 0; k < 3; k++) {
+            v3.fromBufferAttribute(pos, idx[i + k]).applyMatrix4(toRoot);
+            cx += v3.x; cz += v3.z;
+          }
+          const t = state.tyres.findIndex((c) => Math.sign(cx) === c.sx && Math.sign(cz) === c.sz);
+          if (t >= 0) buckets[t].push(idx[i], idx[i + 1], idx[i + 2]);
+        }
+        buckets.forEach((bucket, t) => {
+          if (!bucket.length) return;
+          tyreTris += bucket.length / 3;
+          const sub = geo.clone();
+          sub.setIndex(bucket);
+          sub.computeBoundingSphere();
+          const part = new T.Mesh(sub, mesh.material);
+          part.name = n + "_tyre" + t;
+          part.castShadow = mesh.castShadow;
+          part.receiveShadow = mesh.receiveShadow;
+          part.position.copy(mesh.position);
+          part.quaternion.copy(mesh.quaternion);
+          part.scale.copy(mesh.scale);
+          mesh.parent.add(part);
+          state.tyres[t].spin.attach(part);
+        });
+        mesh.parent.remove(mesh);
+      }
+      state.tyreTris = tyreTris;
+      if (!tyreTris) console.warn("RB22 tyres: no triangles split, wheels will not spin");
+
       // shift LED strip
       if (meshes.Object_27) {
         const m = meshes.Object_27.material.clone();
@@ -555,7 +658,7 @@ void main(){
 
       state.loaded = true;
       state.loadMs = Math.round(performance.now());
-      updateCar2.movingParts = [pivot];
+      updateCar2.movingParts = [pivot, ...state.tyres.map((t) => t.spin)];
       globalThis.__rb22Rig = state;
       // prime the display with the current state on the next frame
       state.lcdKey = "";
