@@ -471,15 +471,22 @@ export function applyMonza(htmlInput, { log = true } = {}) {
     "          n=normalize(n+vec3(0.,max(.0,base.g-.27)*.62,0.));\n");
 
   // ------------------------------------------------------------------ (g2) driver-eye camera + grade
+  // Reference driver-eye framing (landscape): eye low and back behind the
+  // halo, pitched down. With phone seat defaults (forward 10 cm, pitch
+  // +6.5 deg, focal 14 mm) this puts the eye at model (0, 0.76, -0.08)
+  // pitched -5.3 deg: halo side ~32% frame height, wheel top ~52%, tyre
+  // tops ~48% at x 37/63%, mirrors ~23/77% (16:9, vfov 87/hfov 119 deg).
+  // Saved seat settings (sever600.camera.*) still offset from this base;
+  // Seat tab reset restores the reference framing.
   replaceOnce("camera eye",
     "        0.86 + driverCamera.y * 0.01 + rough - 0.055 * lean * lean + hit * st.strikeUp,\n        -0.24 - driverCamera.forward * 0.01",
-    "        0.80 + driverCamera.y * 0.01 + rough - 0.055 * lean * lean + hit * st.strikeUp,\n        -0.17 - driverCamera.forward * 0.01");
+    "        0.76 + driverCamera.y * 0.01 + rough - 0.055 * lean * lean + hit * st.strikeUp,\n        0.18 - driverCamera.forward * 0.01");
   replaceOnce("camera lean/roll",
     "        driverCamera.x * 0.01 + st.headX + 2e-3 * motion * sin(distance * 0.243) + 0.10 * lean + hit * st.strikeSide,\n",
     "        driverCamera.x * 0.01 + st.headX + 2e-3 * motion * sin(distance * 0.243) + 0.16 * lean + hit * st.strikeSide,\n");
   replaceOnce("camera pitch/roll",
     "        -0.14 + driverCamera.pitch * PI / 180 + lookUp + rough * 0.94 + 0.22 * st.bodyPitch - 0.24 * st.roadPitch + hit * st.strikePitch,\n        st.look + userYaw + hit * st.hitHeading,\n        -0.24 * st.bodyRoll - 0.32 * st.roadRoll + rough * 0.61 + userRoll - 0.4 * lean + hit * st.strikeRoll,\n",
-    "        -0.09 + driverCamera.pitch * PI / 180 + lookUp + rough * 0.94 + 0.22 * st.bodyPitch - 0.24 * st.roadPitch + hit * st.strikePitch,\n        st.look + userYaw + hit * st.hitHeading,\n        -0.24 * st.bodyRoll - 0.32 * st.roadRoll + rough * 0.61 + userRoll - 0.6 * lean + hit * st.strikeRoll,\n");
+    "        -0.20 + driverCamera.pitch * PI / 180 + lookUp + rough * 0.94 + 0.22 * st.bodyPitch - 0.24 * st.roadPitch + hit * st.strikePitch,\n        st.look + userYaw + hit * st.hitHeading,\n        -0.24 * st.bodyRoll - 0.32 * st.roadRoll + rough * 0.61 + userRoll - 0.6 * lean + hit * st.strikeRoll,\n");
   replaceWinter("look into bend",
     "      c.look = respond(c.look, (-0.37 * driveClamp(c.beta, -0.39, 0.39) - 0.11 * c.yawRate) * smoothEdge(2, 10, c.u), 7.8, h2);\n",
     "      c.look = respond(c.look, (-0.55 * driveClamp(c.beta, -0.39, 0.39) - 0.16 * c.yawRate) * smoothEdge(2, 10, c.u), 7.8, h2);\n");

@@ -65,6 +65,11 @@
     // road-wheel yaw from the same grip angle: far smaller than rim angle,
     // capped at an F1 hairpin lock (~27 deg)
     roadSteerGain: 0.16, roadSteerMax: 0.48,
+    // rendered spin-rate cap (rad/s): true rate at 250 km/h is ~196 rad/s
+    // (31 rev/s), which strobes/back-spins at 30-60 fps. Capping the
+    // rendered rate and fading in a blur tread/ring at speed reads as
+    // smooth motion blur like a real camera; below ~33 km/h it is exact.
+    tyreSpinMax: 26,
     // emissives
     lcdEmissive: 2.05, ledEmissive: 3.4, kersEmissive: 2.4,
     // model-space constants (root-local frame: +z = nose, +y = up, metres)
@@ -312,9 +317,11 @@ void main(){
     // Tyre spin integrates actual speed over time: angle += v*dt/r.
     // dt is clamped so tab-switch/pause gaps and clock resets cannot jump
     // the wheels; reverse (gear < 0, st.speed is unsigned) spins backwards.
-    function spinStep(angle, speed, dt, radius) {
+    function spinStep(angle, speed, dt, radius, maxRate) {
       const step = Math.max(0, Math.min(0.1, dt || 0));
-      return angle + (speed || 0) * step / radius;
+      let rate = (speed || 0) / radius;
+      if (maxRate > 0) rate = Math.max(-maxRate, Math.min(maxRate, rate));
+      return angle + rate * step;
     }
     function poseTyres(st, raw) {
       if (!state.tyres || !state.tyres.length) return;
@@ -322,7 +329,13 @@ void main(){
       const dt = state.tyreT === undefined ? 0 : now - state.tyreT;
       state.tyreT = now;
       const speed = (Number.isFinite(st && st.speed) ? st.speed : 0) * ((st && st.gear) < 0 ? -1 : 1);
-      state.tyreAngle = spinStep(state.tyreAngle || 0, speed, dt, tune.tyreRadius);
+      state.tyreAngle = spinStep(state.tyreAngle || 0, speed, dt, tune.tyreRadius, tune.tyreSpinMax);
+      // blur tread/ring fade in with speed so lettering strobe is covered
+      if (state.tyreBlur) {
+        const b = Math.max(0, Math.min(1, (Math.abs(speed) - 14) / 30));
+        state.tyreBlur.tread.opacity = 0.42 * b;
+        state.tyreBlur.ring.opacity = 0.6 * b;
+      }
       // model +z = nose: positive rotation.x rolls the top of the tyre
       // toward the nose, i.e. forward. Positive raw angle = steering left;
       // model +x is the car's left (root is rotated PI), and positive
@@ -521,6 +534,53 @@ void main(){
       if (state.wheelParts.length !== wheelNames.length)
         console.warn("RB22 steering wheel parts missing:", wheelNames.filter((n) => !meshes[n]));
 
+      // Procedural gloved hands (the GLB has no driver). Parented to the
+      // steering pivot so they rotate with the wheel, gripping at 9 and 3
+      // o'clock: wheel Object_16 spans x +/-0.134, height 0.491..0.665
+      // around pivot [0, 0.578, 0.723], face tilted by the steer axis.
+      // Dark glove/suit silhouette with red accent, no external assets.
+      {
+        const glove = new T.MeshStandardMaterial({ color: 0x14161f, roughness: 0.85, metalness: 0.0 });
+        const suit = new T.MeshStandardMaterial({ color: 0x10131d, roughness: 0.92, metalness: 0.0 });
+        const accent = new T.MeshStandardMaterial({ color: 0xc8102e, roughness: 0.6, metalness: 0.0 });
+        const capsule = (a, b, r, mat) => {
+          const va = new T.Vector3(...a), vb = new T.Vector3(...b);
+          const dir = vb.clone().sub(va), len = dir.length();
+          const m = new T.Mesh(new T.CapsuleGeometry(r, Math.max(0.001, len - 2 * r), 4, 10), mat);
+          m.position.copy(va).add(vb).multiplyScalar(0.5);
+          m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), dir.normalize());
+          m.receiveShadow = true;
+          return m;
+        };
+        state.hands = [];
+        for (const side of [1, -1]) {
+          const hand = new T.Group();
+          hand.name = side > 0 ? "RB22_HandL" : "RB22_HandR";
+          const palm = new T.Mesh(new T.SphereGeometry(1, 20, 14), glove);
+          palm.scale.set(0.040, 0.054, 0.027);
+          palm.position.set(side * 0.132, -0.005, -0.030);
+          palm.rotation.x = -0.53;
+          palm.receiveShadow = true;
+          hand.add(palm);
+          // four fingers wrapping over the front of the grip
+          for (let i = 0; i < 4; i++) {
+            const y = -0.036 + i * 0.024;
+            hand.add(capsule([side * 0.110, y, 0.020], [side * 0.150, y - 0.005, -0.014], 0.0105, glove));
+          }
+          // thumb on the inner face, knuckle accent, forearm to the tub
+          hand.add(capsule([side * 0.104, -0.048, -0.036], [side * 0.128, -0.014, 0.006], 0.012, glove));
+          const knuckle = new T.Mesh(new T.SphereGeometry(1, 14, 10), accent);
+          knuckle.scale.set(0.030, 0.014, 0.012);
+          knuckle.position.set(side * 0.138, 0.048, -0.022);
+          knuckle.rotation.x = -0.53;
+          hand.add(knuckle);
+          hand.add(capsule([side * 0.142, -0.042, -0.052], [side * 0.205, -0.230, -0.350], 0.043, suit));
+          hand.add(capsule([side * 0.178, -0.060, -0.070], [side * 0.238, -0.235, -0.345], 0.011, accent));
+          pivot.add(hand);
+          state.hands.push(hand);
+        }
+      }
+
       // tyres: split the merged sidewall/hub/disc meshes (Object_11..14)
       // into per-corner groups at the axle centres so they can spin (and
       // the fronts yaw). Triangles are assigned by centroid quadrant in
@@ -580,6 +640,36 @@ void main(){
       }
       state.tyreTris = tyreTris;
       if (!tyreTris) console.warn("RB22 tyres: no triangles split, wheels will not spin");
+
+      // Speed blur overlays (opacity driven in poseTyres): a translucent
+      // tread band + red sidewall ring on the yaw group (not spinning), so
+      // at speed the tyre reads as smooth blur instead of strobing letters.
+      {
+        const treadMat = new T.MeshBasicMaterial({
+          color: 0x0a0a0c, transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide
+        });
+        const ringMat = new T.MeshBasicMaterial({
+          color: 0xc8102e, transparent: true, opacity: 0, depthWrite: false
+        });
+        state.tyreBlur = { tread: treadMat, ring: ringMat };
+        state.tyres.forEach((t, i) => {
+          const width = t.front ? 0.35 : 0.41;
+          const tread = new T.Mesh(
+            new T.CylinderGeometry(tune.tyreRadius + 0.002, tune.tyreRadius + 0.002, width, 40, 1, true),
+            treadMat
+          );
+          tread.name = "RB22_TyreBlur" + i;
+          tread.rotation.z = PI / 2;
+          tread.renderOrder = 3;
+          t.yaw.add(tread);
+          const ring = new T.Mesh(new T.TorusGeometry(0.265, 0.016, 8, 44), ringMat);
+          ring.name = "RB22_TyreRing" + i;
+          ring.rotation.y = PI / 2;
+          ring.position.x = t.sx * (width / 2 + 0.002);
+          ring.renderOrder = 3;
+          t.yaw.add(ring);
+        });
+      }
 
       // shift LED strip
       if (meshes.Object_27) {
