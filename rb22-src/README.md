@@ -1,91 +1,153 @@
-# RB22 · Northern Forest Ring (source)
+# RB22 cockpit reskin & Monza night-rain sprint for −34° (source & build)
 
-Fan-made, unofficial add-on mode for **severny-les**: a speculative 2026-regulation
-Red Bull-style F1 car on a snowy night circuit. Everything (car mesh, circuit,
-scenery, livery, engine sound) is generated procedurally in code — no licensed 3D
-models, textures or liveries are used.
+Fan-made, unofficial reskins of **severny-les**. The build output
+`../rb22.html` is the original game (`../minus-34.html`) with a Red Bull RB22
+F1 car injected into the cockpit of the winter engine. The original files
+(`minus-34.html`, `index.html`, `minus-34` assets) are not modified, and the
+world, physics, HUD, menus and leaderboard rules are unchanged — the car is
+visual only.
 
-The build output is the single self-contained file **`../rb22.html`** (three.js and
-the game code are inlined, so it opens by double-click on `file://` with no server
-and no internet connection). The original game files (`minus-34.html`, `index.html`,
-`wheel-beta.html`) are not modified.
+A second output, `../monza.html`, reuses the same winter engine and RB22
+cockpit for a 3-lap, 5.79 km Monza-style circuit at night in the rain (see
+[Monza night-rain sprint](#monza-night-rain-sprint-monzahtml) below).
 
-## Play
+## Model credit / license
 
-Open `rb22.html` in a recent desktop or mobile browser (WebGL2).
+The 3D model is **"2026 Redbull RB22"** by **Dave Love SketchFab**
+(<https://sketchfab.com/3d-models/2026-redbull-rb22-0a3d24a58e0549d591a5a48c22eec383>),
+licensed under **CC-BY-4.0** (<https://creativecommons.org/licenses/by/4.0/>).
+The full notice is in [`assets/license.txt`](assets/license.txt); the same
+credit is shown on the game's title screen.
 
-| Action | Keyboard | Gamepad | Touch |
-| --- | --- | --- | --- |
-| Throttle | `W` / `↑` | RT or A | GAS |
-| Brake / reverse (hold at standstill) | `S` / `↓` | LT | BRAKE |
-| Steer | `A` `D` / `←` `→` | Left stick | ◀ ▶ |
-| Shift up / down (manual gearbox) | `E` / `Q` | RB / LB | SHIFT (tap / long-press) |
-| Camera (cockpit · T-cam · chase) | `C` | Y | CAM |
-| Reset to track (invalidates the lap) | `R` | B | RST |
-| Pause | `P` / `Esc` | Start | – |
-| Toggle gearbox mode | `M` | X | – |
-| Mute | `U` | – | – |
-| Show/hide control hints | `H` | – | – |
-
-* Five red start lights, then lights out — the lap timer starts at the line.
-* The snow strip beyond the kerbs has very little grip and strong drag; the
-  barriers are solid.
-* Active aero opens on full throttle on straights above ~165 km/h and closes on
-  braking or steering; it shows on the dash, the wheel display and the rear wing.
-* Best lap is stored in `localStorage` on this device only (unranked / local —
-  nothing is sent anywhere).
+Changes made to the model: packed into a single GLB with recompressed textures
+(`tools/make_glb.py`); in the game its materials are tuned for the game's night
+lighting (environment reflections, softened chrome, dark mirror glass/rear-view
+glass), the steering wheel rotates with the steering input, and the LCD / shift
+LEDs / ERS strip are driven by the live car state.
 
 ## Build
 
 ```powershell
 cd rb22-src
 npm install
-npm run build        # -> ../rb22.html
+npm run build        # -> ../rb22.html (reads ../minus-34.html)
 ```
 
-Other scripts:
+Requirements: Node 18+, `../minus-34.html` next to this folder, and the two
+files in `assets/`:
+
+| File | Purpose |
+| --- | --- |
+| `assets/rb22.glb` | RB22 model, textures embedded (~18 MB). Ready to use. |
+| `assets/gltf-loader.bundle.js` | three.js `GLTFLoader` bundled against the game's own three namespace. Regenerate with `node tools/build-gltf-bundle.mjs` (needs `three`). |
+
+`npm run build` runs `tools/build-reskin.mjs`, which:
+
+1. inserts the GLTF loader bundle, `src-reskin/rb22-reskin.js`, and the GLB
+   (base64, `#rb22glb`) before the game's main script;
+2. applies a small set of text patches **only inside `mountWinter`**:
+   * `buildInterior()` returns the RB22 rig built by `__rb22BuildInterior`;
+   * disables the sedan-only cockpit overlays (`belowDash`, bonnet blur, glass film);
+   * moves the cockpit camera to the RB22 eye point (`0, 0.86, −0.24`) with an F1
+     base pitch and a wider lens, plus RB22-specific mirror-inspection and crash poses;
+   * replaces the closed-window FX block with an open-cockpit motion smear;
+   * makes the motion-blur proxy list lazy, because the GLB loads asynchronously.
+
+The build asserts every patch matches exactly once and fails loudly otherwise.
+
+## Monza night-rain sprint (`../monza.html`)
 
 ```powershell
-npm run physics      # Node benchmark of the physics model (no browser)
-npm run layout       # prints circuit stats, writes tools/layout.svg
-npm run dev          # esbuild watch for the dev car viewer + rebuild rb22.html
-node tools/game-test.mjs      # headless Edge/Chromium screenshots -> dev/shots
-node tools/logic-test.mjs     # headless functional test (race flow, lap, wall, snow, reverse, manual)
-node tools/mobile-test.mjs    # touch / small-screen smoke test
+npm run build:monza   # node tools/build-monza.mjs -> ../monza.html
 ```
 
-The test tools use `playwright-core` with the locally installed Microsoft Edge
-(`RB22_BROWSER` env var overrides the executable path).
+This runs the same reskin build input through `applyMonza` to produce a second
+self-contained file, `../monza.html`, from `../minus-34.html`. It keeps the
+winter engine in non-endless sprint mode and replaces the winter route with a
+procedural 3-lap, 5.79 km Monza-style circuit:
+
+* **Route** (`src-reskin/monza/monza-route.mjs`): main straight, Rettifilo,
+  Curva Grande, Roggia, Lesmo 1/2, Ascari, Parabolica and the start/finish
+  straight, laid out in the engine's corridor space (`x = roadX(s) + offset`,
+  `z = -s`). It is a corridor-space approximation built by this fork, not
+  survey or GPS data. The layout is closed by wrapping the car and its tracker
+  samples back to the start of the corridor at the finish line.
+* **Night rain** (`src-reskin/monza/monza-patches.mjs`): wet road shader with
+  puddles and reflections, rain streaks, wet spray, storm-blue sky and fog,
+  darker wet trees, and wet-road physics (lower grip, more drag and longer
+  braking). Snow, wire poles and finish flags of the winter sprint are disabled
+  on this route.
+* **Dressing + HUD** (`src-reskin/monza/monza-world.js`): procedural red/white
+  kerbs, gravel traps, grass verges, Armco, tyre barriers, catch fencing,
+  grandstands, pit wall/buildings, distance boards, marshal posts, a bridge,
+  Lombardy poplars and floodlights, plus the lap/time HUD and lap-wrap flash.
+  All signage is neutral/fictional — no official logos or sponsor marks are
+  used.
+* **Flow**: the original menu is kept with `#fireSprint` hidden and the winter
+  sprint entry relabelled **Monza · Night Rain** (5.793 km). Hold **W** to
+  start; after 3 laps the normal finish screen shows the total time and stores
+  the local best under `sever5793.time.*`. Online ranking and sprint guide /
+  split overlays are disabled for this route.
+
+`applyMonza` asserts that every anchor matches the expected number of times
+and fails loudly otherwise. The full output is ~40 MB because the original
+game, the RB22 model and the Monza dressing are all inlined.
+
+```powershell
+node tools/monza-drive.mjs m1     # headless smoke test -> dev/shots/m1-*.png
+```
+
+## Tuning
+
+`src-reskin/rb22-reskin.js` starts with a `CFG` object (lighting, exposure,
+steering gain, emissive strengths, steering pivot/axis). For quick experiments
+without rebuilding, set overrides on `window.__rb22Tune` before entering a
+winter run, e.g. in the console:
+
+```js
+window.__rb22Tune = { hemiIntensity: 0.45, exposureScale: 1.6, steerGain: -0.12 }
+```
+
+`window.__rb22Rig` exposes live debug info (`loaded`, `raw`, `steer`, `lcd`,
+`ledMat`, `kersMat`) and a `preview(state)` helper for the dash.
 
 ## Source map
 
 | File | Purpose |
 | --- | --- |
-| `src/physics.js` | Pure-JS arcade-sim F1 model: 798 kg, 750 kW + ERS taper, aero downforce/drag with active aero, Pacejka-style lateral grip, combined-slip friction ellipse, load transfer, 8-speed auto/manual gearbox, snow surface hook. |
-| `src/track-data.js` | Circuit control points, Catmull-Rom sampling (1400 samples, ~2.82 km), curvature, kerb/run-off flags, spatial query grid. |
-| `src/track-mesh.js` | Asphalt ribbon, edge lines, kerbs, barrier walls, snow banks, start line, grid slots, start gantry with lights, billboards. |
-| `src/scenery.js` | Sky dome, stars, moon, distant peaks, instanced snowy pines (~1750), floodlight masts with moving point-light pool, falling snow. |
-| `src/car-model.js` | Procedural RB22-style car: lofted monocoque/nose/engine cover, sidepods, floor/diffuser, front wing, active-aero rear wing, halo, cockpit, driver, steering wheel with live LCD + shift LEDs, 18" wheels with real steering/spin/brake glow. |
-| `src/env.js` | Night PMREM environment for paint reflections + renderer factory. |
-| `src/audio.js` | Procedural WebAudio: V6 hybrid engine, MGU-K whine, turbo, wind, tyre scrub, snow rumble, shift pops, start-light beeps. |
-| `src/input.js` | Keyboard + Gamepad API + on-screen touch buttons. |
-| `src/hud.js` | DOM HUD (lap timing, dash, RPM, minimap), start lights, banners, menus. |
-| `src/main.js` | Boot, scene assembly, race flow (menu → grid countdown → race → pause), fixed-step loop, cameras, walls, lap timing, reset. |
-| `template.html` | Markup, CSS and the inline-script placeholder filled by the build. |
-| `dev/viewer.*` | Dev-only orbit preset viewer for the car model (`tools/viewer-shot.mjs`). |
+| `src-reskin/rb22-reskin.js` | The whole reskin: night lighting + procedural PMREM environment, GLB loading, material tuning, steering pivot, live rear-view mirrors, LCD canvas (gear / speed / RPM bar / throttle / brake), shift LEDs, ERS strip, lamp-driven directional lights, title credit. |
+| `tools/build-reskin.mjs` | Builds `../rb22.html` from `../minus-34.html` + the files above. |
+| `tools/make_glb.py` | One-off asset prep: packs an unpacked Sketchfab glTF (not shipped) into `assets/rb22.glb` with recompressed textures. Needs Pillow. |
+| `tools/gltf-entry.js`, `tools/build-gltf-bundle.mjs` | Bundle `GLTFLoader` into `assets/gltf-loader.bundle.js` (esbuild). |
+| `tools/model-preview.html`, `tools/preview.mjs` | Small local HTTP viewer for `assets/rb22.glb` (used during development; screenshots in `dev/shots/`, ignored). |
+| `tools/reskin-drive.mjs` | Headless Edge/Chromium smoke test: launches `rb22.html`, starts the winter sprint, drives, saves screenshots to `dev/shots/`. |
+| `tools/reskin-shot.mjs` | Headless capture of the title screen (desktop + phone widths) to check the credit line. |
+| `src-reskin/monza/monza-route.mjs` | Monza route data and `routeSource()`: 5793 m corridor layout, finish station, elevation, road lamps, kerbs, gravel traps, glades and pit zones. |
+| `src-reskin/monza/monza-world.js` | Procedural Monza scenery (`window.__monzaDress`) and lap HUD / wrap flash (`window.__monzaHud`). |
+| `src-reskin/monza/monza-patches.mjs` | `applyMonza`: patches the winter engine copy of `minus-34.html` with the Monza route, scenery, wet shader/physics, rain, lap wrap/clock and menu changes. |
+| `tools/build-monza.mjs` | Builds `../monza.html` (apply reskin → inject Monza world script → `applyMonza`). |
+| `tools/monza-drive.mjs` | Headless Edge smoke test for `../monza.html`: title, track picker, start and drive screenshots. |
 
-## Tuning quick reference
+```powershell
+node tools/reskin-drive.mjs d1     # -> dev/shots/d1-start.png, d1-drive.png, d1-turn.png
+node tools/reskin-shot.mjs t1      # -> dev/shots/t1-title.png, t1-title-mobile.png
+```
 
-* Car / physics feel: `CAR` in `src/physics.js` (`assist` is exposed in the menu,
-  `steerLockHigh`, `mu`, `claNormal`, `power`…).
-* Circuit shape: `TRACK_POINTS` in `src/track-data.js`, then `npm run layout`.
-* Car geometry / livery: `buildCar` in `src/car-model.js`.
-* Snow grip & drag: `surfaceAt` in `src/main.js`.
+The test tools use `playwright-core` with the locally installed Microsoft Edge
+(software WebGL, so a run takes several minutes).
+
+## Notes
+
+* The car appears a few seconds after entering the winter drive while the GLB
+  decodes; until then the cockpit is empty (the world and HUD are already live).
+* The title screen is the original game menu and is left untouched apart from
+  the small model credit line. Click **Sprint → Winter sprint** to drive the RB22.
+* The summer / forest-fire engine is not reskinned.
 
 ## License / disclaimer
 
 Unofficial, non-commercial fan project. Not affiliated with, sponsored by or
 endorsed by Red Bull GmbH, Oracle Red Bull Racing, Formula 1 or any team.
-"RB22" here is a speculative fan design generated procedurally. The host
-project's license and contribution rules (see `../README.md`, `../CONTRIBUTING.md`,
-`../THIRD_PARTY.md`, `../LICENSE`) still apply to this fork.
+"RB22" is a speculative 2026 car design by its author. The host project's
+license and contribution rules (see `../README.md`, `../THIRD_PARTY.md`,
+`../LICENSE`) still apply to this fork; the model is CC-BY-4.0 (see above).

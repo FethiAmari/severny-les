@@ -1,18 +1,15 @@
 {
   "name": "rb22-src",
-  "version": "1.0.0",
-  "description": "Fan-made RB22-style F1 mode for severny-les (source + procgen car/circuit). Build output: ../rb22.html",
+  "version": "2.0.0",
+  "description": "Fan-made, unofficial RB22 cockpit reskin and Monza night-rain sprint for severny-les (builds ../rb22.html and ../monza.html from ../minus-34.html). RB22 model by Dave Love, CC-BY-4.0.",
   "private": true,
   "type": "module",
   "license": "SEE LICENSE IN ../LICENSE",
   "scripts": {
-    "build": "node tools/build-rb22.mjs",
-    "dev": "node tools/dev-build.mjs --watch",
-    "physics": "node tools/physics-test.mjs",
-    "layout": "node tools/layout-preview.mjs",
-    "test:logic": "node tools/logic-test.mjs",
-    "test:visual": "node tools/game-test.mjs",
-    "test:mobile": "node tools/mobile-test.mjs"
+    "build": "node tools/build-reskin.mjs",
+    "build:monza": "node tools/build-monza.mjs",
+    "bundle:gltf": "node tools/build-gltf-bundle.mjs",
+    "test:visual": "node tools/reskin-drive.mjs"
   },
   "dependencies": {
     "three": "^0.187.0"

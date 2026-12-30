@@ -57,3 +57,11 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## [2026 Redbull RB22](https://sketchfab.com/3d-models/2026-redbull-rb22-0a3d24a58e0549d591a5a48c22eec383) (модель в rb22.html)
+
+Модель автомобиля Red Bull RB22 от Dave Love SketchFab, лицензия [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Встроена только в `rb22.html` (в `minus-34.html` и `index.html` её нет). Текстуры перепакованы, материалы и освещение адаптированы под игру; полный текст атрибуции — в [rb22-src/assets/license.txt](rb22-src/assets/license.txt).
+
+```text
+This work is based on "2026 Redbull RB22" (https://sketchfab.com/3d-models/2026-redbull-rb22-0a3d24a58e0549d591a5a48c22eec383) by Dave Love SketchFab (https://sketchfab.com/Tyler_Dave) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+```

@@ -1,0 +1,92 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>RB22 model preview</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0e13; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  #info { position: fixed; left: 8px; top: 8px; color: #9fb; font: 12px/1.4 monospace; white-space: pre; pointer-events: none; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "../node_modules/three/build/three.module.js", "three/addons/": "../node_modules/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="info"></div>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+const q = new URLSearchParams(location.search);
+const num = (k, d) => q.has(k) ? Number(q.get(k)) : d;
+const vec = (k, d) => q.has(k) ? q.get(k).split(",").map(Number) : d;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(innerWidth, innerHeight, false);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(Number(q.get("bg") ?? 0x1c2430));
+const camera = new THREE.PerspectiveCamera(num("fov", 55), innerWidth / innerHeight, 0.02, 60);
+const eye = vec("eye", [0, 0.86, 0.08]);
+camera.position.set(...eye);
+camera.rotation.order = "YXZ";
+camera.rotation.set(num("pitch", -0.08) * Math.PI / 180, num("yaw", 0) * Math.PI / 180, num("roll", 0) * Math.PI / 180, "YXZ");
+
+if (q.get("lights", "1") !== "0") {
+  scene.add(new THREE.HemisphereLight(0x9fb6d8, 0x202024, num("amb", 0.9)));
+  const key = new THREE.DirectionalLight(0xfff2dc, num("key", 2.2));
+  key.position.set(...vec("kp", [3, 6, 2]));
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0x88aaff, 1.2);
+  rim.position.set(-4, 3, -5);
+  scene.add(rim);
+}
+if (q.get("ground", "1") !== "0") {
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ color: 0x8d98a8, roughness: 0.9 }));
+  ground.rotation.x = -Math.PI / 2;
+  scene.add(ground);
+}
+if (q.get("grid", "0") === "1") {
+  const grid = new THREE.GridHelper(12, 24, 0x445566, 0x223344);
+  grid.position.y = 0.002;
+  scene.add(grid);
+}
+
+const loader = new GLTFLoader();
+loader.load("../assets/rb22.glb", (gltf) => {
+  const root = gltf.scene;
+  scene.add(root);
+  const names = [];
+  root.traverse((o) => { if (o.isMesh) names.push(o.name + ":" + (o.material?.name || "?")); });
+  const only = q.get("only") ? q.get("only").split(",") : null;
+  const hide = q.get("hide") ? q.get("hide").split(",") : null;
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    if (only && !only.includes(o.name)) o.visible = false;
+    if (hide && hide.includes(o.name)) o.visible = false;
+    if (q.get("noside") === "1") o.material.side = THREE.FrontSide;
+  });
+  if (q.has("clip")) {
+    renderer.localClippingEnabled = true;
+    const c = q.get("clip").split(",").map(Number);
+    const plane = new THREE.Plane(new THREE.Vector3(c[0], c[1], c[2]), c[3] ?? 0);
+    root.traverse((o) => { if (o.isMesh) { o.material.clippingPlanes = [plane]; o.material.clipShadows = true; } });
+  }
+  window.__rb22 = { root, scene, camera, renderer, THREE, names };
+  window.__ready = true;
+  document.getElementById("info").textContent = `eye ${eye}\nyaw ${q.get("yaw", 0)} pitch ${q.get("pitch", -0.08)} fov ${camera.fov}\n${names.length} meshes`;
+  let frames = 0;
+  const tick = () => {
+    renderer.render(scene, camera);
+    if (++frames < 4) requestAnimationFrame(tick);
+  };
+  tick();
+}, undefined, (err) => { document.getElementById("info").textContent = "ERROR " + err; window.__error = String(err); });
+</script>
+</body>
+</html>
