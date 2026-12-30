@@ -1,0 +1,24 @@
+{
+  "name": "rb22-src",
+  "version": "1.0.0",
+  "description": "Fan-made RB22-style F1 mode for severny-les (source + procgen car/circuit). Build output: ../rb22.html",
+  "private": true,
+  "type": "module",
+  "license": "SEE LICENSE IN ../LICENSE",
+  "scripts": {
+    "build": "node tools/build-rb22.mjs",
+    "dev": "node tools/dev-build.mjs --watch",
+    "physics": "node tools/physics-test.mjs",
+    "layout": "node tools/layout-preview.mjs",
+    "test:logic": "node tools/logic-test.mjs",
+    "test:visual": "node tools/game-test.mjs",
+    "test:mobile": "node tools/mobile-test.mjs"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1"
+  }
+}

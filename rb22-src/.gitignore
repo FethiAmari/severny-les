@@ -1,0 +1,8 @@
+node_modules/
+dev/shots/
+dev/viewer.bundle.js
+dev/_game.bundle.js
+dev/*.txt
+tools/_*.mjs
+tools/layout.png
+tools/layout.svg

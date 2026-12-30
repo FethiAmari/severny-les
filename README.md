@@ -1,5 +1,7 @@
 # −34° · Endless Rally
 
+> **Fork addition — RB22 mode (fan-made, unofficial):** open [`rb22.html`](rb22.html) for a separate, self-contained single-file mode with a procedurally built Red Bull RB22-style F1 car on a new 2.82 km snowy night circuit ("Northern Forest Ring"). Nothing in the original game files below was changed. Source and build notes live in [`rb22-src/`](rb22-src/README.md). Not affiliated with Red Bull GmbH, Oracle Red Bull Racing or Formula 1.
+
 В **бесконечном ралли** попробуй проехать как можно дальше по заснеженному лесу. В **спринте** выбери трассу и улучши своё время.
 
 | Трасса | Длина | Зачёт |

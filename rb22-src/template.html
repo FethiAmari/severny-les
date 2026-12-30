@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#060b16">
+<title>RB22 · Northern Forest Ring — fan-made F1 night run</title>
+<style>
+:root{
+  --navy:#0c1d4a; --navy-d:#060d24; --red:#e0112f; --red-d:#a50a20; --yellow:#ffc21a;
+  --ink:#f2f6fc; --mute:#93a4bf; --line:rgba(150,180,230,.22); --glass:rgba(7,14,30,.72);
+  --mono:ui-monospace,'Cascadia Mono','Segoe UI Mono',Consolas,'Liberation Mono',monospace;
+  --sans:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;width:100%;overflow:hidden;position:fixed;inset:0;overscroll-behavior:none;background:#050a14;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas#game{position:fixed;inset:0;width:100vw;height:100vh;display:block;outline:none}
+.hidden{display:none !important}
+button{font-family:inherit;color:inherit;cursor:pointer}
+kbd{font-family:var(--mono);font-size:11px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:#dbe6f8;white-space:nowrap}
+
+/* ---------------------------------------------------------------- vignette */
+#vignette{position:fixed;inset:0;pointer-events:none;z-index:2;background:
+  radial-gradient(120% 90% at 50% 46%, transparent 52%, rgba(2,6,14,.55) 100%),
+  linear-gradient(180deg, rgba(4,9,20,.5), transparent 16%, transparent 82%, rgba(4,9,20,.55))}
+
+/* ---------------------------------------------------------------- loading */
+#loading{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  background:radial-gradient(80% 70% at 50% 40%, #0d1b3a 0%, #060b16 70%)}
+#loading .ring{width:54px;height:54px;border-radius:50%;border:3px solid rgba(255,255,255,.12);border-top-color:var(--red);border-right-color:var(--yellow);animation:spin 1s linear infinite}
+#loadingText{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------------------------------------------------------------- menu */
+#menu{position:fixed;inset:0;z-index:40;display:flex;align-items:stretch;justify-content:flex-start;overflow:auto;
+  background:linear-gradient(100deg, rgba(4,9,20,.93) 0%, rgba(5,11,24,.82) 34%, rgba(5,11,24,.28) 62%, rgba(5,11,24,0) 100%)}
+.menu-inner{width:min(640px,100%);padding:clamp(16px,3.2vh,42px) clamp(20px,4vw,64px);display:flex;flex-direction:column;gap:clamp(9px,1.55vh,18px);justify-content:center}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--yellow)}
+.kicker::before{content:"";width:22px;height:2px;background:var(--red)}
+.brand{display:flex;align-items:baseline;gap:14px;line-height:.86}
+.brand .rb{font-size:clamp(58px,8.4vw,106px);font-weight:900;font-style:italic;letter-spacing:-.04em;
+  background:linear-gradient(180deg,#fff 0%,#dfe9ff 45%,#8ea6d6 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 24px rgba(0,0,0,.5))}
+.brand .tag{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#fff;background:var(--red);padding:5px 10px 4px;border-radius:4px;transform:translateY(-10px) skewX(-8deg)}
+.brand .tag i{display:block;width:14px;height:3px;background:var(--yellow);margin-top:3px;border-radius:2px}
+.menu-title{font-size:clamp(20px,2.5vw,30px);font-weight:800;letter-spacing:.02em;margin:0}
+.menu-title span{color:var(--yellow)}
+.menu-sub{color:var(--mute);font-size:13.5px;line-height:1.5;margin:0;max-width:56ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#cfe0fb;background:rgba(80,120,200,.16);border:1px solid rgba(130,170,240,.24);border-radius:999px;padding:6px 12px}
+.chip.red{color:#ffd7dd;background:rgba(224,17,47,.18);border-color:rgba(255,80,100,.35)}
+.menu-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:1px solid rgba(150,180,230,.28);background:rgba(15,28,56,.78);border-radius:10px;padding:10px 16px;font-size:13.5px;font-weight:700;letter-spacing:.03em;color:#e7effd;transition:transform .12s ease, background .12s ease, border-color .12s ease}
+.btn:hover{background:rgba(28,48,90,.9);border-color:rgba(170,200,250,.5);transform:translateY(-1px)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(180deg,#f2163a,#b60c26);border-color:#ff526b;color:#fff;font-size:16px;font-weight:900;font-style:italic;letter-spacing:.06em;text-transform:uppercase;padding:14px 26px;box-shadow:0 10px 30px rgba(224,17,47,.35), inset 0 1px 0 rgba(255,255,255,.28)}
+.btn.primary:hover{background:linear-gradient(180deg,#ff2a4c,#c30d29)}
+.btn.primary small{font-style:normal;font-weight:700;opacity:.8;font-size:11px;margin-left:8px;letter-spacing:.08em}
+.btn.ghost{background:rgba(10,20,42,.55)}
+.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 18px;padding:9px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(6,13,28,.55)}
+.controls div{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:#b9c8e2}
+.controls div span:last-child{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.menu-foot{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:12px;color:var(--mute)}
+.menu-foot b{color:var(--yellow);font-family:var(--mono);font-weight:700}
+.disclaimer{font-size:10.5px;line-height:1.5;color:#6f819e;max-width:62ch;margin:0}
+
+/* ---------------------------------------------------------------- HUD */
+#hud{position:fixed;inset:0;z-index:10;pointer-events:none;font-family:var(--sans)}
+.panel{background:var(--glass);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#timing{position:absolute;top:16px;left:16px;padding:12px 16px 12px 14px;min-width:238px;border-left:3px solid var(--red)}
+#timing .row1{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+#timing .row1 b{color:#fff;background:rgba(224,17,47,.85);padding:2px 7px;border-radius:4px;letter-spacing:.08em}
+#lapTime{font-family:var(--mono);font-size:36px;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin-top:2px;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+#timing .sub{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:12px;margin-top:4px;font-family:var(--mono)}
+#timing .sub span:nth-child(odd){color:var(--mute);letter-spacing:.06em;font-family:var(--sans);font-size:10.5px;text-transform:uppercase;font-weight:700;padding-top:1px}
+#bestTime{color:var(--yellow)} #lastTime{color:#dbe6f8}
+#minimapWrap{position:absolute;top:16px;right:16px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px}
+#minimap{display:block;width:190px;height:190px}
+#minimapWrap .cap{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);font-weight:700}
+#dash{position:absolute;right:16px;bottom:16px;padding:12px 16px 12px 14px;display:grid;grid-template-columns:auto auto;gap:0 14px;align-items:end;min-width:232px}
+#dash .gearBox{grid-row:1 / span 2;width:64px;height:78px;border-radius:12px;background:linear-gradient(180deg,#15223f,#0a1226);border:1px solid rgba(140,175,240,.3);display:flex;flex-direction:column;align-items:center;justify-content:center}
+#gear{font-family:var(--mono);font-size:44px;font-weight:800;line-height:1;color:#fff;text-shadow:0 0 18px rgba(110,170,255,.55)}
+#dash .gearBox small{font-size:9px;letter-spacing:.2em;color:var(--mute);font-weight:800;margin-top:2px}
+#dash .spd{display:flex;align-items:baseline;gap:6px;justify-content:flex-end}
+#speed{font-family:var(--mono);font-size:46px;font-weight:800;line-height:.95;letter-spacing:-.03em}
+#dash .spd small{font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--mute)}
+#rpmWrap{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+#rpmTicks{display:flex;gap:3px;height:11px}
+#rpmTicks i{flex:1;border-radius:2px;opacity:.22;transition:opacity .05s linear}
+#rpmTicks i.lit{opacity:1;box-shadow:0 0 8px currentColor}
+#rpmTicks.hot i.lit:nth-last-child(-n+6){animation:blink .18s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+#rpmBar{height:4px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden}
+#rpmFill{height:100%;width:0%;background:linear-gradient(90deg,#2ee06a,#ffd12e 55%,#ff5a2a 80%,#4fb0ff);border-radius:2px}
+#pills{position:absolute;right:16px;bottom:132px;display:flex;gap:8px;justify-content:flex-end}
+.pill{font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;padding:5px 10px;border-radius:999px;border:1px solid rgba(150,180,230,.28);background:var(--glass);color:#9fb1cf;transition:all .12s ease}
+#aeroPill.on{color:#04150b;background:#2ee06a;border-color:#6ff5a0;box-shadow:0 0 18px rgba(46,224,106,.45)}
+#surfacePill.warn{color:#1a0a00;background:var(--yellow);border-color:#ffe08a;box-shadow:0 0 18px rgba(255,194,26,.45)}
+#status{position:absolute;left:16px;bottom:16px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#a9bad6;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+#hints{position:absolute;left:16px;bottom:52px;display:flex;flex-wrap:wrap;gap:5px 10px;max-width:330px;font-size:11px;color:#b8c7e2;background:var(--glass);border:1px solid var(--line);border-radius:10px;padding:8px 10px;transition:opacity .25s ease, transform .25s ease;transform-origin:bottom left}
+#hints.collapsed{opacity:0;transform:translateY(6px) scale(.97);pointer-events:none}
+#hints span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+#offTrack{position:absolute;left:50%;bottom:132px;transform:translate(-50%,8px);opacity:0;font-size:12px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:#1a0f00;background:var(--yellow);padding:7px 14px;border-radius:8px;transition:opacity .15s ease, transform .15s ease;box-shadow:0 0 26px rgba(255,194,26,.4)}
+#offTrack.show{opacity:1;transform:translate(-50%,0)}
+
+/* start lights */
+#lights{position:absolute;top:clamp(50px,9vh,92px);left:50%;transform:translate(-50%,0) scale(1);opacity:0;
+  display:flex;gap:12px;padding:12px 16px;border-radius:16px;background:rgba(4,7,14,.86);border:1px solid rgba(160,190,240,.25);box-shadow:0 14px 40px rgba(0,0,0,.55)}
+#lights.on{opacity:1}
+#lights .lamp{width:clamp(30px,4.6vw,46px);height:clamp(30px,4.6vw,46px);border-radius:50%;background:radial-gradient(circle at 38% 32%, #3a1418, #170607 70%);border:2px solid rgba(255,255,255,.1);box-shadow:inset 0 3px 8px rgba(0,0,0,.7)}
+#lights .lamp.lit{background:radial-gradient(circle at 38% 32%, #ffd0c8 0%, #ff3b33 34%, #c20a12 78%);border-color:#ff8a84;box-shadow:0 0 26px 4px rgba(255,45,45,.75), inset 0 2px 6px rgba(255,255,255,.35)}
+#lights .lamp.go{background:radial-gradient(circle at 38% 32%, #d8ffe4 0%, #2ee06a 36%, #0a8a3a 80%);border-color:#8effb4;box-shadow:0 0 28px 5px rgba(46,224,106,.8)}
+
+#banner{position:absolute;top:23%;left:50%;transform:translate(-50%,-10px);opacity:0;text-align:center;padding:12px 26px 13px;border-radius:14px;background:var(--glass);border:1px solid var(--line);transition:opacity .25s ease, transform .3s ease;min-width:min(420px,86vw)}
+#banner.show{opacity:1;transform:translate(-50%,0)}
+#banner .b-main{font-size:clamp(18px,2.4vw,26px);font-weight:900;font-style:italic;letter-spacing:.06em;text-transform:uppercase}
+#banner .b-sub{font-family:var(--mono);font-size:14px;color:#cfdcf3;margin-top:2px}
+#banner.best{border-color:rgba(255,194,26,.6);box-shadow:0 0 40px rgba(255,194,26,.22)} #banner.best .b-main{color:var(--yellow)}
+#banner.warn{border-color:rgba(255,194,26,.5)} #banner.warn .b-main{color:var(--yellow)}
+#bigCount{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);opacity:0;font-size:clamp(30px,5vw,56px);font-weight:900;font-style:italic;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 4px 30px rgba(0,0,0,.7)}
+#bigCount.show{opacity:1;animation:pop .25s ease}
+#bigCount small{display:block;font-size:13px;font-style:normal;letter-spacing:.14em;color:var(--mute);text-align:center;margin-top:2px}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(1.25);opacity:0}}
+
+/* ---------------------------------------------------------------- pause */
+#pause{position:fixed;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;background:rgba(3,7,16,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#pause .card{width:min(440px,90vw);padding:26px 26px 24px;border-radius:18px;background:linear-gradient(180deg,rgba(14,26,54,.96),rgba(7,13,28,.96));border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:14px}
+#pause h2{margin:0;font-size:30px;font-weight:900;font-style:italic;letter-spacing:.05em;text-transform:uppercase}
+#pause p{margin:0;color:var(--mute);font-size:13px;line-height:1.5}
+#pause .menu-actions{flex-direction:column;align-items:stretch}
+#pause .btn{text-align:center}
+
+/* ---------------------------------------------------------------- touch controls */
+#touch{position:fixed;inset:0;z-index:20;pointer-events:none;display:none}
+#touch.show{display:block}
+#touch .tb{position:absolute;pointer-events:auto;border-radius:50%;border:1px solid rgba(170,200,250,.4);background:rgba(8,16,34,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;font-weight:900;color:#eaf1ff;font-size:22px;touch-action:none}
+#touch .tb.active{background:rgba(224,17,47,.6);border-color:#ff7b8e}
+#tLeft{left:16px;bottom:22px;width:74px;height:74px;font-size:28px}
+#tRight{left:104px;bottom:22px;width:74px;height:74px;font-size:28px}
+#tGas{right:16px;bottom:104px;width:84px;height:84px;font-size:15px;letter-spacing:.08em;background:rgba(20,90,50,.55);border-color:rgba(90,230,150,.5)}
+#tGas.active{background:rgba(46,224,106,.55)}
+#tBrake{right:110px;bottom:104px;width:84px;height:84px;font-size:14px;letter-spacing:.08em;background:rgba(110,20,30,.55);border-color:rgba(255,110,120,.5)}
+#tBrake.active{background:rgba(224,17,47,.65)}
+#tShift{right:20px;bottom:204px;width:56px;height:56px;font-size:12px;letter-spacing:.06em}
+#tCam{right:86px;bottom:22px;width:54px;height:54px;font-size:11px}
+#tReset{right:22px;bottom:22px;width:54px;height:54px;font-size:11px}
+body.touch #hints{display:none}
+body.touch #minimapWrap{transform:scale(.8);transform-origin:top right}
+body.touch #timing{transform:scale(.84);transform-origin:top left}
+body.touch #pills{top:128px;bottom:auto;right:auto;left:14px;justify-content:flex-start;transform:scale(.82);transform-origin:top left}
+body.touch #status{display:none}
+body.touch #lights{top:30vh}
+body.touch #offTrack{bottom:auto;top:44%;z-index:3}
+body.touch #dash{bottom:auto;top:12px;left:50%;right:auto;transform:translateX(-50%) scale(.78);transform-origin:top center}
+
+@media (max-width:760px){
+  .controls{grid-template-columns:1fr}
+  #minimapWrap{transform:scale(.74);transform-origin:top right}
+  #timing{transform:scale(.8);transform-origin:top left}
+  #dash{min-width:196px;padding:10px 12px}
+  #speed{font-size:36px} #gear{font-size:36px} #dash .gearBox{width:52px;height:64px}
+  #pills{bottom:116px}
+  #offTrack{bottom:108px}
+  #hints{display:none}
+  #menu{background:rgba(4,9,20,.9)}
+  body.touch #minimapWrap{transform:scale(.74)}
+  body.touch #timing{transform:scale(.8)}
+  body.touch #pills{top:124px;bottom:auto}
+  body.touch #dash{bottom:282px;top:auto;left:50%;right:auto;transform:translateX(-50%) scale(.8);transform-origin:bottom center}
+  body.touch #lights{top:27vh}
+}
+/* touch devices in landscape: controls sit on the bottom row, dash at the top centre */
+@media (pointer:coarse) and (orientation:landscape){
+  body.touch #minimapWrap{transform:scale(.72)}
+  body.touch #dash{transform:translateX(-50%) scale(.78);transform-origin:top center}
+  body.touch #pills{top:130px}
+  body.touch #offTrack{top:36%;bottom:auto}
+  #tShift{right:150px;bottom:22px}
+}
+@media (max-height:640px){
+  .menu-inner{gap:10px;padding-top:18px;padding-bottom:18px}
+  .brand .rb{font-size:72px}
+  .controls{padding:8px 12px}
+  .menu-sub{display:none}
+}
+</style>
+</head>
+<body>
+<canvas id="game" tabindex="0"></canvas>
+<div id="vignette"></div>
+
+<!-- ---------------------------------------------------------------- loading -->
+<div id="loading">
+  <div class="ring"></div>
+  <div id="loadingText">Preparing the circuit…</div>
+</div>
+
+<!-- ---------------------------------------------------------------- menu -->
+<div id="menu" class="hidden">
+  <div class="menu-inner">
+    <div>
+      <span class="kicker">Fan-made concept · Unofficial</span>
+    </div>
+    <div class="brand">
+      <span class="rb">RB22</span>
+      <span class="tag">F1<i></i></span>
+    </div>
+    <h1 class="menu-title">Northern Forest Ring <span>· Night Run</span></h1>
+    <p class="menu-sub">A speculative 2026-regulation Red Bull-style single-seater built procedurally, let loose on a snow-dusted winter circuit under floodlights. Same winter mood as <em>severny-les</em>, very different machine.</p>
+    <div class="chips">
+      <span class="chip">2.82 km · 14 turns</span>
+      <span class="chip">798 kg</span>
+      <span class="chip">750 kW + ERS</span>
+      <span class="chip red">Slick tyres · Snow edges</span>
+      <span class="chip">Active aero</span>
+    </div>
+    <div class="menu-actions">
+      <button id="btnStart" class="btn primary">Start session <small>Enter</small></button>
+      <button id="btnCam" class="btn ghost">Camera: Cockpit</button>
+      <button id="btnManual" class="btn ghost">Gearbox: Auto</button>
+      <button id="btnAssist" class="btn ghost">Stability assist: 55%</button>
+      <button id="btnMute" class="btn ghost">Sound: On</button>
+    </div>
+    <div class="controls">
+      <div><span>Throttle</span><span><kbd>W</kbd><kbd>↑</kbd></span></div>
+      <div><span>Brake / Reverse (hold)</span><span><kbd>S</kbd><kbd>↓</kbd></span></div>
+      <div><span>Steer</span><span><kbd>A</kbd><kbd>D</kbd><kbd>←</kbd><kbd>→</kbd></span></div>
+      <div><span>Shift up / down (manual)</span><span><kbd>E</kbd><kbd>Q</kbd></span></div>
+      <div><span>Camera</span><span><kbd>C</kbd></span></div>
+      <div><span>Reset to track</span><span><kbd>R</kbd></span></div>
+      <div><span>Pause</span><span><kbd>P</kbd><kbd>Esc</kbd></span></div>
+      <div><span>Gearbox / Mute / Help</span><span><kbd>M</kbd><kbd>U</kbd><kbd>H</kbd></span></div>
+    </div>
+    <div class="menu-foot">
+      <span id="menuBest">No lap recorded yet</span>
+      <span>Gamepad &amp; touch supported</span>
+    </div>
+    <p class="disclaimer">Unofficial, non-commercial fan project. Not affiliated with, sponsored or endorsed by Red Bull GmbH, Oracle Red Bull Racing, Formula 1 or any team. “RB22” here is a speculative fan design generated entirely in code (no licensed 3D models or liveries). Original severny-les game files are untouched. Lap times are stored locally on this device only.</p>
+  </div>
+</div>
+
+<!-- ---------------------------------------------------------------- pause -->
+<div id="pause" class="hidden">
+  <div class="card">
+    <span class="kicker">Session paused</span>
+    <h2>Paused</h2>
+    <p>Lights, tyre temperatures and the snow are frozen. Pick up where you left off or restart from the grid.</p>
+    <div class="menu-actions">
+      <button id="btnResume" class="btn primary">Resume <small>Enter / P</small></button>
+      <button id="btnRestart" class="btn ghost">Restart from grid</button>
+      <button id="btnCam2" class="btn ghost">Camera: Cockpit</button>
+    </div>
+    <p>Tip: <kbd>R</kbd> puts you back on the racing line if you end up in the snow bank — the lap gets invalidated.</p>
+  </div>
+</div>
+
+<!-- ---------------------------------------------------------------- HUD -->
+<div id="hud" class="hidden">
+  <div id="timing" class="panel">
+    <div class="row1"><b id="lapNum">1</b><span>Lap · Northern Forest Ring</span></div>
+    <div id="lapTime">0:00.000</div>
+    <div class="sub">
+      <span>Best</span><span id="bestTime">--:--.---</span>
+      <span>Last</span><span id="lastTime">--:--.---</span>
+    </div>
+  </div>
+
+  <div id="minimapWrap" class="panel">
+    <canvas id="minimap" width="380" height="380"></canvas>
+    <div class="cap">Northern Forest Ring</div>
+  </div>
+
+  <div id="pills">
+    <span id="surfacePill" class="pill">Slick · Snow</span>
+    <span id="aeroPill" class="pill">Aero</span>
+  </div>
+  <div id="dash" class="panel">
+    <div class="gearBox"><span id="gear">1</span><small>GEAR</small></div>
+    <div class="spd"><span id="speed">0</span><small>KM/H</small></div>
+    <div id="rpmWrap">
+      <div id="rpmTicks"></div>
+      <div id="rpmBar"><div id="rpmFill"></div></div>
+    </div>
+  </div>
+
+  <div id="status">AUTO · TC 55% · COCKPIT</div>
+  <div id="hints">
+    <span><kbd>W</kbd><kbd>S</kbd> throttle / brake</span>
+    <span><kbd>A</kbd><kbd>D</kbd> steer</span>
+    <span><kbd>C</kbd> camera</span>
+    <span><kbd>R</kbd> reset</span>
+    <span><kbd>P</kbd> pause</span>
+    <span><kbd>H</kbd> hide</span>
+  </div>
+
+  <div id="lights"><div class="lamp"></div><div class="lamp"></div><div class="lamp"></div><div class="lamp"></div><div class="lamp"></div></div>
+  <div id="banner"></div>
+  <div id="bigCount"></div>
+  <div id="offTrack">Off track · low grip</div>
+</div>
+
+<div id="touch">
+  <div id="tLeft" class="tb">◀</div>
+  <div id="tRight" class="tb">▶</div>
+  <div id="tGas" class="tb">GAS</div>
+  <div id="tBrake" class="tb">BRAKE</div>
+  <div id="tShift" class="tb">SHIFT</div>
+  <div id="tCam" class="tb">CAM</div>
+  <div id="tReset" class="tb">RST</div>
+</div>
+
+<script>/*__BUNDLE__*/</script>
+</body>
+</html>
