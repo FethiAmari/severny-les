@@ -273,14 +273,52 @@ const LALLA_BLOCK = `      const lalla = window.__lallaState = { lap: 1, laps: $
 // the car cannot spin past ~50 deg while active. Steering into the bend
 // tightens/raises the angle, counter-steer unwinds, throttle widens/sustains,
 // lift tightens. Exit decays the target to 0 for smooth grip recovery.
+// Road-following (inp.road from the route centreline): while drifting, the
+// velocity vector is steered toward a lookahead point on the centreline
+// (look = clamp(spd*1.2, 15, 45) m, curvature feedforward), offset sideways
+// by the player's steer input mapped to a lane target (-2.5..+2.5 m), so
+// steering chooses the line inside the road. Body heading target = travel
+// direction - slip target: nose stays angled, travel follows the road. A
+// soft-wall force near |offset| = halfWidth-1 m redirects velocity along
+// the tangent so the car cannot drift outside; the same wall at reduced
+// strength prevents edge departure in normal driving (otherwise free).
 // Off (settings toggle) => blend forced 0, zero forces: exact v2 physics.
 export const DRIFT_ASSIST_SRC = `
     function lallaDriftAssist(c, inp, h2) {
       const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
-      const st = c.__lallaDrift || (c.__lallaDrift = { active: false, side: 0, blend: 0, exitT: 0, target: 0, steerSm: 0 });
-      const out = { M: 0, L: 0, F: 0, blend: 0, active: false, target: 0, turn: 0, capSpd: 0 };
+      const st = c.__lallaDrift || (c.__lallaDrift = { active: false, side: 0, blend: 0, exitT: 0, target: 0, steerSm: 0, lane: 0 });
+      const out = { M: 0, L: 0, F: 0, blend: 0, active: false, target: 0, turn: 0, capSpd: 0, lane: st.lane || 0, off: 0, wall: 0 };
+      const mass = 1445, Iz = 2480;
+      const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
       const spd = inp.spd;
       const raw = clamp(inp.raw || 0, -1, 1);
+      // Road-frame geometry (optional; absent in older unit tests).
+      // Corridor: x = roadX(s) + off, heading angle from +s axis toward +x.
+      const rd = inp.road || null;
+      let road = null;
+      if (rd && c.body !== undefined) {
+        const inv = 1 / Math.hypot(1, rd.k);
+        const offN = rd.off * inv; // true lateral offset from centreline
+        const phiVel = c.body + c.beta; // velocity direction
+        const vN = spd * Math.sin(phiVel - Math.atan(rd.k)); // outward normal velocity (+ = toward +off edge)
+        road = { offN, phiVel, vN, inv };
+        out.off = offN;
+      }
+      // Soft wall: inward accel as |offset| approaches halfWidth-1 m.
+      const wallAccel = (strength) => {
+        if (!road) return 0;
+        const limit = (rd.half || 4.86) - 1.0;
+        const excess = Math.abs(road.offN) - (limit - 1.36);
+        if (excess <= 0) return 0;
+        const outward = Math.max(0, Math.sign(road.offN) * road.vN);
+        return -Math.sign(road.offN) * clamp(excess * 14 + outward * 4.0, 0, 24) * strength;
+      };
+      // Convert a road-normal accel to car-frame L/F components.
+      const normalToCar = (aN) => {
+        const nx = road.inv, ns = -rd.k * road.inv; // road normal in (x,s)
+        const cb = Math.cos(c.body), sb = Math.sin(c.body);
+        return { L: aN * (nx * cb - ns * sb), F: aN * (nx * sb + ns * cb) };
+      };
       // Keyboard steer is binary (+-1): smooth it into a progressive input.
       // Slew-limited so a tapped key gives partial steer, held key full steer.
       const slew = (Math.abs(raw) > Math.abs(st.steerSm) && Math.sign(raw) === Math.sign(st.steerSm || raw) ? 2.2 : 4.0) * h2;
@@ -294,7 +332,15 @@ export const DRIFT_ASSIST_SRC = `
         const handEntry = inp.hand > 0.15 && Math.abs(raw) > 0.15 && spd > 5;
         const powerEntry = inp.gas > 0.85 && Math.abs(raw) > 0.85 && spd > 8;
         const slideEntry = inp.hand > 0.15 && Math.abs(c.beta) > 0.18 && spd > 5;
-        if (!handEntry && !powerEntry && !slideEntry) return out;
+        if (!handEntry && !powerEntry && !slideEntry) {
+          // Normal driving stays free; only edge prevention near the road edge.
+          const aWall = wallAccel(0.55);
+          if (aWall) {
+            const w = normalToCar(aWall);
+            out.L = mass * w.L; out.F = mass * w.F; out.wall = aWall;
+          }
+          return out;
+        }
         st.active = true;
         st.side = Math.abs(c.beta) > 0.09 ? Math.sign(c.beta) : -Math.sign(raw);
         st.exitT = 0;
@@ -319,7 +365,7 @@ export const DRIFT_ASSIST_SRC = `
       target = clamp(target, 0.52, 0.78);
       // Ramp the angle in/out smoothly instead of snapping to target.
       target = st.target + clamp(target - st.target, -h2 * 1.5, h2 * 1.5);
-      if (exiting) target = Math.max(0, st.target - h2 * 1.2);
+      if (exiting) target = Math.max(0, st.target - h2 * 1.8);
       st.target = target;
       const betaT = side * target;
       const e = betaT - c.beta;
@@ -328,12 +374,46 @@ export const DRIFT_ASSIST_SRC = `
         * clamp(spd / 16, 0.5, 1.05);
       let yawDes = -side * turn - 2.2 * e;
       if (exiting) yawDes = clamp(yawDes, -0.22, 0.22) - 0.9 * c.beta;
+      let aRoadLat = (-side) * spd * turn * 0.55; // centripetal term (no road data)
+      let aRoadFwd = 0;
+      if (road) {
+        // Lane target: steer chooses the line inside the road. Frozen while
+        // counter-steering so the exit does not yank the target across.
+        if (steerInto > -0.2) {
+          const laneT = clamp(st.steerSm, -1, 1) * 2.5;
+          st.lane += clamp(laneT - st.lane, -1.1 * h2, 1.1 * h2);
+        }
+        out.lane = st.lane;
+        // Lookahead point on centreline, shifted by lane target along normal.
+        const dx = rd.dx + st.lane * rd.nx, ds = rd.ds + st.lane * rd.ns;
+        const phiDes = Math.atan2(dx, ds); // desired travel direction
+        const ePhi = wrap(phiDes - road.phiVel);
+        // Curvature feedforward from slope change over the lookahead.
+        const kappa = (rd.kA - rd.k) / Math.max(rd.look, 1) / Math.pow(1 + rd.k * rd.k, 1.5);
+        const ff = clamp(spd * kappa, -0.8, 0.8);
+        // Body heading target: nose angled by slip target from travel direction.
+        const bodyDes = phiDes - betaT;
+        yawDes = ff + 2.0 * wrap(bodyDes - c.body);
+        if (exiting) yawDes = clamp(yawDes, -0.65, 0.65);
+        // Lateral accel perpendicular to velocity steers travel along road:
+        // lookahead direction + curvature feedforward + lateral offset PD
+        // toward the lane target (bounds offset even if slip forces bias it).
+        const aPerp = clamp(spd * (ff + 3.0 * ePhi) - 7.0 * (road.offN - st.lane) - 2.8 * road.vN, -18, 18);
+        aRoadLat = aPerp * Math.cos(c.beta);
+        aRoadFwd = -aPerp * Math.sin(c.beta);
+        // Soft wall on top, full strength while drifting.
+        const aWall = wallAccel(1);
+        if (aWall) {
+          const w = normalToCar(aWall);
+          aRoadLat += w.L; aRoadFwd += w.F; out.wall = aWall;
+        }
+        out.turnRoad = ff + 2.2 * ePhi;
+      }
       yawDes = clamp(yawDes, -0.85, 0.85); // yaw cap: no spin
-      const mass = 1445, Iz = 2480;
       // Strong authority vs tyre forces + cancel engine yaw damping while active.
       out.M = (clamp(Iz * 11 * (yawDes - c.yawRate), -17000, 17000) + c.yawRate * 1100) * st.blend;
-      let aLat = clamp((exiting ? 6.5 : 4.0) * e * Math.max(spd, 6) * 0.16 + (-side) * spd * turn * 0.55, -10.5, 10.5);
-      if (Math.abs(c.beta) > 0.87) aLat = clamp(aLat - Math.sign(c.beta) * 7, -12, 12);
+      let aLat = clamp((exiting ? 6.5 : 4.0) * e * Math.max(spd, 6) * 0.16 + aRoadLat, road ? -16 : -12, road ? 16 : 12);
+      if (Math.abs(c.beta) > 0.87) aLat = clamp(aLat - Math.sign(c.beta) * 7, road ? -17 : -13, road ? 17 : 13);
       out.L = mass * aLat * st.blend;
       // Speed sustain: holding Space cuts engine drive 98% in the engine, so
       // push forward hard enough that the drift does not bog down to exit speed.
@@ -344,7 +424,7 @@ export const DRIFT_ASSIST_SRC = `
       // pushing wide into the trees.
       const capSpd = 24 - 3 * Math.max(0, steerInto);
       const governed = exiting ? sustain : Math.min(sustain, clamp((capSpd - spd) * 0.35, -2.2, sustain));
-      out.F = mass * governed * st.blend;
+      out.F = mass * (governed + aRoadFwd) * st.blend;
       out.turn = turn; out.capSpd = capSpd;
       out.blend = st.blend;
       out.active = st.blend > 0.2 && !exiting;
@@ -484,7 +564,8 @@ export function applyLalla(htmlInput, { log = true } = {}) {
   replaceWinter("yaw damping",
     "      M -= c.yawRate * (470 + 1700 * sat(abs(c.beta) * 2.5) + max(0, 4 - spd) * 375);\n",
     "      M -= c.yawRate * (850 + 1600 * sat(abs(c.beta) * 2.5) + max(0, 4 - spd) * 375);\n" +
-    "      const __da = lallaDriftAssist(c, { raw, gas: c.gas, hand: c.hand, brake: c.brake, spd, reverse, crashing: c.crashing, on: window.__lallaDriftAssistOn !== false }, h2);\n" +
+    "      const __look = driveClamp(spd * 1.2, 15, 45), __sA = c.s + __look, __kA = roadSlope(__sA), __nA = 1 / Math.hypot(1, __kA);\n" +
+    "      const __da = lallaDriftAssist(c, { raw, gas: c.gas, hand: c.hand, brake: c.brake, spd, reverse, crashing: c.crashing, on: window.__lallaDriftAssistOn !== false, road: { off: c.x - roadX(c.s), k: roadSlope(c.s), kA: __kA, dx: roadX(__sA) - c.x, ds: __look, nx: __nA, ns: -__kA * __nA, look: __look, half: 4.86 } }, h2);\n" +
     "      M += __da.M; L += __da.L; F += __da.F;\n" +
     "      if (__da.blend > 0) c.delta += (driveClamp(c.beta * 0.95, -0.62, 0.62) - c.delta) * min(1, __da.blend * 0.85);\n" +
     "      window.__lallaDriftActive = __da.active;\n");
