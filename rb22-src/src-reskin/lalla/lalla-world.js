@@ -76,7 +76,7 @@
       }
       if (!els.hud.classList.contains("on")) els.hud.classList.add("on");
       els.hud.dataset.state = c.state || "";
-      put("lap", els.lap, "ROAD " + Math.round((c.progress || 0) * 100) + "%");
+      put("lap", els.lap, window.__lallaDriftActive ? "DRIFT" : "ROAD " + Math.round((c.progress || 0) * 100) + "%");
       put("cur", els.cur, fmtTime(c.cur));
       put("last", els.last, fmtTime(c.last));
       put("best", els.best, fmtTime(c.best));
@@ -107,6 +107,30 @@
     }
   };
   window.__lallaHud = hudApi;
+
+  // ------------------------------------------------------------------ drift assist setting
+  // Default ON; persisted in localStorage; toggle injected into pause #preferences.
+  try { window.__lallaDriftAssistOn = localStorage.getItem("lalla.driftAssist") !== "0"; }
+  catch (e) { window.__lallaDriftAssistOn = true; }
+  (function driftToggle() {
+    const nav = document.getElementById("preferences");
+    if (!nav) { setTimeout(driftToggle, 400); return; }
+    if (document.getElementById("lallaDriftAssist")) return;
+    const b = document.createElement("button");
+    b.id = "lallaDriftAssist";
+    b.type = "button";
+    const paint = () => {
+      b.setAttribute("aria-pressed", window.__lallaDriftAssistOn ? "true" : "false");
+      b.innerHTML = "<span>Drift assist</span><small>" + (window.__lallaDriftAssistOn ? "On" : "Off") + "</small>";
+    };
+    paint();
+    b.addEventListener("click", () => {
+      window.__lallaDriftAssistOn = !window.__lallaDriftAssistOn;
+      try { localStorage.setItem("lalla.driftAssist", window.__lallaDriftAssistOn ? "1" : "0"); } catch (e) {}
+      paint();
+    });
+    nav.appendChild(b);
+  })();
 
   // ------------------------------------------------------------------ scenery
   window.__lallaDress = function (env) {

@@ -13,7 +13,8 @@
     "test:visual": "node tools/reskin-drive.mjs",
     "test:steer": "node tools/steer-angle-test.mjs",
     "test:tyre": "node tools/tyre-spin-test.mjs",
-    "shrink:glb": "node tools/shrink-glb.mjs"
+    "shrink:glb": "node tools/shrink-glb.mjs",
+    "test:lalla-drift": "node tools/lalla-drift-test.mjs"
   },
   "dependencies": {
     "three": "^0.187.0"
