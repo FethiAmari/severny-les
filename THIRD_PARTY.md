@@ -65,3 +65,11 @@ SOFTWARE.
 ```text
 This work is based on "2026 Redbull RB22" (https://sketchfab.com/3d-models/2026-redbull-rb22-0a3d24a58e0549d591a5a48c22eec383) by Dave Love SketchFab (https://sketchfab.com/Tyler_Dave) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 ```
+
+## [[FREE] BMW M3 E30](https://sketchfab.com/3d-models/free-bmw-m3-e30-ac3c7013434e403e8faff87948caf422) (модель в lalla-setti.html)
+
+Модель BMW M3 E30 от Martin Trafas, лицензия [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Используется как внешняя модель автомобиля в режиме chase camera на странице Lalla Setti (`e30.glb`, загружается лениво). Геометрия упрощена, текстуры уменьшены.
+
+```text
+This work is based on "[FREE] BMW M3 E30" (https://sketchfab.com/3d-models/free-bmw-m3-e30-ac3c7013434e403e8faff87948caf422) by Martin Trafas (https://sketchfab.com/Bexxie) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+```

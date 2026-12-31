@@ -1,6 +1,7 @@
 // Build ../lalla-setti.html: Lalla Setti (Tlemcen) drift sprint on the original
-// minus-34 engine/car/lighting technique. No RB22 reskin, no GLB fetch, so the
-// page is self-contained. Original files are never modified.
+// minus-34 engine/car/lighting technique. Chase camera lazily fetches the
+// hosted ../e30.glb (BMW M3 E30, CC-BY-4.0) only on first switch outside.
+// Original files are never modified.
 // Usage: node tools/build-lalla.mjs
 import fs from "node:fs";
 import path from "node:path";
@@ -19,7 +20,11 @@ if (/<\/script/i.test(world)) throw new Error("lalla-world.js contains </script"
 const mainTag = "<script>(() => {";
 const firstMain = html.indexOf(mainTag);
 if (firstMain < 0) throw new Error("main script tag not found");
-html = html.slice(0, firstMain) + `<script id="lalla-world-src">${world}</script>\n` + html.slice(firstMain);
+const bundle = fs.readFileSync(path.join(repo, "rb22-src", "assets", "gltf-loader.bundle.js"), "utf8");
+if (/<\/script/i.test(bundle)) throw new Error("gltf bundle contains </script");
+html = html.slice(0, firstMain) +
+  `<script id="rb22-gltf-bundle">window.__rb22MakeGLTF=function(){${bundle}\nreturn RB22GLTF;};</script>\n` +
+  `<script id="lalla-world-src">${world}</script>\n` + html.slice(firstMain);
 
 // ---------------------------------------------------------------- Lalla transforms (route, dry road, drift physics, HUD, text)
 html = applyLalla(html);

@@ -700,5 +700,26 @@ export function applyLalla(htmlInput, { log = true } = {}) {
     '            onlineBoard.active(now, endless ? "rally" : "sprint");\n',
     '            if (endless) onlineBoard.active(now, "rally");\n');
 
+  // ------------------------------------------------------------------ (l) chase camera (E30 exterior, key C / CAM button)
+  replaceWinter("chase camera pose",
+    "      wc.updateMatrixWorld();\n      cam.updateMatrixWorld();\n",
+    "      wc.updateMatrixWorld();\n      cam.updateMatrixWorld();\n" +
+    "      window.__lallaChase?.pose({ st, wc, cam, T, renderOriginS, bodyOrientation });\n");
+  replaceWinter("chase hide interior",
+    "      u.peek.value = +peek;\n",
+    "      u.peek.value = +(peek || window.__lallaChaseOn);\n");
+  replaceWinter("chase belowDash",
+    "      belowDash.visible = !peek;\n",
+    "      belowDash.visible = !peek && !window.__lallaChaseOn;\n");
+  replaceWinter("chase bonnet cockpit",
+    "      drawBonnet(peek);\n      drawCockpit(t, peek);\n",
+    "      drawBonnet(peek || window.__lallaChaseOn);\n      drawCockpit(t, peek || window.__lallaChaseOn);\n");
+  replaceWinter("chase dial film",
+    "      if (!peek) drawDialGlow();\n",
+    "      if (!peek && !window.__lallaChaseOn) drawDialGlow();\n");
+  replaceWinter("chase film",
+    "      if (!peek) flushFilm(t);\n",
+    "      if (!peek && !window.__lallaChaseOn) flushFilm(t);\n");
+
   return html;
 }

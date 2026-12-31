@@ -187,8 +187,156 @@
     setInterval(ensure, 500);
   })();
 
+  // ------------------------------------------------------------------ chase camera (BMW M3 E30 exterior)
+  // Model: "[FREE] BMW M3 E30" by Martin Trafas, CC-BY-4.0 (THIRD_PARTY.md).
+  // e30.glb is fetched lazily on first switch to chase; cockpit players
+  // download nothing. Toggle: key C or CAM button. Choice persisted.
+  window.__lallaChaseOn = false;
+  (function chaseCam() {
+    let mode = "cockpit";
+    try { if (localStorage.getItem("lalla.camera") === "chase") mode = "chase"; } catch (e) {}
+    let env = null, root = null, wheels = [], tailMat = null;
+    let loading = false, loaded = false, failed = false;
+    let spin = 0, lastT = null, smoothPos = null, smoothYaw = null;
+    const btn = document.createElement("button");
+    btn.id = "lallaCamBtn"; btn.type = "button";
+    btn.textContent = "CAM";
+    btn.setAttribute("aria-label", "Toggle outside camera");
+    btn.style.cssText = "position:fixed;right:calc(env(safe-area-inset-right,0px) + 10px);bottom:36%;z-index:37;" +
+      "width:52px;height:52px;border-radius:50%;border:1px solid #ffffff33;background:#0a0e16b8;color:#fff;" +
+      "font:800 12px/1 ui-monospace,Consolas,monospace;letter-spacing:.08em;cursor:pointer;touch-action:manipulation";
+    document.body.appendChild(btn);
+    const paint = () => {
+      btn.textContent = loading ? "..." : (mode === "chase" ? "IN" : "CAM");
+      btn.setAttribute("aria-pressed", mode === "chase" ? "true" : "false");
+      window.__lallaChaseOn = mode === "chase" && loaded;
+      if (root) root.visible = window.__lallaChaseOn;
+    };
+    function banner(msg) {
+      ensureHud();
+      const b = document.getElementById("lallaBanner");
+      if (b) { b.textContent = msg; b.classList.remove("show"); void b.offsetWidth; b.classList.add("show"); }
+    }
+    function buildRig(gltf) {
+      const T = env.T;
+      root = new T.Group(); root.name = "E30_ChaseCar"; root.visible = false;
+      const inner = gltf.scene;
+      inner.rotation.y = Math.PI; // model nose is +z, engine forward is -z
+      root.add(inner);
+      const hemi = new T.HemisphereLight(0xbfd4e6, 0x4a3a28, 1.15);
+      const sun = new T.DirectionalLight(0xffd9a8, 2.2);
+      sun.position.set(-6, 8, -4);
+      root.add(hemi, sun, sun.target);
+      inner.updateMatrixWorld(true);
+      // Wheel corner groups (rim/tire/disc/caliper per corner, centres
+      // x=+-0.70, y=0.311, z=+1.350 front / -1.241 rear in model space).
+      const groups = [];
+      inner.traverse((o) => { if (/RIM|TIRE|Brake_disc|Brembo/.test(o.name || "") && o.children.length) groups.push(o); });
+      const corners = new Map();
+      for (const g of groups) {
+        const p = new T.Vector3(); g.getWorldPosition(p);
+        // world here is model space (root at origin, inner yaw PI flips x/z)
+        const mx = -p.x, mz = -p.z;
+        const key = (mx < 0 ? "L" : "R") + (mz > 0 ? "F" : "R");
+        if (!corners.has(key)) corners.set(key, { x: mx, z: mz, parts: [] });
+        corners.get(key).parts.push(g);
+      }
+      wheels = [];
+      for (const [key, c] of corners) {
+        const pivot = new T.Group(); pivot.position.set(c.x, 0.311, c.z); pivot.rotation.order = "YXZ";
+        const spinner = new T.Group(); pivot.add(spinner); inner.add(pivot);
+        for (const g of c.parts) {
+          const spins = !/Brembo/.test(g.name);
+          (spins ? spinner : pivot).attach(g);
+          g.position.set(0, 0, 0); g.quaternion.identity(); g.scale.set(1, 1, 1);
+        }
+        wheels.push({ pivot, spinner, front: key[1] === "F" });
+      }
+      inner.traverse((o) => {
+        if (o.isMesh) {
+          o.frustumCulled = false;
+          const m = o.material;
+          if (m && /TAILLIGHT/.test(m.name || "")) tailMat = m;
+          if (m && /WINDOWS|LENS/.test(m.name || "")) { m.transparent = true; m.opacity = 0.55; }
+        }
+      });
+      env.scene.add(root);
+      loaded = true;
+    }
+    function ensureLoad() {
+      if (loaded || loading || failed || !env) return;
+      loading = true; paint();
+      try {
+        const gl = globalThis.__rb22GLTF || (globalThis.__rb22GLTF = window.__rb22MakeGLTF());
+        const loader = new gl.GLTFLoader();
+        const attempt = (url) => fetch(url)
+          .then((r) => { if (!r.ok) throw new Error("e30.glb HTTP " + r.status); return r.arrayBuffer(); })
+          .then((buf) => new Promise((resolve, reject) => loader.parse(buf, "", resolve, reject)));
+        attempt("e30.glb").catch(() => attempt("e30.glb?retry=1"))
+          .then((gltf) => { buildRig(gltf); loading = false; paint(); })
+          .catch((err) => {
+            loading = false; failed = true; mode = "cockpit"; paint();
+            banner("E30 MODEL FAILED TO LOAD");
+            console.error("E30 chase model failed:", err);
+          });
+      } catch (err) { loading = false; failed = true; mode = "cockpit"; paint(); }
+    }
+    function toggle() {
+      mode = mode === "chase" ? "cockpit" : "chase";
+      try { localStorage.setItem("lalla.camera", mode); } catch (e) {}
+      if (mode === "chase") ensureLoad();
+      paint();
+    }
+    btn.addEventListener("click", toggle);
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "KeyC" && !e.repeat && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || "")) toggle();
+    });
+    window.__lallaChase = {
+      setEnv(e) { env = e; if (mode === "chase") ensureLoad(); paint(); },
+      pose(o) {
+        if (mode !== "chase") { if (root) root.visible = false; window.__lallaChaseOn = false; return; }
+        if (!loaded) { ensureLoad(); return; }
+        window.__lallaChaseOn = true;
+        const { st, wc, T, renderOriginS, bodyOrientation } = o;
+        const dt = lastT == null ? 0 : Math.max(0, Math.min(0.1, st.t - lastT));
+        if (dt > 0) { lastT = st.t; spin += (st.speed || 0) * dt / 0.311; }
+        const carPos = new T.Vector3(st.x, (st.roadY || 0) + (st.ht || 0), renderOriginS - st.s);
+        root.position.copy(carPos);
+        root.quaternion.copy(bodyOrientation);
+        root.visible = true;
+        for (const w of wheels) {
+          w.spinner.rotation.x = spin;
+          if (w.front) w.pivot.rotation.y = -(st.delta || 0);
+        }
+        if (tailMat) tailMat.emissiveIntensity = 0.35 + 2.4 * Math.min(1, st.brake || 0);
+        // Smoothed yaw-only chase: lag behind heading so drift angle reads.
+        const fwd = new T.Vector3(0, 0, -1).applyQuaternion(bodyOrientation);
+        const yaw = Math.atan2(-fwd.x, -fwd.z);
+        if (smoothYaw == null || dt === 0 && !smoothPos) smoothYaw = yaw;
+        let dy = yaw - smoothYaw;
+        while (dy > Math.PI) dy -= 2 * Math.PI;
+        while (dy < -Math.PI) dy += 2 * Math.PI;
+        smoothYaw += dy * (dt > 0 ? 1 - Math.exp(-dt * 3.2) : 1);
+        const back = new T.Vector3(Math.sin(smoothYaw), 0, Math.cos(smoothYaw));
+        const dist = 7.2 + Math.min(2.2, Math.abs(st.speed || 0) * 0.045);
+        const desired = carPos.clone().addScaledVector(back, dist).add(new T.Vector3(0, 2.6, 0));
+        if (!smoothPos) smoothPos = desired.clone();
+        else if (dt > 0) smoothPos.lerp(desired, 1 - Math.exp(-dt * 5));
+        else smoothPos.copy(desired);
+        wc.position.copy(smoothPos);
+        const look = carPos.clone().addScaledVector(back, -6).add(new T.Vector3(0, 1.0, 0));
+        wc.lookAt(look);
+        wc.fov = Math.min(78, wc.fov * (1 + 0.07 * Math.min(1, Math.abs(st.speed || 0) / 40)));
+        wc.updateProjectionMatrix();
+        wc.updateMatrixWorld();
+      }
+    };
+    paint();
+  })();
+
   // ------------------------------------------------------------------ scenery
   window.__lallaDress = function (env) {
+    window.__lallaChase?.setEnv(env);
     const { T, scene, roadX, roadLevel, roadSurface, roadSlope, lallaRow, lallaGladeWidth, lallaBends, lightUniforms, WORLD_LIGHT } = env;
     const PI = Math.PI, UP = new T.Vector3(0, 1, 0);
     const clamp01 = (x) => Math.max(0, Math.min(1, x));

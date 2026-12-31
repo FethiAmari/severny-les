@@ -14,7 +14,9 @@
     "test:steer": "node tools/steer-angle-test.mjs",
     "test:tyre": "node tools/tyre-spin-test.mjs",
     "shrink:glb": "node tools/shrink-glb.mjs",
-    "test:lalla-drift": "node tools/lalla-drift-test.mjs"
+    "test:lalla-drift": "node tools/lalla-drift-test.mjs",
+    "shrink:e30": "node tools/shrink-e30.mjs",
+    "test:lalla-chase": "node tools/lalla-chase-test.mjs"
   },
   "dependencies": {
     "three": "^0.187.0"
