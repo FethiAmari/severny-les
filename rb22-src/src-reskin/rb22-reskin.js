@@ -769,8 +769,8 @@ void main(){
           "color:#ffd9d4;font:600 14px/1.45 system-ui,Segoe UI,Arial,sans-serif;text-align:center";
         document.body.appendChild(el);
       }
-      el.textContent = "RB22 model (rb22.glb) failed to load. This build must be hosted " +
-        "(GitHub Pages / Vercel) with rb22.glb next to the page — opening the file directly will not work.";
+      el.textContent = "RB22 model (rb22.glb) failed to load: " + state.loadError +
+        ". This build must be hosted (GitHub Pages / Vercel) with rb22.glb next to the page — opening the file directly will not work.";
     }
 
     function boot() {
@@ -780,9 +780,15 @@ void main(){
         const loader = new gl.GLTFLoader();
         // Relative path: works at domain root and under a Pages subpath,
         // and the browser caches rb22.glb across rb22.html / monza.html.
-        fetch("rb22.glb")
+        // One automatic retry with a cache-busting URL: a deploy swap or
+        // a dropped connection mid-download otherwise leaves the fallback
+        // helmet up for the whole session with no way to recover.
+        const attempt = (url) => fetch(url)
           .then((r) => { if (!r.ok) throw new Error("rb22.glb HTTP " + r.status); return r.arrayBuffer(); })
-          .then((buf) => loader.parse(buf, "", onLoaded, loadError))
+          .then((buf) => new Promise((resolve, reject) => loader.parse(buf, "", resolve, reject)));
+        attempt("rb22.glb")
+          .catch(() => attempt("rb22.glb?retry=1"))
+          .then(onLoaded)
           .catch(loadError);
       } catch (err) {
         loadError(err);
