@@ -3890,13 +3890,49 @@ void main(){
         o.receiveShadow = !transparent;
       });
 
+      // Hide the baked-in driver helmet: it is merged into Object_9
+      // (redbull_paint, yellow halves x +/-0.127, y 0.606..0.797,
+      // z -0.032..0.088 in model space) with visor decal in Object_21
+      // and lower rim in Object_6. The driver-eye camera sits at
+      // z ~ -0.08, right behind it, so it filled the centre frame.
+      // Drop triangles whose centroid falls in the helmet box; the
+      // surrounding cockpit paint, headrest (Object_4, behind) and
+      // belts (Object_23, below) stay.
+      {
+        const rootInv = new T.Matrix4().copy(root.matrixWorld).invert();
+        const toRoot = new T.Matrix4(), v3 = new T.Vector3();
+        let removed = 0;
+        for (const n of ["Object_6", "Object_9", "Object_21"]) {
+          const mesh = meshes[n];
+          if (!mesh || !mesh.geometry.index) continue;
+          const geo = mesh.geometry, pos = geo.attributes.position, idx = geo.index.array;
+          toRoot.multiplyMatrices(rootInv, mesh.matrixWorld);
+          const kept = [];
+          for (let i = 0; i < idx.length; i += 3) {
+            let cx = 0, cy = 0, cz = 0;
+            for (let k = 0; k < 3; k++) {
+              v3.fromBufferAttribute(pos, idx[i + k]).applyMatrix4(toRoot);
+              cx += v3.x; cy += v3.y; cz += v3.z;
+            }
+            cx /= 3; cy /= 3; cz /= 3;
+            if (Math.abs(cx) <= 0.132 && cy >= 0.595 && cy <= 0.805 && cz >= -0.045 && cz <= 0.105) {
+              removed++;
+            } else {
+              kept.push(idx[i], idx[i + 1], idx[i + 2]);
+            }
+          }
+          geo.setIndex(kept);
+        }
+        state.helmetTrisRemoved = removed;
+      }
+
       // steering wheel parts are re-parented to the pivot
       state.wheelParts = [];
       for (const n of wheelNames) if (meshes[n]) { pivot.attach(meshes[n]); state.wheelParts.push(n); }
       if (state.wheelParts.length !== wheelNames.length)
         console.warn("RB22 steering wheel parts missing:", wheelNames.filter((n) => !meshes[n]));
 
-      // Procedural gloved hands (the GLB has no driver). Parented to the
+      // Procedural gloved hands (the GLB driver has no arms). Parented to the
       // steering pivot so they rotate with the wheel, gripping at 9 and 3
       // o'clock: wheel Object_16 spans x +/-0.134, height 0.491..0.665
       // around pivot [0, 0.578, 0.723], face tilted by the steer axis.
