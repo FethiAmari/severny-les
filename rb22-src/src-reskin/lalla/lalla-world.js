@@ -1,4 +1,4 @@
-// Lalla Setti drift dressing + HUD for the winter engine (minus-34.html).
+// Lalla Setti normal-road dressing + HUD for the winter engine (minus-34.html).
 // Injected as a classic script. Exposes:
 //   window.__lallaHud.create()/flash(...)   - lap overlay + wrap fade
 //   window.__lallaDress(env)                - procedural scenery builder
@@ -46,7 +46,7 @@
     const wrap = document.createElement("div");
     wrap.id = "lallaHud";
     wrap.innerHTML =
-      '<div class="mz-top"><span class="mz-lap" id="mzLap">DRIFT</span><span class="mz-cur" id="mzCur">0:00.000</span></div>' +
+      '<div class="mz-top"><span class="mz-lap" id="mzLap">LALLA SETTI</span><span class="mz-cur" id="mzCur">0:00.000</span></div>' +
       '<div class="mz-sub"><span>SECTOR<b id="mzLast">\u2014</b></span><span>BEST<b id="mzBest">\u2014</b></span><span>TOTAL<b id="mzTotal">\u2014</b></span></div>' +
       '<div class="mz-bar"><i id="mzBar"></i></div>';
     document.body.appendChild(wrap);
@@ -76,7 +76,7 @@
       }
       if (!els.hud.classList.contains("on")) els.hud.classList.add("on");
       els.hud.dataset.state = c.state || "";
-      put("lap", els.lap, "DRIFT " + Math.round((c.progress || 0) * 100) + "%");
+      put("lap", els.lap, "ROAD " + Math.round((c.progress || 0) * 100) + "%");
       put("cur", els.cur, fmtTime(c.cur));
       put("last", els.last, fmtTime(c.last));
       put("best", els.best, fmtTime(c.best));
@@ -379,15 +379,6 @@
       exclude(a - 2, b + 2, side, edgeAt(a, side) + offDist - 1.0, edgeAt(a, side) + offDist + 1.0);
     }
 
-    function tyreWall(side, a, b, offDist) {
-      for (let s = a; s <= b; s += 1.02) {
-        const off = side * (edgeAt(s, side) + offDist);
-        box(s, off, 0, 0.80, 0.78, 1.04, [0.032, 0.034, 0.040]);
-        const red = Math.floor((s - a) / 2.55) % 2 === 0;
-        box(s, off, 0.78, 0.84, 0.11, 1.06, red ? [0.50, 0.055, 0.045] : [0.60, 0.60, 0.58]);
-      }
-      exclude(a - 2, b + 2, side, edgeAt(a, side) + offDist - 1.2, edgeAt(a, side) + offDist + 1.4);
-    }
 
     function armcoRun(side, a, b, dist = 1.95) {
       for (let s = a; s < b; s += 6) {
@@ -400,18 +391,6 @@
       }
     }
 
-    function marshalPost(s, side) {
-      const offAbs = edgeAt(s, side) + 7.4;
-      const off = side * offAbs;
-      box(s, off, 0, 2.3, 2.5, 2.4, [0.25, 0.26, 0.27]);
-      box(s, off, 2.5, 2.75, 0.18, 2.85, [0.065, 0.07, 0.08]);
-      // window toward the track
-      box(s, off - side * 1.16, 1.15, 0.08, 0.72, 1.35, [1.35, 0.72, 0.22], 0, "emis");
-      // orange flashing beacon on a short mast
-      cyl(s, off, 2.68, 0.07, 2.2, 0.07, [0.12, 0.13, 0.15]);
-      sphere(s, off, 4.78, 0.34, 0.34, 0.34, [2.6, 1.15, 0.28], "emis");
-      exclude(s - 3, s + 3, side, offAbs - 2.2, offAbs + 2.2);
-    }
 
     function mast(s, side, h = 15.5) {
       let offAbs = edgeAt(s, side) + 11.5;
@@ -450,33 +429,6 @@
       cone(s, off + (g - 0.5) * -0.3, h * 0.56, w * 0.62, h * 0.46, w * 0.62, leaf);
     }
 
-    function gantry(s, text) {
-      const e = edgeAt(s, 1);
-      const hw = e + 2.9;
-      for (const side of [-1, 1]) {
-        box(s, side * hw, 0, 0.72, 7.9, 0.78, [0.075, 0.085, 0.10]);
-        box(s, side * hw, 0, 1.25, 0.42, 1.30, [0.13, 0.14, 0.16]);
-        // base chevrons (red/white) on tower
-        for (let i = 0; i < 5; i++) box(s + 0.42, side * hw, 0.5 + i * 0.62, 0.06, 0.32, 0.86, i % 2 ? [0.62, 0.62, 0.60] : [0.50, 0.055, 0.045]);
-      }
-      // truss chords
-      box(s, 0, 6.15, hw * 2 + 0.8, 0.34, 0.62, [0.07, 0.08, 0.095]);
-      box(s, 0, 7.75, hw * 2 + 0.8, 0.30, 0.62, [0.07, 0.08, 0.095]);
-      for (let x = -hw + 1.2; x < hw; x += 1.5) box(s, x, 6.25, 0.13, 1.55, 0.34, [0.09, 0.10, 0.12]);
-      // sign board facing approaching cars (+z)
-      addSign(s + 0.46, 0, 7.05, 6.8, 1.55, "gantry:" + text, { text, bg: "#8f1712", fg: "#f6f2ea", stripe: "#f1ece2", font: "italic 900 ", cw: 768, ch: 176, fs: 110, dy: 2 });
-      // starting lights: five pods with red lamps
-      for (let i = 0; i < 5; i++) {
-        const x = (i - 2) * 1.05;
-        box(s + 0.2, x, 5.55, 0.52, 0.62, 0.34, [0.035, 0.035, 0.04]);
-        for (let r = 0; r < 2; r++) {
-          const [px, py, pz, yaw] = localPose(s + 0.39, x, 5.95 - r * 0.32);
-          addGeo(s, "emis", unitSph, matrixAt(px, py, pz, yaw, 0.24, 0.24, 0.16), [3.6, 0.16, 0.10]);
-        }
-      }
-      exclude(s - 2, s + 2, -1, hw - 1, hw + 1);
-      exclude(s - 2, s + 2, 1, hw - 1, hw + 1);
-    }
 
     function bridge(s, text) {
       const e = edgeAt(s, 1), hw = e + 4.0;
@@ -504,8 +456,8 @@
     //  Plateau start by the mausoleum, hairpin switchbacks down the cliff,
     //  valley + Tlemcen on -x, rocky cliff on +x, cable car crossing mid-run.
     // =====================================================================
-    const GANTRY_S = 24;
-    gantry(GANTRY_S, "LALLA SETTI");
+    const ENTRANCE_S = 24;
+    // normal road entrance: direction sign only, no start arch
 
     // --- mausoleum landmark on the plateau (cliff side, near start)
     {
@@ -529,26 +481,48 @@
       { text: "LALLA SETTI", bg: "#0d4f3a", fg: "#f4f1e6", stripe: "#c8a24a", font: "900 ", cw: 768, ch: 144, fs: 92 });
     addSign(2620, -(edgeAt(2620, -1) + 3.2), 2.2, 7.5, 1.5, "ls:tlemcen",
       { text: "TLEMCEN", bg: "#0d4f3a", fg: "#f4f1e6", stripe: "#c8a24a", font: "900 ", cw: 768, ch: 144, fs: 104 });
-    addSign(1300, edgeAt(1300, 1) + 3.0, 2.0, 6.4, 1.3, "ls:drift",
-      { text: "DRIFT", bg: "#8f1712", fg: "#f6f2ea", font: "italic 900 ", cw: 640, ch: 128, fs: 92 });
-    // hairpin advice boards (station, outside side, km/h)
+    addSign(1300, edgeAt(1300, 1) + 3.0, 2.0, 6.4, 1.3, "ls:viewpoint",
+      { text: "LALLA SETTI", bg: "#0d4f3a", fg: "#f4f1e6", stripe: "#c8a24a", font: "900 ", cw: 768, ch: 144, fs: 92 });
+    // bend warning signs (station, outside side, advisory km/h)
     for (const [s, side, txt] of [[150, 1, "40"], [545, -1, "35"], [740, 1, "40"], [1115, -1, "35"],
                                   [1318, 1, "40"], [1745, -1, "35"], [1940, 1, "40"], [2345, -1, "45"]])
       distanceBoard(s, side, txt);
 
-    // --- tyre walls outside the hairpins
-    for (const [a, b, side] of [[215, 300, -1], [605, 690, 1], [800, 885, -1], [1175, 1265, 1],
-                                [1378, 1463, -1], [1805, 1895, -1], [2000, 2085, 1], [2405, 2490, 1]])
-      tyreWall(side, a, b, 3.4);
+    // normal road: no circuit tyre walls; guardrail + rock cut instead
 
-    // --- guardrails both sides, whole descent (cliff + valley edges)
+    // --- metal guardrail on the valley side only; rocky cut slope on +x
     for (let s = -90; s < env.worldEnd - 40; s += 6) {
-      const r = lallaRow(s);
-      for (const side of [-1, 1]) {
-        const g = side < 0 ? r.gl : r.gr;
-        if (g > 0.45) continue;
-        armcoRun(side, s, Math.min(s + 6, env.worldEnd - 40), 1.35);
-      }
+      armcoRun(-1, s, Math.min(s + 6, env.worldEnd - 40), 1.35);
+    }
+    // --- viewpoint parking laybys on the valley side: asphalt patch,
+    //     low concrete barrier, streetlight (lamps come from roadLamps)
+    for (const s of [520, 1085, 1620, 2180]) {
+      const off = -(edgeAt(s, -1) + 3.4);
+      box(s, off, -0.02, 6.4, 0.10, 34, [0.075, 0.073, 0.070]);
+      box(s, off - 3.1, 0, 0.45, 0.55, 34, [0.40, 0.39, 0.36]);
+      cyl(s - 14, off + 2.6, 0, 0.09, 6.2, 0.09, [0.16, 0.17, 0.19]);
+      box(s - 14, off + 1.6, 6.1, 2.0, 0.12, 0.35, [0.16, 0.17, 0.19]);
+      box(s - 14, off + 0.8, 5.95, 0.55, 0.14, 0.30, [1.5, 1.05, 0.5], 0, "emis");
+      exclude(s - 20, s + 20, -1, Math.abs(off) - 4, Math.abs(off) + 5);
+    }
+    // --- plateau leisure park near the mausoleum: lawn, small lake,
+    //     cafe terrace block, cable-car top station
+    {
+      const s = 150, off = edgeAt(s, 1) + 34;
+      box(s, off, -0.05, 30, 0.12, 46, [0.10, 0.20, 0.07]);
+      box(s + 6, off + 6, 0.02, 13, 0.10, 18, [0.10, 0.28, 0.38]);
+      box(s - 14, off - 4, 0, 10, 3.6, 14, [0.50, 0.46, 0.40]);
+      box(s - 14, off - 4, 3.6, 11, 0.35, 15, [0.30, 0.16, 0.10]);
+      for (let i = 0; i < 4; i++) box(s - 14, off - 11.2, 0.8, 0.08, 1.8, 1.6, [1.4, 0.95, 0.45], 0, "emis");
+      // playground hints
+      box(s + 16, off - 8, 0, 0.25, 2.6, 0.25, [0.55, 0.12, 0.08]);
+      box(s + 16, off - 5, 0, 0.25, 2.6, 0.25, [0.10, 0.25, 0.55]);
+      box(s + 16, off - 6.5, 2.5, 0.2, 0.2, 3.4, [0.60, 0.45, 0.08]);
+      // cable-car top station (plateau side)
+      box(70, edgeAt(70, -1) + 26, 0, 16, 7, 20, [0.46, 0.44, 0.41]);
+      box(70, edgeAt(70, -1) + 26, 7, 17.5, 0.5, 21.5, [0.12, 0.30, 0.26]);
+      box(70, edgeAt(70, -1) + 17.8, 2.2, 12, 3.2, 0.15, [1.2, 0.85, 0.45], 0, "emis");
+      exclude(40, 190, 1, off - 18, off + 18);
     }
 
     // --- cable car: line crossing the road mid-run + valley line
@@ -595,6 +569,9 @@
       }
     }
 
+    // tall Mansourah-like minaret standing over the city haze
+    box(1500, -150, -40, 4.5, 58, 4.5, [0.48, 0.44, 0.38]);
+    box(1500, -150, 18, 5.6, 1.0, 5.6, [0.10, 0.38, 0.30]);
     // --- pine forest + cliff rocks
     for (const [ga, gb, gside, gw] of env.lallaGlades) {
       for (const side of gside === 0 ? [-1, 1] : [gside]) {
@@ -606,7 +583,7 @@
             const offAbs = edgeAt(s, side) + 8.0 + row * 5.2 + (h1 - 0.5) * 3.0;
             if (offAbs > edgeAt(s, side) + gap + 6) continue;
             if (blocked(s, side * offAbs)) continue;
-            if (Math.abs(s - GANTRY_S) < 10) continue;
+            if (Math.abs(s - ENTRANCE_S) < 10) continue;
             poplar(s + (h1 - 0.4) * 2.5, side, offAbs, 8.5 + hash(s * 1.7 + row * 3.3 + side) * 5.5);
           }
           if (side > 0 && hash(s * 2.9) > 0.55) {
@@ -617,7 +594,6 @@
       }
     }
 
-    for (const [s, side] of [[420, 1], [960, -1], [1520, 1], [2150, -1], [2560, 1]]) marshalPost(s, side);
 
     // =====================================================================
     //  Build merged chunk meshes

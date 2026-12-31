@@ -1,4 +1,4 @@
-// Lalla Setti drift transform, applied directly on minus-34.html (original sedan, no RB22 reskin).
+// Lalla Setti normal mountain-road transform, applied directly on minus-34.html (original sedan, no RB22 reskin).
 // Exports applyLalla(html, { log }) -> html string.
 // Every patch asserts a unique anchor so silent drift in minus-34.html fails loudly.
 import { routeSource, ROUTE_LENGTH, LAPS } from "./lalla-route.mjs";
@@ -54,14 +54,10 @@ const WRITE_ROW = `      function writeRow(j, s, xyz2, relief2, profile2, base =
               // flat rain-soaked tarmac: fine aggregate, a gentle crown and worn wheel ruts
               const grain = noise(x * 1.7, s * 0.63), fine = noise(x * 5.3, s * 2.37);
               y = 0.008 + 0.005 * grain + 0.003 * fine - 0.006 * (r / edge) * (r / edge);
-              if (kOn > 0.01) {
-                const up = ramp(-1.08, -0.82, d), down = 1 - ramp(0.16, 0.46, d);
-                y += 0.052 * kOn * up * down;
-              }
               y -= 0.007 * bell2((r - 0.82) / 0.36) * (0.55 + 0.45 * noise(wx * 0.33, s * 0.21));
             } else {
               // dry grass shoulder, then rolling parkland
-              const lip = 0.052 * kOn * (1 - ramp(0.16, 0.46, d));
+              const lip = 0;
               const g = mix(0.008, 0.030, ramp(0, 0.5, d)) + 0.30 * ramp(0.2, 5.4, d);
               const roll = noise(wx * 0.37, s * 0.31) * 0.035 * ramp(0.7, 3.2, d);
               // Lalla Setti: rocky cliff rises on +x, valley falls away on -x toward Tlemcen
@@ -101,12 +97,12 @@ const DRY_FRAG_BODY = `
       // compact wet mirror pass for the rear capture (fogLimit < 50)
       if(fogLimit<50.){
         float tf=1.-smoothstep(-.05,.03,d);
-        float kerbR=smoothstep(-1.14,-.84,d)*(1.-smoothstep(.12,.46,d))*smoothstep(.25,.75,sideK);
+        float shoulderR=smoothstep(0.,.35,d)*(1.-smoothstep(.8,1.6,d));
         float gravR=smoothstep(0.,.07,d)*smoothstep(.30,.72,grav);
         vec3 b=mix(vec3(.030,.052,.020)+vec3(.012,.010,0.)*step(.5,grav),vec3(.058,.055,.052),tf);
-        b=mix(b,vec3(.52,.045,.032),kerbR);
+        b=mix(b,vec3(.20,.16,.11),shoulderR);
         b=mix(b,vec3(.16,.135,.105),gravR);
-        b=mix(b,vec3(.52,.54,.56)*.8,dryBand(-.48,-.12,d,.02)*tf*(1.-kerbR));
+        b=mix(b,vec3(.52,.54,.56)*.8,dryBand(-.42,-.18,d,.02)*tf);
         vec3 lit=winterLight(P,N)*b;
         gl_FragColor=vec4(winterFog(lit,P),1.);
         #include <colorspace_fragment>
@@ -120,14 +116,16 @@ const DRY_FRAG_BODY = `
       vec4 farN=texture2D(snowGrain,P.xz*.0105+vec2(.61,.23))-.5;
       // ---------------- surface masks
       float tarmac=1.-smoothstep(-fw,fw,d);
-      float kerbMask=smoothstep(-1.14,-.84,d)*(1.-smoothstep(.12,.46,d))*smoothstep(.25,.75,sideK);
-      float gravelMask=smoothstep(0.,.07,d)*smoothstep(.30,.72,grav);
-      float grassMask=(1.-tarmac)*(1.-gravelMask)*(1.-kerbMask);
-      float lineMask=dryBand(-.48,-.12,d,.025)*tarmac*(1.-smoothstep(.35,.8,sideK));
+      float shoulderMask=smoothstep(-.02,.30,d)*(1.-smoothstep(1.0,2.2,d));
+      float dirtMask=smoothstep(.3,1.2,d)*(1.-smoothstep(3.,7.,d));
+      float grassMask=(1.-tarmac)*(1.-dirtMask)*(1.-shoulderMask);
+      float edgeLine=dryBand(-.42,-.18,d,.025)*tarmac;
+      float centreDash=dryBand(-.075,.075,x,.02)*tarmac*step(mod(s,9.),4.5);
+      float lineMask=max(edgeLine,centreDash);
       // start / finish chequered bands (station 0 and the wrap station ${FIN})
       float slA=s,slB=s-${FIN};
       float bandA=1.-smoothstep(.40,.46,abs(slA)),bandB=1.-smoothstep(.40,.46,abs(slB));
-      float startBand=max(bandA,bandB);
+      float startBand=0.;
       float sl=bandA>=bandB?slA:slB;
       float checker=mod(floor((x+13.)/.46)+floor((sl+.46)/.46),2.);
       // racing-line rubber and exposed aggregate
@@ -142,30 +140,30 @@ const DRY_FRAG_BODY = `
       asphalt+=vec3(.045,.043,.040)*agg;
       float crack=dryBand(-.055,-.022,mid.r+fine.r*.55,.012)*smoothstep(-.1,.25,big.b);
       asphalt*=1.-.5*crack;
-      // red / white kerbs, 2.4 m stripes
+      // worn dirt shoulder beside the asphalt
       float stripe=mod(floor(s/2.4+(x<0.?0.:.5)),2.);
-      vec3 kerbCol=mix(vec3(.42,.026,.018),vec3(.54,.55,.54),stripe);
-      kerbCol*=.80+.26*(fine.b+.5)+.12*(micro.b+.5);
-      kerbCol=mix(kerbCol,vec3(.21,.17,.14),smoothstep(.06,.30,mid.a+.15)*.42);
-      // wet gravel and grass
-      vec3 gravelCol=mix(vec3(.13,.11,.085),vec3(.30,.26,.20),clamp(micro.b+.5,0.,1.));
-      gravelCol*=.70+.40*(fine.b+.5);
+      vec3 shoulderCol=mix(vec3(.20,.16,.11),vec3(.26,.21,.14),stripe);
+      shoulderCol*=.80+.26*(fine.b+.5)+.12*(micro.b+.5);
+      shoulderCol=mix(shoulderCol,vec3(.21,.17,.14),smoothstep(.06,.30,mid.a+.15)*.42);
+      // dry dirt verge and grass
+      vec3 dirtCol=mix(vec3(.13,.11,.085),vec3(.30,.26,.20),clamp(micro.b+.5,0.,1.));
+      dirtCol*=.70+.40*(fine.b+.5);
       float blade=clamp(fine.b*.5+micro.b*.5+.5,0.,1.);
       vec3 grassCol=mix(vec3(.055,.052,.026),vec3(.10,.095,.045),blade);
       grassCol*=.72+.42*(big.b+.5);
       grassCol=mix(grassCol,vec3(.16,.11,.07),smoothstep(.02,.28,mid.b)*.55*smoothstep(4.,18.,d));
       vec3 base=asphalt*tarmac;
-      base=mix(base,kerbCol,kerbMask);
-      base=mix(base,gravelCol,gravelMask);
+      base=mix(base,shoulderCol,shoulderMask);
+      base=mix(base,dirtCol,dirtMask);
       base=mix(base,grassCol,grassMask);
       base=mix(base,vec3(.52,.54,.56)*(.62+.38*agg),lineMask);
-      base=mix(base,mix(vec3(.010,.011,.013),vec3(.58,.60,.62),checker),startBand*tarmac*(1.-kerbMask));
-      // ---------------- water: sheets, puddles in the ruts, pools at the kerb and on the verge
+      base=mix(base,vec3(.58,.60,.62),startBand*tarmac);
+      // ---------------- water: sheets, puddles in the ruts, pools on the verge
       float pn=big.b*.85+mid.b*.55+fine.b*.22+.22*farN.b;
       float puddle=0.;
       float edgePool=0.;
       puddle=max(puddle,edgePool*.82);
-      puddle*=tarmac*(1.-kerbMask)*(1.-lineMask*.6)*(1.-startBand*.7);
+      puddle*=tarmac*(1.-lineMask*.6);
       puddle=clamp(puddle,0.,1.);
       float gwater=0.;
       float gpool=0.;
@@ -177,9 +175,9 @@ const DRY_FRAG_BODY = `
       float bump=.035+.075*rough;
       vec3 n=normalize(N+vec3((fine.r+micro.r*.55)*bump+(mid.r+big.r*.5)*.075*rough,0.,(fine.g+micro.g*.55)*bump+(mid.g+big.g*.5)*.075*rough));
       float gloss=clamp(.16+.20*agg,.05,.42);
-      gloss*=tarmac; // kerbs, gravel and grass are matte
-      gloss=clamp(gloss+.42*kerbMask+.07*gravelMask+.16*grassMask*(1.-gpool),0.,.98);
-      gloss*=1.-.55*water*(gravelMask+grassMask);
+      gloss*=tarmac; // shoulders and grass are matte
+      gloss=clamp(gloss+.05*shoulderMask+.16*grassMask*(1.-gpool),0.,.98);
+      gloss*=1.-.55*water*(dirtMask+grassMask);
       // ---------------- lighting
       vec3 V=normalize(cameraPosition-P);
       float NdotV=max(dot(n,V),0.);
@@ -215,7 +213,7 @@ const DRY_FRAG_BODY = `
       // Fresnel sky sheen on standing water
       lit+=vec3(.16,.085,.038)*fres*(.18+.50*gloss);
       lit+=spec*(.22+.78*fres);
-      // wet kerbs and white paint throw back a little of the glare
+      // white road paint throws back a little of the glare
       lit+=base*fres*.30*(.4+.6*gloss);
       gl_FragColor=vec4(winterFog(lit,P),1.);
       #include <colorspace_fragment>
@@ -223,7 +221,7 @@ const DRY_FRAG_BODY = `
 
 const DRESS_CALL =
   `    const roadSurface = updRoad.surface;\n` +
-  `    if (typeof window.__lallaDress === "function") window.__lallaDress({ worldEnd, T, scene: world, roadX, roadLevel, roadAt, roadSurface, roadSlope, roadTilt, trackDistance, roadStation, routeLength, finishStation, lallaRow, lallaGladeWidth, lallaGlades, lallaBends, lallaKerbs, lallaGravels, lallaPit, lightUniforms, WORLD_LIGHT });\n`;
+  `    if (typeof window.__lallaDress === "function") window.__lallaDress({ worldEnd, T, scene: world, roadX, roadLevel, roadAt, roadSurface, roadSlope, roadTilt, trackDistance, roadStation, routeLength, finishStation, lallaRow, lallaGladeWidth, lallaGlades, lallaBends, lallaShoulders, lallaVerges, lallaPit, lightUniforms, WORLD_LIGHT });\n`;
 
 const LALLA_BLOCK = `      const lalla = window.__lallaState = { lap: 1, laps: ${LAPS}, lapStart: 0, last: null, best: null, state: "", progress: 0 };
       const lallaWrapDx = roadX(0) - roadX(finishStation);
@@ -316,21 +314,21 @@ export function applyLalla(htmlInput, { log = true } = {}) {
   {
     const m = html.match(/<title>[^<]*<\/title>/);
     if (!m) throw new Error("lalla title not found");
-    html = html.replace(m[0], "<title>Lalla Setti · Drift · Tlemcen</title>");
+    html = html.replace(m[0], "<title>Lalla Setti · Tlemcen</title>");
     note("title");
   }
   replaceOnce("apple title", '<meta name="apple-mobile-web-app-title" content="−34°">', '<meta name="apple-mobile-web-app-title" content="Lalla Setti">');
-  replaceOnce("document.title", "   document.title='−34° · '+tr('Ралли и спринт')+' · v119 · Pioneer';", "   document.title='Lalla Setti · Drift · Tlemcen';");
+  replaceOnce("document.title", "   document.title='−34° · '+tr('Ралли и спринт')+' · v119 · Pioneer';", "   document.title='Lalla Setti · Tlemcen';");
   replaceAll("h1 text", '<h1 dir="ltr">−34°</h1>', '<h1 dir="ltr">LALLA SETTI</h1>', 1);
-  replaceOnce("chooseSprint static", "Спринт · 2,28 км</button>", "Дрифт · 3,55 км</button>");
-  replaceOnce("pause tag", '<div id="pauseMode" class="tag">−34° &nbsp; / &nbsp; 2,28 км</div>', '<div id="pauseMode" class="tag">Lalla Setti · Drift &nbsp; / &nbsp; 3,55 км</div>');
+  replaceOnce("chooseSprint static", "Спринт · 2,28 км</button>", "Дорога · 3,55 км</button>");
+  replaceOnce("pause tag", '<div id="pauseMode" class="tag">−34° &nbsp; / &nbsp; 2,28 км</div>', '<div id="pauseMode" class="tag">Lalla Setti road &nbsp; / &nbsp; 3,55 км</div>');
   replaceAll("intro title var", 'title.textContent = "\\u221234\\xB0";', 'title.textContent = "LALLA SETTI";', 2);
   replaceAll("chooseSprint label",
     'get("chooseSprint").innerHTML = symbol("M22 7 42 27 22 47 M42 7 62 27 42 47 M62 7 82 27 62 47") + "<span>\\u0421\\u043F\\u0440\\u0438\\u043D\\u0442</span>";',
     'get("chooseSprint").innerHTML = symbol("M22 7 42 27 22 47 M42 7 62 27 42 47 M62 7 82 27 62 47") + "<span>\\u0413\\u043E\\u043D\\u043A\\u0430</span>";', 2);
   replaceOnce("track winterSprint",
     '["winterSprint", "\\u0417\\u0438\\u043C\\u043D\\u044F\\u044F \\u043D\\u043E\\u0447\\u044C", 2.5, "M48 4v46M41 10l7 6 7-6M41 44l7-6 7 6M28 15.5l40 23M30 25l8-4.5-1-9M59 42.5l-1-9 8-4.5M28 38.5l40-23M30 29l8 4.5-1 9M59 11.5l-1 9 8 4.5"]',
-    '["winterSprint", "Lalla Setti · Drift", 3.55, "M30 6v42M30 9h38l-9 10 9 10H30M22 15l-4 8M15 22l-4 8M22 31l-4 8"]');
+    '["winterSprint", "Lalla Setti road", 3.55, "M30 6v42M30 9h38l-9 10 9 10H30M22 15l-4 8M15 22l-4 8M22 31l-4 8"]');
   replaceOnce("winterSprint size label",
     '            get("winterSprint").querySelector("small").textContent = unitText(2.5, "\\u043A\\u043C");\n',
     '            get("winterSprint").querySelector("small").textContent = unitText(3.55, "\\u043A\\u043C");\n');
@@ -379,33 +377,33 @@ export function applyLalla(htmlInput, { log = true } = {}) {
     note("road fragment shader");
   }
 
-  // ------------------------------------------------------------------ (d) drift physics (dry, rear grip lower, 6 gears, ~185 km/h)
-  // Front mu 0.95, rear 0.76: rear breaks away first; handbrake lock 0.97.
-  replaceWinter("mu drift",
+  // ------------------------------------------------------------------ (d) easy road physics (dry, controlled drift, 6 gears, ~160 km/h)
+  // Front mu 1.05, rear 0.85: grippy, rear slides only on handbrake/throttle; lock 0.85.
+  replaceWinter("mu road",
     "        const mu = (0.583 + 0.026 * rut + 0.019 * sin(ws * 0.131) + 9e-3 * sin(ws * 0.333 + off) - 0.157 * loose) * (front ? 1 : 1.034);\n",
-    "        const mu = (0.95 + 0.02 * rut - 0.55 * loose) * (front ? 1 : 0.80);\n");
+    "        const mu = (1.05 + 0.02 * rut - 0.55 * loose) * (front ? 1 : 0.81);\n");
   replaceWinter("brake demand",
     "        const brakeDemand = c.brake * (front ? 0.32 : 0.18) * mass * 7.7;\n",
-    "        const brakeDemand = c.brake * (front ? 0.32 : 0.18) * mass * 11;\n");
+    "        const brakeDemand = c.brake * (front ? 0.32 : 0.18) * mass * 10;\n");
   replaceWinter("tyre stiffness",
     "        const flex = Math.tanh(angle * (front ? 14 * (1 + 0.066 * set + 0.048 * offGas) : 15.5 * (1 + 0.05 * offGas))) * (1 - 0.15 * smoothEdge(0.135, 0.51, abs(angle)));\n",
-    "        const flex = Math.tanh(angle * (front ? 18 * (1 + 0.066 * set + 0.048 * offGas) : 13 * (1 + 0.05 * offGas))) * (1 - 0.15 * smoothEdge(0.135, 0.51, abs(angle)));\n");
+    "        const flex = Math.tanh(angle * (front ? 20 * (1 + 0.066 * set + 0.048 * offGas) : 15 * (1 + 0.05 * offGas))) * (1 - 0.15 * smoothEdge(0.135, 0.51, abs(angle)));\n");
   replaceWinter("surfaceDrag dry",
     "        const surfaceDrag = (0.014 + 0.047 * loose + (0.025 + 0.075 * smoothEdge(4, 17, spd)) * deep) * fz;\n",
     "        const surfaceDrag = (0.011 + 0.07 * loose + (0.03 + 0.10 * smoothEdge(4, 17, spd)) * deep) * fz;\n");
   replaceWinter("yaw damping",
     "      M -= c.yawRate * (470 + 1700 * sat(abs(c.beta) * 2.5) + max(0, 4 - spd) * 375);\n",
-    "      M -= c.yawRate * (620 + 1150 * sat(abs(c.beta) * 2.5) + max(0, 4 - spd) * 375);\n");
+    "      M -= c.yawRate * (850 + 1600 * sat(abs(c.beta) * 2.5) + max(0, 4 - spd) * 375);\n");
   replaceWinter("steering lock",
     "      const low = smoothEdge(0.5, 7, spd), maxLock = 0.066 + 0.497 / (1 + 0.012 * spd * spd);\n",
-    "      const low = smoothEdge(0.5, 7, spd), maxLock = 0.10 + 0.62 / (1 + 0.008 * spd * spd);\n");
+    "      const low = smoothEdge(0.5, 7, spd), maxLock = 0.08 + 0.52 / (1 + 0.010 * spd * spd);\n");
   replaceWinter("rack speed",
     "      const rackSpeed = 1.72 + 1.08 * recovery + manualCatch * (0.42 + 0.76 * sustainedCatch);\n",
-    "      const rackSpeed = 2.6 + 1.08 * recovery + manualCatch * (0.42 + 0.76 * sustainedCatch);\n");
+    "      const rackSpeed = 2.2 + 1.08 * recovery + manualCatch * (0.42 + 0.76 * sustainedCatch);\n");
   // 8-speed box toward 320 km/h in gear 8 (rpm scale kept, LCD stays valid)
   replaceWinter("gear ratios",
     "    const gearRatios = [0, 11.45, 7.36, 5.09, 3.98, 3.1];\n    const topSpeedKmh = 150;\n    const upshiftRpm = [0, 5300, 5300, 5300, 4750];\n",
-    "    const gearRatios = [0, 10.5, 7.0, 5.0, 3.9, 3.15, 2.62];\n    const topSpeedKmh = 185;\n    const upshiftRpm = [0, 6000, 6000, 6000, 6000, 6000];\n");
+    "    const gearRatios = [0, 10.0, 6.8, 4.9, 3.85, 3.1, 2.75];\n    const topSpeedKmh = 160;\n    const upshiftRpm = [0, 6000, 6000, 6000, 6000, 6000];\n");
   replaceWinter("gear count manual",
     "        if (sequential) {\n          if (input.shiftStep === 1 && c.gear < 5) shiftTo(c, c.gear + 1);\n",
     "        if (sequential) {\n          if (input.shiftStep === 1 && c.gear < 6) shiftTo(c, c.gear + 1);\n");
@@ -417,14 +415,14 @@ export function applyLalla(htmlInput, { log = true } = {}) {
     "      while (gear > 0 && gear < 6 && !lowerGearSafe(c, gear)) gear++;\n");
   replaceWinter("engine torque",
     "      const torque = 195 + 43 * bell(c.rpm, 3900, 1880) - 36 * smoothEdge(5450, 6500, c.rpm);\n",
-    "      const torque = 305 + 62 * bell(c.rpm, 4200, 2000) - 30 * smoothEdge(5450, 6500, c.rpm);\n");
+    "      const torque = 260 + 50 * bell(c.rpm, 4200, 2000) - 30 * smoothEdge(5450, 6500, c.rpm);\n");
   replaceWinter("drive cap",
     "      const drive = (reverse ? -1 : 1) * min(5500, torque * ratio * 0.89 / 0.318)",
-    "      const drive = (reverse ? -1 : 1) * min(7600, torque * ratio * 0.89 / 0.318)");
+    "      const drive = (reverse ? -1 : 1) * min(6200, torque * ratio * 0.89 / 0.318)");
 
   replaceWinter("handbrake lock",
     "        const lock = -0.78 * cap / max(1.7, Math.hypot(lat, long));\n",
-    "        const lock = -0.97 * cap / max(1.7, Math.hypot(lat, long));\n");
+    "        const lock = -0.85 * cap / max(1.7, Math.hypot(lat, long));\n");
   // ------------------------------------------------------------------ (e) no precipitation (dry)
   replaceWinter("rain alpha off", "    alpha=.46*smoothstep(.0,.6,q.y-ground)*(1.-smoothstep(27.,48.,length(q-car)))*clear;\n", "    alpha=0.;\n");
   replaceWinter("rain streak alpha off", "   alpha*=clamp(radius/(radius+len)*2.1,.16,1.)*smoothstep(.55,1.42,-v.z);\n", "   alpha=0.;\n");

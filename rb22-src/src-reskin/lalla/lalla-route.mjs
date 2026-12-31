@@ -4,7 +4,7 @@
 // official 5.793 km Lalla lap.
 //
 // Corridor: x = roadX(s) + offset, z = -s.  "right" is +x.  A lap starts at
-// station 0 (start/finish gantry / checkered line) and ends at finishStation
+// station 0 (plateau entrance) and ends at finishStation
 // (roadStation(5793) ~ 5194.8), after which the game wraps back to station 0.
 
 export const ROUTE_LENGTH = 3550;
@@ -13,25 +13,25 @@ export const LAPS = 1;
 // [name, stationStart, stationEnd, headingAfterK, adviceSpeedKmh, options]
 // headingAfterK is dx/ds of the corridor centreline after the bend (right = +).
 export const BENDS = [
-  ["Plateau hairpin 1", 225, 281, 1.16, 38],
-  ["Pine sweeper", 420, 495, 0.44, 75],
-  ["Cliff hairpin 2", 615, 671, -1.2, 36],
-  ["Cliff hairpin 3", 810, 866, 1.2, 38],
-  ["Cable-car kink", 998, 1065, 0.56, 85],
-  ["Valley hairpin 4", 1185, 1245, -1.24, 35],
-  ["Valley hairpin 5", 1388, 1444, 1.16, 40],
-  ["Long left", 1575, 1688, -0.52, 80],
-  ["Rock hairpin 6", 1815, 1875, 1.28, 34],
-  ["Rock hairpin 7", 2010, 2066, -1.16, 38],
-  ["Lower sweeper", 2212, 2310, 0.4, 90],
-  ["Final hairpin", 2415, 2471, -0.96, 42],
-  ["Tlemcen straight", 2550, 2602, 0.0, 130, { exit: true }],
+  ["Plateau bend 1", 225, 345, 0.88, 45],
+  ["Pine sweeper", 430, 520, 0.38, 70],
+  ["Cliff bend 2", 610, 730, -0.88, 45],
+  ["Cliff bend 3", 815, 935, 0.88, 45],
+  ["Cable-car bend", 1010, 1085, 0.48, 75],
+  ["Valley bend 4", 1170, 1290, -0.92, 42],
+  ["Valley bend 5", 1375, 1495, 0.85, 48],
+  ["Long left", 1580, 1690, -0.45, 75],
+  ["Rock bend 6", 1775, 1895, 0.92, 42],
+  ["Rock bend 7", 1980, 2100, -0.85, 48],
+  ["Lower sweeper", 2190, 2290, 0.35, 80],
+  ["Final bend", 2375, 2485, -0.72, 52],
+  ["Tlemcen straight", 2550, 2602, 0.0, 110, { exit: true }],
 ];
 
 // high points [station, elevation] — gentle Lalla-like undulation
 export const HIGH_POINTS = [
-  [0, 118], [450, 112], [825, 96], [1200, 78], [1575, 60],
-  [1950, 42], [2325, 28], [2700, 22], [3300, 22],
+  [0, 118], [450, 110], [825, 100], [1200, 88], [1575, 76],
+  [1950, 64], [2325, 54], [2700, 48], [3300, 48],
 ];
 
 // open "park" zones: [stationStart, stationEnd, side(0=both), widthBeyondEdge]
@@ -43,18 +43,9 @@ export const GLADES = [
 ];
 
 function zonesFromBends() {
-  const kerbs = [], gravel = [];
-  for (const [name, a, b, k, speed, opt = {}] of BENDS) {
-    if (opt.exit) continue;
-    const long = b - a > 100;
-    const ext = long ? 20 : 9;
-    // kerbs both sides through the bend and its exit
-    kerbs.push([a - 6, b + ext, 0, 1.0]);
-    // gravel traps: outside of long corners, both sides of chicanes
-    if (long) gravel.push([a - (name === "Parabolica" ? 22 : 12), b + 26, -1, 1]);
-    else gravel.push([a - 20, b + 24, 0, 1]);
-  }
-  return { kerbs, gravel };
+  // Normal mountain road: no circuit run-off zones. Dirt shoulders only,
+  // handled in the road shader; these arrays stay empty for the row writer.
+  return { shoulders: [], verges2: [] };
 }
 
 export const ZONES = zonesFromBends();
@@ -69,19 +60,19 @@ export function routeSource() {
     const lallaBends = ${JSON.stringify(bends)};
     const routeBends = lallaBends.map((b) => [b[0], b[1], b[2]]);
     const bendSpeeds = lallaBends.map((b) => b[3]);
-    const lallaKerbs = ${JSON.stringify(ZONES.kerbs)};
-    const lallaGravels = ${JSON.stringify(ZONES.gravel)};
+    const lallaShoulders = ${JSON.stringify(ZONES.shoulders)};
+    const lallaVerges = ${JSON.stringify(ZONES.verges2)};
     const lallaGlades = ${JSON.stringify(GLADES)};
     const lallaPit = ${JSON.stringify(PIT)};
     function lallaRow(s) {
       let kl = 0, kr = 0, gl = 0, gr = 0;
-      for (const [a, b, side, w] of lallaKerbs) {
+      for (const [a, b, side, w] of lallaShoulders) {
         if (s <= a - 2 || s >= b + 2) continue;
         const v = w * smoothEdge(a - 2, a + 1.5, s) * (1 - smoothEdge(b - 1.5, b + 2, s));
         if (side <= 0) kl = max(kl, v);
         if (side >= 0) kr = max(kr, v);
       }
-      for (const [a, b, side, w] of lallaGravels) {
+      for (const [a, b, side, w] of lallaVerges) {
         if (s <= a - 3 || s >= b + 3) continue;
         const v = w * smoothEdge(a - 3, a + 2, s) * (1 - smoothEdge(b - 2, b + 3, s));
         if (side <= 0) gl = max(gl, v);
