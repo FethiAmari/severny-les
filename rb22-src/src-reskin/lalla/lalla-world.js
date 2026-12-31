@@ -71,6 +71,10 @@
     const driftHint = document.createElement("div");
     driftHint.id = "lallaDriftHint";
     driftHint.textContent = "Steer + Space + W gas to drift \u2014 hold Space to keep drifting";
+    const rotateHint = document.createElement("div");
+    rotateHint.id = "lallaDriftHint";
+    rotateHint.textContent = "Rotate phone to landscape for a wider view";
+    document.body.appendChild(rotateHint);
     document.body.appendChild(driftHint);
     let hintStart = 0, hintDone = false;
     const els = {
@@ -91,8 +95,10 @@
         if (els.hud.classList.contains("on")) els.hud.classList.remove("on");
         driftPill.classList.remove("on");
         driftHint.classList.remove("on");
+        rotateHint.classList.remove("on");
         return;
       }
+      rotateHint.classList.toggle("on", window.innerHeight > window.innerWidth);
       const drifting = !!window.__lallaDriftActive;
       driftPill.classList.toggle("on", drifting);
       if (!hintStart) hintStart = performance.now();
@@ -565,7 +571,8 @@
 
     // --- metal guardrail on the valley side only; rocky cut slope on +x
     for (let s = -90; s < env.worldEnd - 40; s += 6) {
-      armcoRun(-1, s, Math.min(s + 6, env.worldEnd - 40), 1.35);
+      armcoRun(-1, s, Math.min(s + 6, env.worldEnd - 40), 1.6);
+      armcoRun(1, s, Math.min(s + 6, env.worldEnd - 40), 1.6);
     }
     // --- viewpoint parking laybys on the valley side: asphalt patch,
     //     low concrete barrier, streetlight (lamps come from roadLamps)
@@ -653,14 +660,14 @@
             const h1 = hash(s * 0.37 + row * 17.3 + side * 5.1);
             if (h1 < (side > 0 ? 0.22 : 0.42)) continue;
             const gap = lallaGladeWidth(s, side);
-            const offAbs = edgeAt(s, side) + 8.0 + row * 5.2 + (h1 - 0.5) * 3.0;
+            const offAbs = edgeAt(s, side) + 11.0 + row * 5.2 + (h1 - 0.5) * 3.0;
             if (offAbs > edgeAt(s, side) + gap + 6) continue;
             if (blocked(s, side * offAbs)) continue;
             if (Math.abs(s - ENTRANCE_S) < 10) continue;
             poplar(s + (h1 - 0.4) * 2.5, side, offAbs, 8.5 + hash(s * 1.7 + row * 3.3 + side) * 5.5);
           }
           if (side > 0 && hash(s * 2.9) > 0.55) {
-            const offAbs = edgeAt(s, 1) + 4.6 + hash(s * 1.3) * 5;
+            const offAbs = edgeAt(s, 1) + 7.5 + hash(s * 1.3) * 5;
             if (!blocked(s, offAbs)) cone(s, offAbs, -0.4, 2.6 + hash(s) * 2.4, 2.2 + hash(s * 3.1) * 2.6, 2.6, [0.20, 0.15, 0.11]);
           }
         }

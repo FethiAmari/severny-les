@@ -67,5 +67,28 @@ check("opposite direction holds", right.holdMed > 32 && right.maxBeta < 55, JSON
 const off = run({ on: false });
 check("toggle OFF = zero assist", !off.activeSeen && off.maxBeta < 0.01, JSON.stringify(off));
 
+// Smooth package: tighter radius, ramped angle, speed governor.
+{
+  const c = { beta: 0, yawRate: 0 }; let o = null, rampT = null;
+  for (let t = 0; t < 3; t += 1 / 240) {
+    o = lallaDriftAssist(c, { raw: 1, gas: 1, hand: 1, brake: 0, spd: 15, reverse: false, crashing: false, on: true }, 1 / 240);
+    c.yawRate += (o.M / 2480 - 0.8 * c.yawRate) / 240;
+    c.beta += ((o.L / 1445) / 15 - c.yawRate - 0.55 * c.beta) / 240;
+    if (rampT === null && Math.abs(c.beta) > 0.35) rampT = t; // 20deg
+  }
+  const radius = 15 / o.turn;
+  check("radius at 15 m/s tight <22m", radius < 22, "radius " + radius.toFixed(1) + "m turn " + o.turn.toFixed(2));
+  check("angle ramps in 0.15-0.9s to 20deg", rampT > 0.15 && rampT < 0.9, "rampT " + rampT.toFixed(2));
+  const fast = { beta: -0.6, yawRate: 0.7 };
+  let fo = null;
+  for (let t = 0; t < 1; t += 1 / 240)
+    fo = lallaDriftAssist(fast, { raw: 1, gas: 1, hand: 1, brake: 0, spd: 27, reverse: false, crashing: false, on: true }, 1 / 240);
+  check("governor auto-brakes 97km/h entry", fo.F < 0 && fo.capSpd <= 21.5, "F " + Math.round(fo.F) + " cap " + (fo.capSpd * 3.6).toFixed(0) + "km/h");
+  const slow = { beta: -0.6, yawRate: 0.7 };
+  let so = null;
+  for (let t = 0; t < 1; t += 1 / 240)
+    so = lallaDriftAssist(slow, { raw: 1, gas: 1, hand: 1, brake: 0, spd: 15, reverse: false, crashing: false, on: true }, 1 / 240);
+  check("governor sustains at 54km/h", so.F > 0, "F " + Math.round(so.F));
+}
 console.log(fails ? fails + " FAILURES" : "ALL PASS");
 process.exit(fails ? 1 : 0);

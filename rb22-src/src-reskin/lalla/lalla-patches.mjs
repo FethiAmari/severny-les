@@ -278,12 +278,12 @@ export const DRIFT_ASSIST_SRC = `
     function lallaDriftAssist(c, inp, h2) {
       const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
       const st = c.__lallaDrift || (c.__lallaDrift = { active: false, side: 0, blend: 0, exitT: 0, target: 0, steerSm: 0 });
-      const out = { M: 0, L: 0, F: 0, blend: 0, active: false, target: 0 };
+      const out = { M: 0, L: 0, F: 0, blend: 0, active: false, target: 0, turn: 0, capSpd: 0 };
       const spd = inp.spd;
       const raw = clamp(inp.raw || 0, -1, 1);
       // Keyboard steer is binary (+-1): smooth it into a progressive input.
       // Slew-limited so a tapped key gives partial steer, held key full steer.
-      const slew = (Math.abs(raw) > Math.abs(st.steerSm) && Math.sign(raw) === Math.sign(st.steerSm || raw) ? 2.8 : 5.5) * h2;
+      const slew = (Math.abs(raw) > Math.abs(st.steerSm) && Math.sign(raw) === Math.sign(st.steerSm || raw) ? 2.2 : 4.0) * h2;
       st.steerSm += clamp(raw - st.steerSm, -slew, slew);
       if (!inp.on || inp.reverse || inp.crashing || spd < 3.5 || inp.brake > 0.55) {
         st.active = false; st.blend = 0; st.exitT = 0; st.target = 0;
@@ -312,32 +312,40 @@ export const DRIFT_ASSIST_SRC = `
         st.active = false; st.blend = 0; st.exitT = 0; st.target = 0;
         return out;
       }
-      st.blend = clamp(st.blend + h2 * (exiting && Math.abs(c.beta) < 0.12 ? -2.2 : 7), 0, 1);
+      st.blend = clamp(st.blend + h2 * (exiting && Math.abs(c.beta) < 0.12 ? -1.6 : 3.2), 0, 1);
       if (st.blend <= 0) { st.active = false; return out; }
       // Slip target 35-45deg: base 35.5, +steer-into, +gas, -counter-steer.
       let target = 0.62 + 0.14 * Math.max(0, steerInto) + 0.05 * inp.gas - 0.18 * Math.max(0, -steerInto);
       target = clamp(target, 0.52, 0.78);
-      if (exiting) target = Math.max(0, st.target - h2 * 1.8);
+      // Ramp the angle in/out smoothly instead of snapping to target.
+      target = st.target + clamp(target - st.target, -h2 * 1.5, h2 * 1.5);
+      if (exiting) target = Math.max(0, st.target - h2 * 1.2);
       st.target = target;
       const betaT = side * target;
       const e = betaT - c.beta;
       // Bend turn rate follows smoothed steer clearly: more steer = tighter radius.
-      const turn = clamp(0.22 + 0.38 * Math.max(0, steerInto) + 0.10 * inp.gas - 0.16 * Math.max(0, -steerInto), 0.08, 0.72)
+      const turn = clamp(0.30 + 0.48 * Math.max(0, steerInto) + 0.08 * inp.gas - 0.16 * Math.max(0, -steerInto), 0.10, 0.85)
         * clamp(spd / 16, 0.5, 1.05);
       let yawDes = -side * turn - 2.2 * e;
       if (exiting) yawDes = clamp(yawDes, -0.22, 0.22) - 0.9 * c.beta;
-      yawDes = clamp(yawDes, -0.78, 0.78); // tighter yaw cap: no spin
+      yawDes = clamp(yawDes, -0.85, 0.85); // yaw cap: no spin
       const mass = 1445, Iz = 2480;
       // Strong authority vs tyre forces + cancel engine yaw damping while active.
       out.M = (clamp(Iz * 11 * (yawDes - c.yawRate), -17000, 17000) + c.yawRate * 1100) * st.blend;
-      let aLat = clamp((exiting ? 8 : 4.6) * e * Math.max(spd, 6) * 0.16 + (-side) * spd * turn * 0.42, -10.5, 10.5);
+      let aLat = clamp((exiting ? 6.5 : 4.0) * e * Math.max(spd, 6) * 0.16 + (-side) * spd * turn * 0.55, -10.5, 10.5);
       if (Math.abs(c.beta) > 0.87) aLat = clamp(aLat - Math.sign(c.beta) * 7, -12, 12);
       out.L = mass * aLat * st.blend;
       // Speed sustain: holding Space cuts engine drive 98% in the engine, so
       // push forward hard enough that the drift does not bog down to exit speed.
       const sustain = exiting ? 0.6 * inp.gas
         : 2.6 * inp.gas + (inp.hand > 0.12 ? 1.9 : 0) + Math.max(0, 13 - spd) * 0.16;
-      out.F = mass * sustain * st.blend;
+      // Speed governor: sustain the drift, but cap ~76-86 km/h (tighter with
+      // more steer) and gently auto-brake a too-fast entry instead of
+      // pushing wide into the trees.
+      const capSpd = 24 - 3 * Math.max(0, steerInto);
+      const governed = exiting ? sustain : Math.min(sustain, clamp((capSpd - spd) * 0.35, -2.2, sustain));
+      out.F = mass * governed * st.blend;
+      out.turn = turn; out.capSpd = capSpd;
       out.blend = st.blend;
       out.active = st.blend > 0.2 && !exiting;
       out.target = target;
@@ -515,6 +523,10 @@ export function applyLalla(htmlInput, { log = true } = {}) {
   // ------------------------------------------------------------------ (e) no precipitation (dry)
   replaceWinter("rain alpha off", "    alpha=.46*smoothstep(.0,.6,q.y-ground)*(1.-smoothstep(27.,48.,length(q-car)))*clear;\n", "    alpha=0.;\n");
   replaceWinter("rain streak alpha off", "   alpha*=clamp(radius/(radius+len)*2.1,.16,1.)*smoothstep(.55,1.42,-v.z);\n", "   alpha=0.;\n");
+  // Windshield glass solver off: no droplets/film on a dry golden-hour road.
+  replaceWinter("glass droplets off",
+    "    function advanceGlass(st, dt) {\n      if (dt > 0) glassSolver?.advance(st, dt);\n    }\n",
+    "    function advanceGlass(st, dt) { /* dry road: glass stays clean */ }\n");
 
   // ------------------------------------------------------------------ (f) golden-hour sun, sky and fog
   replaceWinter("sun + ambient",
@@ -528,10 +540,10 @@ export function applyLalla(htmlInput, { log = true } = {}) {
     "   float k=(.35+.65*cone)*vis*60./(rad+5.)*(1.-smoothstep(230.,1250.,rad))*.15;\n");
   replaceWinter("fog clear",
     "  return exp(-meters*(.014+.005*skyGlow+.000053*meters))*\n",
-    "  return exp(-meters*(.0035+.001*skyGlow+.000012*meters))*\n");
-  replaceWinter("fog haze warm", " vec3 haze=vec3(.028,.026,.023)*pow(scatter,34.)*(1.-exp(-len*.044));\n", " vec3 haze=vec3(.55,.30,.13)*pow(scatter,26.)*(1.-exp(-len*.030));\n");
-  replaceWinter("fog air warm", " vec3 air=vec3(.00020,.00029,.00044)+clearing*low*vec3(.00155,.00185,.00215);\n", " vec3 air=vec3(.34,.30,.36)+clearing*low*vec3(.62,.34,.13);\n");
-  replaceWinter("sky background", "      world.background = skyBase.setRGB(0.035 + 0.104 * sky, 0.044 + 0.106 * sky, 0.061 + 0.109 * sky);\n", "      world.background = skyBase.setRGB(0.42 + 0.18 * sky, 0.30 + 0.13 * sky, 0.30 + 0.10 * sky);\n");
+    "  return exp(-meters*(.0012+.0004*skyGlow+.000004*meters))*\n");
+  replaceWinter("fog haze warm", " vec3 haze=vec3(.028,.026,.023)*pow(scatter,34.)*(1.-exp(-len*.044));\n", " vec3 haze=vec3(.18,.09,.035)*pow(scatter,34.)*(1.-exp(-len*.012));\n");
+  replaceWinter("fog air warm", " vec3 air=vec3(.00020,.00029,.00044)+clearing*low*vec3(.00155,.00185,.00215);\n", " vec3 air=vec3(.10,.085,.09)+clearing*low*vec3(.20,.10,.04);\n");
+  replaceWinter("sky background", "      world.background = skyBase.setRGB(0.035 + 0.104 * sky, 0.044 + 0.106 * sky, 0.061 + 0.109 * sky);\n", "      world.background = skyBase.setRGB(0.36 + 0.16 * sky, 0.34 + 0.12 * sky, 0.42 + 0.14 * sky);\n");
 
   // ------------------------------------------------------------------ (g) sunlit trees (no snow load)
   replaceWinter("bark snow (older copy)",

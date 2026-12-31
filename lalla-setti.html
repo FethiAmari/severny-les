@@ -3431,6 +3431,10 @@ THE SOFTWARE.
     const driftHint = document.createElement("div");
     driftHint.id = "lallaDriftHint";
     driftHint.textContent = "Steer + Space + W gas to drift \u2014 hold Space to keep drifting";
+    const rotateHint = document.createElement("div");
+    rotateHint.id = "lallaDriftHint";
+    rotateHint.textContent = "Rotate phone to landscape for a wider view";
+    document.body.appendChild(rotateHint);
     document.body.appendChild(driftHint);
     let hintStart = 0, hintDone = false;
     const els = {
@@ -3451,8 +3455,10 @@ THE SOFTWARE.
         if (els.hud.classList.contains("on")) els.hud.classList.remove("on");
         driftPill.classList.remove("on");
         driftHint.classList.remove("on");
+        rotateHint.classList.remove("on");
         return;
       }
+      rotateHint.classList.toggle("on", window.innerHeight > window.innerWidth);
       const drifting = !!window.__lallaDriftActive;
       driftPill.classList.toggle("on", drifting);
       if (!hintStart) hintStart = performance.now();
@@ -3925,7 +3931,8 @@ THE SOFTWARE.
 
     // --- metal guardrail on the valley side only; rocky cut slope on +x
     for (let s = -90; s < env.worldEnd - 40; s += 6) {
-      armcoRun(-1, s, Math.min(s + 6, env.worldEnd - 40), 1.35);
+      armcoRun(-1, s, Math.min(s + 6, env.worldEnd - 40), 1.6);
+      armcoRun(1, s, Math.min(s + 6, env.worldEnd - 40), 1.6);
     }
     // --- viewpoint parking laybys on the valley side: asphalt patch,
     //     low concrete barrier, streetlight (lamps come from roadLamps)
@@ -4013,14 +4020,14 @@ THE SOFTWARE.
             const h1 = hash(s * 0.37 + row * 17.3 + side * 5.1);
             if (h1 < (side > 0 ? 0.22 : 0.42)) continue;
             const gap = lallaGladeWidth(s, side);
-            const offAbs = edgeAt(s, side) + 8.0 + row * 5.2 + (h1 - 0.5) * 3.0;
+            const offAbs = edgeAt(s, side) + 11.0 + row * 5.2 + (h1 - 0.5) * 3.0;
             if (offAbs > edgeAt(s, side) + gap + 6) continue;
             if (blocked(s, side * offAbs)) continue;
             if (Math.abs(s - ENTRANCE_S) < 10) continue;
             poplar(s + (h1 - 0.4) * 2.5, side, offAbs, 8.5 + hash(s * 1.7 + row * 3.3 + side) * 5.5);
           }
           if (side > 0 && hash(s * 2.9) > 0.55) {
-            const offAbs = edgeAt(s, 1) + 4.6 + hash(s * 1.3) * 5;
+            const offAbs = edgeAt(s, 1) + 7.5 + hash(s * 1.3) * 5;
             if (!blocked(s, offAbs)) cone(s, offAbs, -0.4, 2.6 + hash(s) * 2.4, 2.2 + hash(s * 3.1) * 2.6, 2.6, [0.20, 0.15, 0.11]);
           }
         }
@@ -81132,7 +81139,7 @@ uniform bool unshadowedMist;
 uniform vec4 cachedRay[6];
 ${lampPathGLSL}
 float transmittance(float meters){
-  return exp(-meters*(.0035+.001*skyGlow+.000012*meters))*
+  return exp(-meters*(.0012+.0004*skyGlow+.000004*meters))*
      (1.-smoothstep(.765*fogLimit,fogLimit,meters));
 }
 vec3 fogAtLamp(int i,vec3 r,float endT){
@@ -81215,7 +81222,7 @@ vec3 winterFog(vec3 c,vec3 p) {
  vec3 ray=p-cameraPosition;
  float len=length(ray); vec3 r=ray/max(.001,len);
  float scatter=max(0.,dot(aim,r));
- vec3 haze=vec3(.55,.30,.13)*pow(scatter,26.)*(1.-exp(-len*.030));
+ vec3 haze=vec3(.18,.09,.035)*pow(scatter,34.)*(1.-exp(-len*.012));
  for(int i=0;i<6;i++)haze+=fogAtLamp(i,r,len);
  ${lastLantern ? "if(wordCenter.w>0.)haze+=mistAtWords(r,len);" : ""}
  // Converge to a single, almost black air colour on the trees, snow
@@ -81223,7 +81230,7 @@ vec3 winterFog(vec3 c,vec3 p) {
  // lamp integral intact, including partial occlusion on nearby boughs.
  float through=transmittance(len);
  float low=1.-smoothstep(-.035,.225,r.y);
- vec3 air=vec3(.34,.30,.36)+clearing*low*vec3(.62,.34,.13);
+ vec3 air=vec3(.10,.085,.09)+clearing*low*vec3(.20,.10,.04);
  return c*through+haze+air*(1.-through);
 }`;
     const lightUniforms = { beamMap: { value: reflectorMap() }, clearing: { value: 0 }, airTime: { value: 0 }, fogLimit: { value: 109 }, car: { value: V() }, aim: { value: V() }, beamUp: { value: V(0, 1, 0) }, lamps: { value: Array.from({ length: 6 }, () => new T.Vector4()) }, skyGlow: { value: 1 } };
@@ -81488,6 +81495,11 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
     }
     const sprintRanges = routeBends.map(([a, b]) => ({ a, b }));
     function bendTreeSetback(s) {
+      // Forgiving roadside: engine trees sit ~6 m further back in bends.
+      for (const { a, b } of sprintRanges) {
+        if (s <= a - 30) return 0;
+        if (s < b + 30) return 6 * smoothEdge(a - 30, a + 10, s) * (1 - smoothEdge(b - 10, b + 30, s));
+      }
       return 0;
     }
     // Remaining legacy names referenced by the (non-endless) winter builders.
@@ -81968,12 +81980,12 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
     function lallaDriftAssist(c, inp, h2) {
       const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
       const st = c.__lallaDrift || (c.__lallaDrift = { active: false, side: 0, blend: 0, exitT: 0, target: 0, steerSm: 0 });
-      const out = { M: 0, L: 0, F: 0, blend: 0, active: false, target: 0 };
+      const out = { M: 0, L: 0, F: 0, blend: 0, active: false, target: 0, turn: 0, capSpd: 0 };
       const spd = inp.spd;
       const raw = clamp(inp.raw || 0, -1, 1);
       // Keyboard steer is binary (+-1): smooth it into a progressive input.
       // Slew-limited so a tapped key gives partial steer, held key full steer.
-      const slew = (Math.abs(raw) > Math.abs(st.steerSm) && Math.sign(raw) === Math.sign(st.steerSm || raw) ? 2.8 : 5.5) * h2;
+      const slew = (Math.abs(raw) > Math.abs(st.steerSm) && Math.sign(raw) === Math.sign(st.steerSm || raw) ? 2.2 : 4.0) * h2;
       st.steerSm += clamp(raw - st.steerSm, -slew, slew);
       if (!inp.on || inp.reverse || inp.crashing || spd < 3.5 || inp.brake > 0.55) {
         st.active = false; st.blend = 0; st.exitT = 0; st.target = 0;
@@ -82002,32 +82014,40 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
         st.active = false; st.blend = 0; st.exitT = 0; st.target = 0;
         return out;
       }
-      st.blend = clamp(st.blend + h2 * (exiting && Math.abs(c.beta) < 0.12 ? -2.2 : 7), 0, 1);
+      st.blend = clamp(st.blend + h2 * (exiting && Math.abs(c.beta) < 0.12 ? -1.6 : 3.2), 0, 1);
       if (st.blend <= 0) { st.active = false; return out; }
       // Slip target 35-45deg: base 35.5, +steer-into, +gas, -counter-steer.
       let target = 0.62 + 0.14 * Math.max(0, steerInto) + 0.05 * inp.gas - 0.18 * Math.max(0, -steerInto);
       target = clamp(target, 0.52, 0.78);
-      if (exiting) target = Math.max(0, st.target - h2 * 1.8);
+      // Ramp the angle in/out smoothly instead of snapping to target.
+      target = st.target + clamp(target - st.target, -h2 * 1.5, h2 * 1.5);
+      if (exiting) target = Math.max(0, st.target - h2 * 1.2);
       st.target = target;
       const betaT = side * target;
       const e = betaT - c.beta;
       // Bend turn rate follows smoothed steer clearly: more steer = tighter radius.
-      const turn = clamp(0.22 + 0.38 * Math.max(0, steerInto) + 0.10 * inp.gas - 0.16 * Math.max(0, -steerInto), 0.08, 0.72)
+      const turn = clamp(0.30 + 0.48 * Math.max(0, steerInto) + 0.08 * inp.gas - 0.16 * Math.max(0, -steerInto), 0.10, 0.85)
         * clamp(spd / 16, 0.5, 1.05);
       let yawDes = -side * turn - 2.2 * e;
       if (exiting) yawDes = clamp(yawDes, -0.22, 0.22) - 0.9 * c.beta;
-      yawDes = clamp(yawDes, -0.78, 0.78); // tighter yaw cap: no spin
+      yawDes = clamp(yawDes, -0.85, 0.85); // yaw cap: no spin
       const mass = 1445, Iz = 2480;
       // Strong authority vs tyre forces + cancel engine yaw damping while active.
       out.M = (clamp(Iz * 11 * (yawDes - c.yawRate), -17000, 17000) + c.yawRate * 1100) * st.blend;
-      let aLat = clamp((exiting ? 8 : 4.6) * e * Math.max(spd, 6) * 0.16 + (-side) * spd * turn * 0.42, -10.5, 10.5);
+      let aLat = clamp((exiting ? 6.5 : 4.0) * e * Math.max(spd, 6) * 0.16 + (-side) * spd * turn * 0.55, -10.5, 10.5);
       if (Math.abs(c.beta) > 0.87) aLat = clamp(aLat - Math.sign(c.beta) * 7, -12, 12);
       out.L = mass * aLat * st.blend;
       // Speed sustain: holding Space cuts engine drive 98% in the engine, so
       // push forward hard enough that the drift does not bog down to exit speed.
       const sustain = exiting ? 0.6 * inp.gas
         : 2.6 * inp.gas + (inp.hand > 0.12 ? 1.9 : 0) + Math.max(0, 13 - spd) * 0.16;
-      out.F = mass * sustain * st.blend;
+      // Speed governor: sustain the drift, but cap ~76-86 km/h (tighter with
+      // more steer) and gently auto-brake a too-fast entry instead of
+      // pushing wide into the trees.
+      const capSpd = 24 - 3 * Math.max(0, steerInto);
+      const governed = exiting ? sustain : Math.min(sustain, clamp((capSpd - spd) * 0.35, -2.2, sustain));
+      out.F = mass * governed * st.blend;
+      out.turn = turn; out.capSpd = capSpd;
       out.blend = st.blend;
       out.active = st.blend > 0.2 && !exiting;
       out.target = target;
@@ -84502,9 +84522,7 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
     function wipeNow(t) {
       return glassSolver?.wipe(t) ?? false;
     }
-    function advanceGlass(st, dt) {
-      if (dt > 0) glassSolver?.advance(st, dt);
-    }
+    function advanceGlass(st, dt) { /* dry road: glass stays clean */ }
     function bladePhase(t) {
       const elapsed = t - (glassSolver?.start ?? -Infinity);
       return elapsed > 0 && elapsed < strokeTime ? sin(PI * elapsed / strokeTime) ** 1.5 : 0;
@@ -88631,7 +88649,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
       const sky = 0.45 + 0.21 * cos(0.031 * s - 0.46) + 0.12 * sin(0.069 * s);
       lightUniforms.skyGlow.value = sky;
       lightUniforms.clearing.value = smoothEdge(1, 23, (gladeWidth(s, -1) + gladeWidth(s, 1)) * 0.5);
-      world.background = skyBase.setRGB(0.42 + 0.18 * sky, 0.30 + 0.13 * sky, 0.30 + 0.10 * sky);
+      world.background = skyBase.setRGB(0.36 + 0.16 * sky, 0.34 + 0.12 * sky, 0.42 + 0.14 * sky);
       updRoad.ensure?.(s);
       updForest(t, s);
     }

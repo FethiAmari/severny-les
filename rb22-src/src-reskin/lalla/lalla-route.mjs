@@ -191,6 +191,11 @@ export function routeSource() {
     }
     const sprintRanges = routeBends.map(([a, b]) => ({ a, b }));
     function bendTreeSetback(s) {
+      // Forgiving roadside: engine trees sit ~6 m further back in bends.
+      for (const { a, b } of sprintRanges) {
+        if (s <= a - 30) return 0;
+        if (s < b + 30) return 6 * smoothEdge(a - 30, a + 10, s) * (1 - smoothEdge(b - 10, b + 30, s));
+      }
       return 0;
     }
     // Remaining legacy names referenced by the (non-endless) winter builders.
