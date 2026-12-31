@@ -268,20 +268,27 @@
       failed = false;
       if (!env) { banner("CHASE CAMERA LOADING..."); return; }
       loading = true; paint(); banner("CHASE CAMERA LOADING...");
+      const fail = (err) => {
+        loading = false; failed = true; mode = "cockpit"; paint();
+        const why = String((err && err.message) || err || "unknown").slice(0, 90);
+        banner(location.protocol === "file:" ? "CHASE NEEDS HOSTED / LOCALHOST PAGE" : "E30 MODEL FAILED: " + why);
+        console.error("E30 chase model failed:", err);
+      };
       try {
+        // GLTF bundle reads the engine three namespace from __rb22Three
+        // (reskin boot sets it; Lalla must too, else bundle throws).
+        globalThis.__rb22Three = env.T;
         const gl = globalThis.__rb22GLTF || (globalThis.__rb22GLTF = window.__rb22MakeGLTF());
         const loader = new gl.GLTFLoader();
-        const attempt = (url) => fetch(url)
+        const timeout = (p) => Promise.race([p, new Promise((_, reject) =>
+          setTimeout(() => reject(new Error("e30.glb load timeout 15s")), 15000))]);
+        const attempt = (url) => timeout(fetch(url)
           .then((r) => { if (!r.ok) throw new Error("e30.glb HTTP " + r.status); return r.arrayBuffer(); })
-          .then((buf) => new Promise((resolve, reject) => loader.parse(buf, "", resolve, reject)));
+          .then((buf) => new Promise((resolve, reject) => loader.parse(buf, "", resolve, reject))));
         attempt("e30.glb").catch(() => attempt("e30.glb?retry=1"))
           .then((gltf) => { buildRig(gltf); loading = false; paint(); banner("CHASE CAMERA"); })
-          .catch((err) => {
-            loading = false; failed = true; mode = "cockpit"; paint();
-            banner(location.protocol === "file:" ? "CHASE NEEDS HOSTED / LOCALHOST PAGE" : "E30 MODEL FAILED - CHECK e30.glb HOSTED");
-            console.error("E30 chase model failed:", err);
-          });
-      } catch (err) { loading = false; failed = true; mode = "cockpit"; paint(); }
+          .catch(fail);
+      } catch (err) { fail(err); }
     }
     function toggle() {
       mode = mode === "chase" ? "cockpit" : "chase";
