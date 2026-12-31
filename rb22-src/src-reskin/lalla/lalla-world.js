@@ -41,7 +41,15 @@
       "padding:8px 16px;border-radius:999px;background:#0a0e16c4;border:1px solid #ffffff2a;color:#fff;font:700 14px/1 ui-monospace,Consolas,monospace;" +
       "letter-spacing:.12em;text-shadow:0 2px 8px #000;white-space:nowrap}" +
       "#lallaBanner.show{animation:mzBanner 2.2s ease-out forwards}" +
-      "@keyframes mzBanner{0%{opacity:0;transform:translate(-50%,-50%) scale(.9)}10%{opacity:1;transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-56%) scale(1)}}";
+      "@keyframes mzBanner{0%{opacity:0;transform:translate(-50%,-50%) scale(.9)}10%{opacity:1;transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-56%) scale(1)}}" +
+      "#lallaDriftPill{position:fixed;left:50%;bottom:18%;transform:translateX(-50%);z-index:36;display:none;padding:7px 22px;border-radius:999px;" +
+      "background:linear-gradient(160deg,#ff7a2fd9,#d4322cd9);border:1px solid #ffd9b0;color:#fff;font:800 20px/1 ui-monospace,Consolas,monospace;" +
+      "letter-spacing:.28em;text-shadow:0 2px 6px #0009;pointer-events:none;box-shadow:0 6px 22px #0008}" +
+      "#lallaDriftPill.on{display:block}" +
+      "#lallaDriftHint{position:fixed;left:50%;bottom:11%;transform:translateX(-50%);z-index:36;display:none;max-width:94vw;box-sizing:border-box;" +
+      "padding:8px 16px;border-radius:999px;background:#0a0e16c4;border:1px solid #ffffff2a;color:#ffe2c4;" +
+      "font:700 14px/1.3 ui-monospace,Consolas,monospace;letter-spacing:.04em;text-align:center;pointer-events:none;text-shadow:0 2px 8px #000}" +
+      "#lallaDriftHint.on{display:block}";
     document.head.appendChild(st);
     const wrap = document.createElement("div");
     wrap.id = "lallaHud";
@@ -56,6 +64,15 @@
     const banner = document.createElement("div");
     banner.id = "lallaBanner";
     document.body.appendChild(banner);
+    const driftPill = document.createElement("div");
+    driftPill.id = "lallaDriftPill";
+    driftPill.textContent = "DRIFT";
+    document.body.appendChild(driftPill);
+    const driftHint = document.createElement("div");
+    driftHint.id = "lallaDriftHint";
+    driftHint.textContent = "Steer + Space + W gas to drift \u2014 hold Space to keep drifting";
+    document.body.appendChild(driftHint);
+    let hintStart = 0, hintDone = false;
     const els = {
       hud: wrap, lap: wrap.querySelector("#mzLap"), cur: wrap.querySelector("#mzCur"),
       last: wrap.querySelector("#mzLast"), best: wrap.querySelector("#mzBest"),
@@ -72,8 +89,15 @@
       const c = window.__lallaClock ? window.__lallaClock() : null;
       if (!c || !c.show) {
         if (els.hud.classList.contains("on")) els.hud.classList.remove("on");
+        driftPill.classList.remove("on");
+        driftHint.classList.remove("on");
         return;
       }
+      const drifting = !!window.__lallaDriftActive;
+      driftPill.classList.toggle("on", drifting);
+      if (!hintStart) hintStart = performance.now();
+      if (drifting) hintDone = true;
+      driftHint.classList.toggle("on", !hintDone && performance.now() - hintStart < 14000);
       if (!els.hud.classList.contains("on")) els.hud.classList.add("on");
       els.hud.dataset.state = c.state || "";
       put("lap", els.lap, window.__lallaDriftActive ? "DRIFT" : "ROAD " + Math.round((c.progress || 0) * 100) + "%");

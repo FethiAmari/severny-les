@@ -268,7 +268,7 @@ const LALLA_BLOCK = `      const lalla = window.__lallaState = { lap: 1, laps: $
 // unit-tested directly (tools/lalla-drift-test.mjs). Sign conventions from the
 // engine: beta = atan2(v, |u|); drift side = sign(beta); yawRate sign is
 // opposite the side; raw steer positive toward the side = counter-steer.
-// Controller: hold slip angle at a target (30-41 deg) with a yaw-rate PD loop
+// Controller: hold slip angle at a target (35-45 deg), latched while handbrake held, with a yaw-rate PD loop
 // (torque M) plus a lateral force L driving beta to target; yaw is capped so
 // the car cannot spin past ~50 deg while active. Steering into the bend
 // tightens/raises the angle, counter-steer unwinds, throttle widens/sustains,
@@ -277,57 +277,69 @@ const LALLA_BLOCK = `      const lalla = window.__lallaState = { lap: 1, laps: $
 export const DRIFT_ASSIST_SRC = `
     function lallaDriftAssist(c, inp, h2) {
       const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
-      const st = c.__lallaDrift || (c.__lallaDrift = { active: false, side: 0, blend: 0, exitT: 0, target: 0 });
+      const st = c.__lallaDrift || (c.__lallaDrift = { active: false, side: 0, blend: 0, exitT: 0, target: 0, steerSm: 0 });
       const out = { M: 0, L: 0, F: 0, blend: 0, active: false, target: 0 };
       const spd = inp.spd;
-      if (!inp.on || inp.reverse || inp.crashing || spd < 4.5 || inp.brake > 0.55) {
+      const raw = clamp(inp.raw || 0, -1, 1);
+      // Keyboard steer is binary (+-1): smooth it into a progressive input.
+      // Slew-limited so a tapped key gives partial steer, held key full steer.
+      const slew = (Math.abs(raw) > Math.abs(st.steerSm) && Math.sign(raw) === Math.sign(st.steerSm || raw) ? 2.8 : 5.5) * h2;
+      st.steerSm += clamp(raw - st.steerSm, -slew, slew);
+      if (!inp.on || inp.reverse || inp.crashing || spd < 3.5 || inp.brake > 0.55) {
         st.active = false; st.blend = 0; st.exitT = 0; st.target = 0;
         return out;
       }
-      const raw = clamp(inp.raw || 0, -1, 1);
       if (!st.active) {
-        const handEntry = inp.hand > 0.25 && Math.abs(raw) > 0.22 && spd > 7.5;
-        const powerEntry = inp.gas > 0.72 && Math.abs(raw) > 0.5 && spd > 11 && Math.abs(c.beta) > 0.07;
-        const slideEntry = inp.hand > 0.25 && Math.abs(c.beta) > 0.24 && spd > 7.5;
+        // Arcade entry, no pre-slip needed. Keyboard: Space+steer, or full W+full steer.
+        const handEntry = inp.hand > 0.15 && Math.abs(raw) > 0.15 && spd > 5;
+        const powerEntry = inp.gas > 0.85 && Math.abs(raw) > 0.85 && spd > 8;
+        const slideEntry = inp.hand > 0.15 && Math.abs(c.beta) > 0.18 && spd > 5;
         if (!handEntry && !powerEntry && !slideEntry) return out;
         st.active = true;
         st.side = Math.abs(c.beta) > 0.09 ? Math.sign(c.beta) : -Math.sign(raw);
         st.exitT = 0;
+        st.steerSm = raw * 0.55;
       }
       const side = st.side;
-      const steerInto = clamp(-side * raw, -1, 1); // + into bend, - counter-steer
-      const wantExit = (steerInto < -0.5 && inp.hand < 0.12) ||
-        (inp.gas < 0.06 && inp.hand < 0.12 && steerInto < 0.05) || spd < 5.5;
+      const steerInto = clamp(-side * st.steerSm, -1, 1); // + into bend, - counter-steer
+      // Latched while Space/handbrake held: never exits mid-drift.
+      // Exit only: handbrake released AND (counter-steer or straighten), or crawl speed.
+      const wantExit = spd < 4 ||
+        (inp.hand < 0.12 && (steerInto < -0.35 || Math.abs(raw) < 0.15));
       st.exitT = wantExit ? st.exitT + h2 : 0;
-      const exiting = st.exitT > 0.22;
+      const exiting = st.exitT > 0.2;
       if (exiting && Math.abs(c.beta) < 0.07) {
         st.active = false; st.blend = 0; st.exitT = 0; st.target = 0;
         return out;
       }
-      st.blend = clamp(st.blend + h2 * (exiting && Math.abs(c.beta) < 0.12 ? -2.6 : 4.5), 0, 1);
+      st.blend = clamp(st.blend + h2 * (exiting && Math.abs(c.beta) < 0.12 ? -2.2 : 7), 0, 1);
       if (st.blend <= 0) { st.active = false; return out; }
-      // slip-angle target: base 30deg, +steer-into, +throttle, -counter-steer; exit -> 0
-      let target = 0.52 + 0.17 * Math.max(0, steerInto) + 0.07 * inp.gas - 0.22 * Math.max(0, -steerInto);
-      target = clamp(target, 0.30, 0.72);
-      if (exiting) target = Math.max(0, st.target - h2 * 1.7);
+      // Slip target 35-45deg: base 35.5, +steer-into, +gas, -counter-steer.
+      let target = 0.62 + 0.14 * Math.max(0, steerInto) + 0.05 * inp.gas - 0.18 * Math.max(0, -steerInto);
+      target = clamp(target, 0.52, 0.78);
+      if (exiting) target = Math.max(0, st.target - h2 * 1.8);
       st.target = target;
       const betaT = side * target;
-      const e = betaT - c.beta; // signed slip error
-      // desired yaw: bend turn rate (steer/throttle widen radius) + slip feedback
-      const turn = clamp(0.30 + 0.34 * Math.max(0, steerInto) + 0.13 * inp.gas - 0.20 * Math.max(0, -steerInto), 0.10, 0.80)
-        * clamp(spd / 14, 0.55, 1.15);
-      let yawDes = -side * turn - 1.35 * e;
-      if (exiting) yawDes = clamp(yawDes, -0.25, 0.25) - 0.9 * c.beta;
-      yawDes = clamp(yawDes, -0.92, 0.92); // yaw cap: no spin
+      const e = betaT - c.beta;
+      // Bend turn rate follows smoothed steer clearly: more steer = tighter radius.
+      const turn = clamp(0.22 + 0.38 * Math.max(0, steerInto) + 0.10 * inp.gas - 0.16 * Math.max(0, -steerInto), 0.08, 0.72)
+        * clamp(spd / 16, 0.5, 1.05);
+      let yawDes = -side * turn - 2.2 * e;
+      if (exiting) yawDes = clamp(yawDes, -0.22, 0.22) - 0.9 * c.beta;
+      yawDes = clamp(yawDes, -0.78, 0.78); // tighter yaw cap: no spin
       const mass = 1445, Iz = 2480;
-      out.M = clamp(Iz * 6.5 * (yawDes - c.yawRate), -9500, 9500) * st.blend;
-      // lateral force drives beta to target; hard extra push beyond 50deg
-      let aLat = clamp((exiting ? 5.2 : 2.6) * e * Math.max(spd, 6) * 0.14 + (-side) * spd * turn * 0.30, -6.5, 6.5);
-      if (Math.abs(c.beta) > 0.87) aLat += -Math.sign(c.beta) * 4.5;
+      // Strong authority vs tyre forces + cancel engine yaw damping while active.
+      out.M = (clamp(Iz * 11 * (yawDes - c.yawRate), -17000, 17000) + c.yawRate * 1100) * st.blend;
+      let aLat = clamp((exiting ? 8 : 4.6) * e * Math.max(spd, 6) * 0.16 + (-side) * spd * turn * 0.42, -10.5, 10.5);
+      if (Math.abs(c.beta) > 0.87) aLat = clamp(aLat - Math.sign(c.beta) * 7, -12, 12);
       out.L = mass * aLat * st.blend;
-      out.F = mass * 1.05 * inp.gas * st.blend; // sustain speed against scrub
+      // Speed sustain: holding Space cuts engine drive 98% in the engine, so
+      // push forward hard enough that the drift does not bog down to exit speed.
+      const sustain = exiting ? 0.6 * inp.gas
+        : 2.6 * inp.gas + (inp.hand > 0.12 ? 1.9 : 0) + Math.max(0, 13 - spd) * 0.16;
+      out.F = mass * sustain * st.blend;
       out.blend = st.blend;
-      out.active = st.blend > 0.25 && !exiting;
+      out.active = st.blend > 0.2 && !exiting;
       out.target = target;
       return out;
     }
@@ -466,7 +478,7 @@ export function applyLalla(htmlInput, { log = true } = {}) {
     "      M -= c.yawRate * (850 + 1600 * sat(abs(c.beta) * 2.5) + max(0, 4 - spd) * 375);\n" +
     "      const __da = lallaDriftAssist(c, { raw, gas: c.gas, hand: c.hand, brake: c.brake, spd, reverse, crashing: c.crashing, on: window.__lallaDriftAssistOn !== false }, h2);\n" +
     "      M += __da.M; L += __da.L; F += __da.F;\n" +
-    "      if (__da.blend > 0) c.delta += (driveClamp(c.beta * 0.78, -0.52, 0.52) - c.delta) * min(1, __da.blend * 0.55);\n" +
+    "      if (__da.blend > 0) c.delta += (driveClamp(c.beta * 0.95, -0.62, 0.62) - c.delta) * min(1, __da.blend * 0.85);\n" +
     "      window.__lallaDriftActive = __da.active;\n");
   replaceWinter("drift assist fn",
     "    function stepCar(c, input, h2) {\n",
