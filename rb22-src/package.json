@@ -8,6 +8,7 @@
   "scripts": {
     "build": "node tools/build-reskin.mjs",
     "build:monza": "node tools/build-monza.mjs",
+    "build:lalla": "node tools/build-lalla.mjs",
     "bundle:gltf": "node tools/build-gltf-bundle.mjs",
     "test:visual": "node tools/reskin-drive.mjs",
     "test:steer": "node tools/steer-angle-test.mjs",
