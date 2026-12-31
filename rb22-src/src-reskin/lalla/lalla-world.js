@@ -205,9 +205,9 @@
     btn.style.cssText = "position:fixed;right:calc(env(safe-area-inset-right,0px) + 10px);bottom:36%;z-index:37;" +
       "width:52px;height:52px;border-radius:50%;border:1px solid #ffffff33;background:#0a0e16b8;color:#fff;" +
       "font:800 12px/1 ui-monospace,Consolas,monospace;letter-spacing:.08em;cursor:pointer;touch-action:manipulation";
-    document.body.appendChild(btn);
     const paint = () => {
-      btn.textContent = loading ? "..." : (mode === "chase" ? "IN" : "CAM");
+      btn.textContent = loading ? "LOADING" : (mode === "chase" ? "COCKPIT" : "CHASE");
+      btn.style.width = "auto"; btn.style.padding = "0 14px"; btn.style.borderRadius = "999px";
       btn.setAttribute("aria-pressed", mode === "chase" ? "true" : "false");
       window.__lallaChaseOn = mode === "chase" && loaded;
       if (root) root.visible = window.__lallaChaseOn;
@@ -264,8 +264,10 @@
       loaded = true;
     }
     function ensureLoad() {
-      if (loaded || loading || failed || !env) return;
-      loading = true; paint();
+      if (loaded || loading) return;
+      failed = false;
+      if (!env) { banner("CHASE CAMERA LOADING..."); return; }
+      loading = true; paint(); banner("CHASE CAMERA LOADING...");
       try {
         const gl = globalThis.__rb22GLTF || (globalThis.__rb22GLTF = window.__rb22MakeGLTF());
         const loader = new gl.GLTFLoader();
@@ -273,10 +275,10 @@
           .then((r) => { if (!r.ok) throw new Error("e30.glb HTTP " + r.status); return r.arrayBuffer(); })
           .then((buf) => new Promise((resolve, reject) => loader.parse(buf, "", resolve, reject)));
         attempt("e30.glb").catch(() => attempt("e30.glb?retry=1"))
-          .then((gltf) => { buildRig(gltf); loading = false; paint(); })
+          .then((gltf) => { buildRig(gltf); loading = false; paint(); banner("CHASE CAMERA"); })
           .catch((err) => {
             loading = false; failed = true; mode = "cockpit"; paint();
-            banner("E30 MODEL FAILED TO LOAD");
+            banner(location.protocol === "file:" ? "CHASE NEEDS HOSTED / LOCALHOST PAGE" : "E30 MODEL FAILED - CHECK e30.glb HOSTED");
             console.error("E30 chase model failed:", err);
           });
       } catch (err) { loading = false; failed = true; mode = "cockpit"; paint(); }
@@ -284,13 +286,34 @@
     function toggle() {
       mode = mode === "chase" ? "cockpit" : "chase";
       try { localStorage.setItem("lalla.camera", mode); } catch (e) {}
+      paint();
+      banner(mode === "chase" ? "CHASE CAMERA LOADING..." : "COCKPIT CAMERA");
       if (mode === "chase") ensureLoad();
       paint();
     }
-    btn.addEventListener("click", toggle);
-    window.addEventListener("keydown", (e) => {
-      if (e.code === "KeyC" && !e.repeat && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || "")) toggle();
-    });
+    btn.addEventListener("click", (e) => { e.stopPropagation(); toggle(); });
+    const onKey = (e) => {
+      if ((e.code === "KeyC" || e.key === "c" || e.key === "C") && !e.repeat &&
+          !e.ctrlKey && !e.metaKey && !e.altKey &&
+          !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "")) {
+        e.preventDefault(); e.stopPropagation(); toggle();
+      }
+    };
+    window.addEventListener("keydown", onKey, true);
+    document.addEventListener("keydown", onKey, true);
+    // Engine rebuilds menus/DOM; keep CAM button + Controls row present.
+    const ensureUi = () => {
+      if (document.body && btn.parentNode !== document.body) document.body.appendChild(btn);
+      const dl = document.querySelector("#keySheet dl");
+      if (dl && !document.getElementById("lallaCamControlRow")) {
+        const dt = document.createElement("dt"); dt.id = "lallaCamControlRow";
+        dt.textContent = "Camera (cockpit / chase)";
+        const dd = document.createElement("dd"); dd.textContent = "C  /  CAM button";
+        dl.append(dt, dd);
+      }
+    };
+    ensureUi();
+    setInterval(ensureUi, 500);
     window.__lallaChase = {
       setEnv(e) { env = e; if (mode === "chase") ensureLoad(); paint(); },
       pose(o) {
