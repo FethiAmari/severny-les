@@ -3469,27 +3469,52 @@ THE SOFTWARE.
   window.__lallaHud = hudApi;
 
   // ------------------------------------------------------------------ drift assist setting
-  // Default ON; persisted in localStorage; toggle injected into pause #preferences.
+  // Default ON; persisted in localStorage. Row is FIRST child of pause
+  // #preferences (directly under Cockpit anti-aliasing, above Controls),
+  // styled like Manual shifting. The pause menu DOM is rebuilt by the engine
+  // after this script runs, which wiped the old appended toggle, so a light
+  // interval re-inserts the row whenever it is missing or misplaced.
   try { window.__lallaDriftAssistOn = localStorage.getItem("lalla.driftAssist") !== "0"; }
   catch (e) { window.__lallaDriftAssistOn = true; }
   (function driftToggle() {
-    const nav = document.getElementById("preferences");
-    if (!nav) { setTimeout(driftToggle, 400); return; }
-    if (document.getElementById("lallaDriftAssist")) return;
-    const b = document.createElement("button");
-    b.id = "lallaDriftAssist";
-    b.type = "button";
-    const paint = () => {
-      b.setAttribute("aria-pressed", window.__lallaDriftAssistOn ? "true" : "false");
-      b.innerHTML = "<span>Drift assist</span><small>" + (window.__lallaDriftAssistOn ? "On" : "Off") + "</small>";
-    };
-    paint();
-    b.addEventListener("click", () => {
-      window.__lallaDriftAssistOn = !window.__lallaDriftAssistOn;
-      try { localStorage.setItem("lalla.driftAssist", window.__lallaDriftAssistOn ? "1" : "0"); } catch (e) {}
+    if (!document.getElementById("lallaDriftAssistCss")) {
+      const st = document.createElement("style");
+      st.id = "lallaDriftAssistCss";
+      st.textContent =
+        ".north #pause #preferences button#lallaDriftAssist{gap:12px;height:clamp(38px,6vh,48px);min-height:38px}" +
+        ".north #lallaDriftAssist small{font-size:13px;color:#c2c7d0}" +
+        ".north #lallaDriftAssist i{display:block;width:32px;height:18px;border-radius:20px;position:relative;background:#ffffff25;flex:none}" +
+        ".north #lallaDriftAssist i:after{content:'';position:absolute;inset:3px auto auto 3px;width:12px;height:12px;background:#ddd;border-radius:50%;transition:transform .15s}" +
+        ".north #lallaDriftAssist[aria-pressed=true] i{background:#ffbf85}" +
+        ".north #lallaDriftAssist[aria-pressed=true] i:after{transform:translateX(14px);background:#241c15}" +
+        ".north #lallaDriftAssist[aria-pressed=true] :is(svg:first-child,small){color:#ffc991}";
+      (document.head || document.documentElement).appendChild(st);
+    }
+    const ensure = () => {
+      const nav = document.getElementById("preferences");
+      if (!nav) return;
+      let b = document.getElementById("lallaDriftAssist");
+      if (!b) {
+        b = document.createElement("button");
+        b.id = "lallaDriftAssist";
+        b.type = "button";
+        b.innerHTML = "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 17c5 0 5-9 10-9h6M15 5l5 3-5 3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/></svg>" +
+          "<span>Drift assist</span><small aria-hidden=\"true\"></small><i aria-hidden=\"true\"></i>";
+        b.addEventListener("click", () => {
+          window.__lallaDriftAssistOn = !window.__lallaDriftAssistOn;
+          try { localStorage.setItem("lalla.driftAssist", window.__lallaDriftAssistOn ? "1" : "0"); } catch (e) {}
+          paint();
+        });
+      }
+      var paint = () => {
+        b.setAttribute("aria-pressed", window.__lallaDriftAssistOn ? "true" : "false");
+        b.querySelector("small").textContent = window.__lallaDriftAssistOn ? "On" : "Off";
+      };
       paint();
-    });
-    nav.appendChild(b);
+      if (b.parentNode !== nav || nav.firstElementChild !== b) nav.insertBefore(b, nav.firstElementChild);
+    };
+    ensure();
+    setInterval(ensure, 500);
   })();
 
   // ------------------------------------------------------------------ scenery
