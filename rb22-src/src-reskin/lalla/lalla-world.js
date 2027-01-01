@@ -198,7 +198,7 @@
   window.__lallaAnalog = { steer: 0, gas: 0, brake: 0, hand: 0, active: false };
   (function analogControls() {
     const A = window.__lallaAnalog;
-    const coarse = window.matchMedia ? window.matchMedia("(pointer: coarse)") : { matches: false };
+    const touchCapable = () => !!((window.matchMedia && window.matchMedia("(pointer: coarse)").matches) || (navigator && navigator.maxTouchPoints > 0) || "ontouchstart" in window);
     const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
     let root = null, els = null, shown = false, rafId = 0, lastTick = 0;
     // Cached visual travel (px) refreshed on show/resize, not per move.
@@ -298,11 +298,17 @@
       el.addEventListener("contextmenu", (e) => e.preventDefault());
     }
     function ensureDom() {
-      if (root || !document.body) return;
+      if (!document.body) return;
+      if (root) { // engine rebuilds DOM; keep analog last/on top
+        if (root.parentNode !== document.body || document.body.lastElementChild !== root) document.body.appendChild(root);
+        const stEl = document.getElementById("lallaAnalogCss");
+        if (!stEl) { root = null; els = null; }
+        else return;
+      }
       const st = document.createElement("style");
       st.id = "lallaAnalogCss";
       st.textContent =
-        "#lallaAnalog{position:fixed;inset:0;z-index:37;display:none;pointer-events:none;" +
+        "#lallaAnalog{position:fixed;inset:0;z-index:80;display:none;pointer-events:none;" +
         "font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#f2f4f7;-webkit-user-select:none;user-select:none}" +
         "#lallaAnalog.on{display:block}" +
         "#lallaAnalog .la-ctl{position:absolute;pointer-events:auto;touch-action:none;box-sizing:border-box;" +
@@ -312,42 +318,46 @@
         "#lallaAnalog .la-label{position:absolute;left:0;right:0;text-align:center;font-size:10px;font-weight:800;letter-spacing:.18em;pointer-events:none}" +
         // Steering: bottom-left horizontal slider.
         "#lallaSteer{left:calc(env(safe-area-inset-left,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);" +
-        "width:min(44vw,300px);height:64px;border-radius:32px}" +
+        "width:min(46vw,320px);height:72px;border-radius:36px;background:#0a0e164d}" +
         "#lallaSteer .la-track{position:absolute;left:30px;right:30px;top:50%;height:6px;margin-top:-3px;border-radius:3px;background:#ffffff30;pointer-events:none}" +
         "#lallaSteer .la-centre{position:absolute;left:50%;top:50%;width:2px;height:18px;margin:-9px 0 0 -1px;background:#ffffff66;pointer-events:none}" +
         "#lallaSteer .la-arrow{position:absolute;top:50%;transform:translateY(-50%);font-size:16px;color:#ffcf9e;pointer-events:none}" +
         "#lallaSteerThumb{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;pointer-events:none;" +
-        "background:radial-gradient(circle at 35% 30%,#ffffff40,#0a0e16cc 70%);border:1px solid #ffffff55;transform:translate(-50%,-50%)}" +
+        "background:radial-gradient(circle at 35% 30%,#ffffff,#dfe6ee 72%);border:1px solid #ffffffaa;box-shadow:0 3px 10px #0009;transform:translate(-50%,-50%)}" +
         // Pedals: bottom-right vertical sliders, brake left of gas.
-        "#lallaGas,#lallaBrake{bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:64px;height:clamp(118px,34vh,168px);border-radius:32px}" +
+        "#lallaGas,#lallaBrake{bottom:calc(env(safe-area-inset-bottom,0px) + 10px);width:78px;height:clamp(150px,42vh,205px);border-radius:39px;background:transparent;border-color:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}" +
         "#lallaGas{right:calc(env(safe-area-inset-right,0px) + 12px)}" +
-        "#lallaBrake{right:calc(env(safe-area-inset-right,0px) + 86px)}" +
+        "#lallaBrake{right:calc(env(safe-area-inset-right,0px) + 92px)}" +
         "#lallaGas .la-fill,#lallaBrake .la-fill{position:absolute;left:50%;bottom:8px;width:8px;height:calc(100% - 16px);margin-left:-4px;" +
         "border-radius:4px;transform-origin:50% 100%;transform:scaleY(0);pointer-events:none}" +
         "#lallaGas .la-fill{background:linear-gradient(0deg,#2e9e5b,#7fe0a8)}" +
         "#lallaBrake .la-fill{background:linear-gradient(0deg,#c22e28,#ff8a70)}" +
-        "#lallaGas .la-thumb,#lallaBrake .la-thumb{position:absolute;left:50%;bottom:6px;width:52px;height:44px;border-radius:22px;pointer-events:none;" +
-        "background:radial-gradient(circle at 35% 30%,#ffffff40,#0a0e16cc 70%);border:1px solid #ffffff55;transform:translate(-50%,0)}" +
-        "#lallaGas .la-label,#lallaBrake .la-label{top:7px}" +
+        "#lallaGas .la-thumb,#lallaBrake .la-thumb{position:absolute;left:50%;bottom:8px;width:48px;height:48px;border-radius:50%;pointer-events:none;z-index:2;" +
+        "background:radial-gradient(circle at 35% 30%,#ffffff,#dfe6ee 72%);border:1px solid #ffffffaa;box-shadow:0 3px 10px #0009;transform:translate(-50%,0)}" +
+        "#lallaGas .la-label,#lallaBrake .la-label{bottom:2px;top:auto}" +
+        "#lallaAnalog .la-arc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}" +
+        "#lallaAnalog .la-pedal{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:22px;height:30px;border:2px solid #ffffff99;border-radius:5px 5px 9px 9px;pointer-events:none}" +
         // Handbrake: hold button directly above gas.
         "#lallaHand{right:calc(env(safe-area-inset-right,0px) + 12px);" +
-        "bottom:calc(env(safe-area-inset-bottom,0px) + 14px + clamp(118px,34vh,168px) + 10px);" +
+        "bottom:calc(env(safe-area-inset-bottom,0px) + 10px + clamp(150px,42vh,205px) + 8px);" +
         "width:64px;height:48px;border-radius:24px}" +
         "#lallaHand .la-label{top:50%;transform:translateY(-50%);font-size:11px}" +
         "#lallaHand.la-down{background:#d4322cb8;border-color:#ffd9b0}" +
         // Keep the CAM button clear of the handbrake in landscape touch.
-        "@media(pointer:coarse) and (max-height:520px){body.lalla-analog-on #lallaCamBtn{bottom:calc(36% + 58px)!important}}";
+        "body.lalla-analog-on #touch{display:none!important}" +
+        "#lallaSteer .la-label{top:5px}" +
+        "@media(max-height:520px){body.lalla-analog-on #lallaCamBtn{bottom:calc(36% + 58px)!important}}";
       document.head.appendChild(st);
       root = document.createElement("div");
       root.id = "lallaAnalog";
       root.setAttribute("aria-hidden", "true");
       root.innerHTML =
         '<div class="la-ctl" id="lallaSteer"><div class="la-track"></div><div class="la-centre"></div>' +
-        '<span class="la-arrow" style="left:9px">&#9664;</span><span class="la-arrow" style="right:9px">&#9654;</span>' +
+        '<span class="la-arrow" style="left:9px">&#9664;</span><span class="la-arrow" style="right:9px">&#9654;</span><span class="la-label">STEER</span>' +
         '<div id="lallaSteerThumb"></div></div>' +
-        '<div class="la-ctl" id="lallaBrake"><div class="la-fill" id="lallaBrakeFill"></div>' +
+        '<div class="la-ctl" id="lallaBrake"><svg class="la-arc" viewBox="0 0 78 205" preserveAspectRatio="none"><path d="M52 196 Q14 110 44 16" fill="none" stroke="#0a0e1688" stroke-width="17" stroke-linecap="round"/><path d="M52 196 Q14 110 44 16" fill="none" stroke="#ff5040aa" stroke-width="7" stroke-linecap="round"/></svg><span class="la-pedal"></span><div class="la-fill" id="lallaBrakeFill"></div>' +
         '<div class="la-thumb" id="lallaBrakeThumb"></div><span class="la-label">BRAKE</span></div>' +
-        '<div class="la-ctl" id="lallaGas"><div class="la-fill" id="lallaGasFill"></div>' +
+        '<div class="la-ctl" id="lallaGas"><svg class="la-arc" viewBox="0 0 78 205" preserveAspectRatio="none"><path d="M26 196 Q64 110 34 16" fill="none" stroke="#0a0e1688" stroke-width="17" stroke-linecap="round"/><path d="M26 196 Q64 110 34 16" fill="none" stroke="#35d06baa" stroke-width="7" stroke-linecap="round"/></svg><span class="la-pedal"></span><div class="la-fill" id="lallaGasFill"></div>' +
         '<div class="la-thumb" id="lallaGasThumb"></div><span class="la-label">GAS</span></div>' +
         '<div class="la-ctl" id="lallaHand"><span class="la-label">HAND</span></div>';
       document.body.appendChild(root);
@@ -394,7 +404,7 @@
       ensureDom();
       if (!root) return;
       const c = window.__lallaClock ? window.__lallaClock() : null;
-      const want = !!coarse.matches && !!(c && c.show) &&
+      const want = touchCapable() && !!(c && c.show) &&
         !(document.body && document.body.classList.contains("clean"));
       if (want === shown) return;
       shown = want;
@@ -597,7 +607,7 @@
       const cv = document.createElement("canvas");
       cv.width = cv.height = 64;
       const g = cv.getContext("2d");
-      for (const [x, y, r, a] of [[32, 32, 30, 0.55], [22, 26, 18, 0.35], [42, 38, 20, 0.35], [30, 44, 16, 0.3]]) {
+      for (const [x, y, r, a] of [[32, 32, 30, 0.28], [22, 26, 18, 0.18], [42, 38, 20, 0.18], [30, 44, 16, 0.15]]) {
         const grad = g.createRadialGradient(x, y, 0, x, y, r);
         grad.addColorStop(0, "rgba(255,255,255," + a + ")");
         grad.addColorStop(1, "rgba(255,255,255,0)");
@@ -685,7 +695,7 @@
       if (drifting && dt > 0) {
         const intensity = clampN((Math.abs(beta) - 0.18) / 0.35, 0, 1) * clampN(absSpeed / 14, 0, 1);
         const quality = dtRaw > 0.045 ? 0.25 : dtRaw > 0.028 ? 0.5 : 1;
-        fx.spawnAcc += (30 + 90 * intensity) * quality * dt;
+        fx.spawnAcc += (15 + 45 * intensity) * quality * dt;
         while (fx.spawnAcc >= 1) {
           fx.spawnAcc -= 1;
           const i = fx.cursor;
@@ -700,7 +710,7 @@
           fx.vel[j + 1] = 0.7 + Math.random() * 1.1;
           fx.vel[j + 2] = -carVel.z * 0.22 + tmp.right.z * (Math.random() - 0.5) * 1.2;
           fx.maxLife[i] = fx.life[i] = 0.7 + Math.random() * 0.8;
-          fx.size0[i] = 0.45 + Math.random() * 0.5;
+          fx.size0[i] = 0.30 + Math.random() * 0.35;
         }
       } else fx.spawnAcc = 0;
       // integrate smoke
@@ -717,8 +727,8 @@
         fx.sPos[j] += fx.vel[j] * dt;
         fx.sPos[j + 1] += fx.vel[j + 1] * dt;
         fx.sPos[j + 2] += fx.vel[j + 2] * dt;
-        fx.sSize[i] = fx.size0[i] * (1 + 2.6 * frac);
-        fx.sAlpha[i] = 0.32 * Math.sin(Math.PI * frac);
+        fx.sSize[i] = fx.size0[i] * (1 + 1.7 * frac);
+        fx.sAlpha[i] = 0.16 * Math.sin(Math.PI * frac);
       }
       if (anyAlive || fx.wasAlive) {
         fx.aPos.needsUpdate = true; fx.aSize.needsUpdate = true; fx.aAlpha.needsUpdate = true;
