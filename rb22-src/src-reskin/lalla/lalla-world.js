@@ -187,6 +187,227 @@
     setInterval(ensure, 500);
   })();
 
+  // ------------------------------------------------------------------ analog touch controls
+  // Left: horizontal steering slider (relative drag, deadzone + fine centre
+  // curve, spring return). Right: vertical GAS/BRAKE sliders (relative drag,
+  // return to 0) + HAND button above GAS. Shown only on coarse pointers
+  // while the driving HUD is up (__lallaClock show). Engine touch buttons are
+  // left untouched; these overlay them and publish window.__lallaAnalog for
+  // the input patch to consume. DOM ids: lallaAnalog, lallaSteer,
+  // lallaSteerThumb, lallaGas, lallaBrake, lallaHand.
+  window.__lallaAnalog = { steer: 0, gas: 0, brake: 0, hand: 0, active: false };
+  (function analogControls() {
+    const A = window.__lallaAnalog;
+    const coarse = window.matchMedia ? window.matchMedia("(pointer: coarse)") : { matches: false };
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    let root = null, els = null, shown = false, rafId = 0, lastTick = 0;
+    // Cached visual travel (px) refreshed on show/resize, not per move.
+    let steerVis = 90, pedalVis = 90;
+    const ctl = {
+      steer: { id: null, sx: 0, travel: 100, vel: 0, spring: false },
+      gas: { id: null, sy: 0, startVal: 0, travel: 100, vel: 0, spring: false },
+      brake: { id: null, sy: 0, startVal: 0, travel: 100, vel: 0, spring: false },
+      hand: { id: null }
+    };
+    function refreshActive() {
+      A.active = ctl.steer.id != null || ctl.gas.id != null || ctl.brake.id != null ||
+        ctl.hand.id != null || A.steer !== 0 || A.gas !== 0 || A.brake !== 0 || A.hand !== 0;
+    }
+    function paintSteer() {
+      if (els) els.steerThumb.style.transform = "translate(-50%,-50%) translateX(" + (A.steer * steerVis).toFixed(1) + "px)";
+    }
+    function paintPedal(name) {
+      if (!els) return;
+      const v = A[name];
+      els[name + "Thumb"].style.transform = "translate(-50%,0) translateY(" + (-v * pedalVis).toFixed(1) + "px)";
+      els[name + "Fill"].style.transform = "scaleY(" + v.toFixed(3) + ")";
+    }
+    function setVal(name, v) {
+      v = name === "steer" ? clamp(v, -1, 1) : clamp(v, 0, 1);
+      if (A[name] === v) { refreshActive(); return; }
+      A[name] = v;
+      if (name === "steer") paintSteer(); else if (name !== "hand") paintPedal(name);
+      refreshActive();
+    }
+    // Critically damped return-to-zero springs (steer omega 13, pedals 16).
+    function tick(now) {
+      rafId = 0;
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTick) / 1000));
+      lastTick = now;
+      let busy = false;
+      for (const name of ["steer", "gas", "brake"]) {
+        const c = ctl[name];
+        if (!c.spring || c.id != null) continue;
+        const omega = name === "steer" ? 13 : 16;
+        const exp = Math.exp(-omega * dt);
+        const change = A[name];
+        const temp = (c.vel + omega * change) * dt;
+        c.vel = (c.vel - omega * temp) * exp;
+        let v = (change + temp) * exp;
+        if (Math.abs(v) < 0.002 && Math.abs(c.vel) < 0.05) { v = 0; c.vel = 0; c.spring = false; }
+        else busy = true;
+        setVal(name, v);
+      }
+      refreshActive();
+      if (busy) rafId = requestAnimationFrame(tick);
+    }
+    function startSpring(name) {
+      const c = ctl[name];
+      c.spring = A[name] !== 0;
+      if (c.spring && !rafId) { lastTick = performance.now(); rafId = requestAnimationFrame(tick); }
+      refreshActive();
+    }
+    function bindSlider(name, el) {
+      const c = ctl[name];
+      el.addEventListener("pointerdown", (e) => {
+        if (c.id != null) return;
+        e.preventDefault();
+        c.id = e.pointerId; c.spring = false; c.vel = 0;
+        c.sx = e.clientX; c.sy = e.clientY; c.startVal = A[name];
+        c.travel = name === "steer"
+          ? Math.max(70, el.clientWidth * 0.36)
+          : Math.max(70, el.clientHeight * 0.72);
+        try { el.setPointerCapture(e.pointerId); } catch (err) {}
+        el.classList.add("la-down");
+        refreshActive();
+      });
+      el.addEventListener("pointermove", (e) => {
+        if (e.pointerId !== c.id) return;
+        e.preventDefault();
+        if (name === "steer") {
+          let raw = clamp((e.clientX - c.sx) / c.travel, -1, 1);
+          const mag = Math.abs(raw);
+          // Deadzone 0.04, rescaled, then fine centre curve x^1.6.
+          raw = mag < 0.04 ? 0 : Math.sign(raw) * Math.pow((mag - 0.04) / 0.96, 1.6);
+          setVal("steer", raw);
+        } else {
+          let raw = clamp(c.startVal + (c.sy - e.clientY) / c.travel, 0, 1);
+          raw = raw < 0.02 ? 0 : (raw - 0.02) / 0.98;
+          setVal(name, raw);
+        }
+      });
+      const release = (e) => {
+        if (e.pointerId !== c.id) return;
+        c.id = null;
+        el.classList.remove("la-down");
+        startSpring(name);
+      };
+      el.addEventListener("pointerup", release);
+      el.addEventListener("pointercancel", release);
+      el.addEventListener("lostpointercapture", release);
+      el.addEventListener("contextmenu", (e) => e.preventDefault());
+    }
+    function ensureDom() {
+      if (root || !document.body) return;
+      const st = document.createElement("style");
+      st.id = "lallaAnalogCss";
+      st.textContent =
+        "#lallaAnalog{position:fixed;inset:0;z-index:37;display:none;pointer-events:none;" +
+        "font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#f2f4f7;-webkit-user-select:none;user-select:none}" +
+        "#lallaAnalog.on{display:block}" +
+        "#lallaAnalog .la-ctl{position:absolute;pointer-events:auto;touch-action:none;box-sizing:border-box;" +
+        "border:1px solid #ffffff2e;background:#0a0e1659;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);" +
+        "box-shadow:0 4px 14px #0006;text-shadow:0 1px 2px #000c}" +
+        "#lallaAnalog .la-ctl.la-down{background:#0a0e1699;border-color:#ffcf9e88}" +
+        "#lallaAnalog .la-label{position:absolute;left:0;right:0;text-align:center;font-size:10px;font-weight:800;letter-spacing:.18em;pointer-events:none}" +
+        // Steering: bottom-left horizontal slider.
+        "#lallaSteer{left:calc(env(safe-area-inset-left,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);" +
+        "width:min(44vw,300px);height:64px;border-radius:32px}" +
+        "#lallaSteer .la-track{position:absolute;left:30px;right:30px;top:50%;height:6px;margin-top:-3px;border-radius:3px;background:#ffffff30;pointer-events:none}" +
+        "#lallaSteer .la-centre{position:absolute;left:50%;top:50%;width:2px;height:18px;margin:-9px 0 0 -1px;background:#ffffff66;pointer-events:none}" +
+        "#lallaSteer .la-arrow{position:absolute;top:50%;transform:translateY(-50%);font-size:16px;color:#ffcf9e;pointer-events:none}" +
+        "#lallaSteerThumb{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;pointer-events:none;" +
+        "background:radial-gradient(circle at 35% 30%,#ffffff40,#0a0e16cc 70%);border:1px solid #ffffff55;transform:translate(-50%,-50%)}" +
+        // Pedals: bottom-right vertical sliders, brake left of gas.
+        "#lallaGas,#lallaBrake{bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:64px;height:clamp(118px,34vh,168px);border-radius:32px}" +
+        "#lallaGas{right:calc(env(safe-area-inset-right,0px) + 12px)}" +
+        "#lallaBrake{right:calc(env(safe-area-inset-right,0px) + 86px)}" +
+        "#lallaGas .la-fill,#lallaBrake .la-fill{position:absolute;left:50%;bottom:8px;width:8px;height:calc(100% - 16px);margin-left:-4px;" +
+        "border-radius:4px;transform-origin:50% 100%;transform:scaleY(0);pointer-events:none}" +
+        "#lallaGas .la-fill{background:linear-gradient(0deg,#2e9e5b,#7fe0a8)}" +
+        "#lallaBrake .la-fill{background:linear-gradient(0deg,#c22e28,#ff8a70)}" +
+        "#lallaGas .la-thumb,#lallaBrake .la-thumb{position:absolute;left:50%;bottom:6px;width:52px;height:44px;border-radius:22px;pointer-events:none;" +
+        "background:radial-gradient(circle at 35% 30%,#ffffff40,#0a0e16cc 70%);border:1px solid #ffffff55;transform:translate(-50%,0)}" +
+        "#lallaGas .la-label,#lallaBrake .la-label{top:7px}" +
+        // Handbrake: hold button directly above gas.
+        "#lallaHand{right:calc(env(safe-area-inset-right,0px) + 12px);" +
+        "bottom:calc(env(safe-area-inset-bottom,0px) + 14px + clamp(118px,34vh,168px) + 10px);" +
+        "width:64px;height:48px;border-radius:24px}" +
+        "#lallaHand .la-label{top:50%;transform:translateY(-50%);font-size:11px}" +
+        "#lallaHand.la-down{background:#d4322cb8;border-color:#ffd9b0}" +
+        // Keep the CAM button clear of the handbrake in landscape touch.
+        "@media(pointer:coarse) and (max-height:520px){body.lalla-analog-on #lallaCamBtn{bottom:calc(36% + 58px)!important}}";
+      document.head.appendChild(st);
+      root = document.createElement("div");
+      root.id = "lallaAnalog";
+      root.setAttribute("aria-hidden", "true");
+      root.innerHTML =
+        '<div class="la-ctl" id="lallaSteer"><div class="la-track"></div><div class="la-centre"></div>' +
+        '<span class="la-arrow" style="left:9px">&#9664;</span><span class="la-arrow" style="right:9px">&#9654;</span>' +
+        '<div id="lallaSteerThumb"></div></div>' +
+        '<div class="la-ctl" id="lallaBrake"><div class="la-fill" id="lallaBrakeFill"></div>' +
+        '<div class="la-thumb" id="lallaBrakeThumb"></div><span class="la-label">BRAKE</span></div>' +
+        '<div class="la-ctl" id="lallaGas"><div class="la-fill" id="lallaGasFill"></div>' +
+        '<div class="la-thumb" id="lallaGasThumb"></div><span class="la-label">GAS</span></div>' +
+        '<div class="la-ctl" id="lallaHand"><span class="la-label">HAND</span></div>';
+      document.body.appendChild(root);
+      els = {
+        steer: root.querySelector("#lallaSteer"), steerThumb: root.querySelector("#lallaSteerThumb"),
+        gas: root.querySelector("#lallaGas"), gasThumb: root.querySelector("#lallaGasThumb"), gasFill: root.querySelector("#lallaGasFill"),
+        brake: root.querySelector("#lallaBrake"), brakeThumb: root.querySelector("#lallaBrakeThumb"), brakeFill: root.querySelector("#lallaBrakeFill"),
+        hand: root.querySelector("#lallaHand")
+      };
+      bindSlider("steer", els.steer);
+      bindSlider("gas", els.gas);
+      bindSlider("brake", els.brake);
+      const hand = ctl.hand;
+      els.hand.addEventListener("pointerdown", (e) => {
+        if (hand.id != null) return;
+        e.preventDefault();
+        hand.id = e.pointerId;
+        try { els.hand.setPointerCapture(e.pointerId); } catch (err) {}
+        els.hand.classList.add("la-down");
+        setVal("hand", 1);
+      });
+      const handRelease = (e) => {
+        if (e.pointerId !== hand.id) return;
+        hand.id = null;
+        els.hand.classList.remove("la-down");
+        setVal("hand", 0);
+      };
+      els.hand.addEventListener("pointerup", handRelease);
+      els.hand.addEventListener("pointercancel", handRelease);
+      els.hand.addEventListener("lostpointercapture", handRelease);
+      els.hand.addEventListener("contextmenu", (e) => e.preventDefault());
+    }
+    function resetAll() {
+      for (const name of ["steer", "gas", "brake", "hand"]) {
+        ctl[name].id = null;
+        if (ctl[name].spring != null) { ctl[name].spring = false; ctl[name].vel = 0; }
+        setVal(name, 0);
+      }
+      if (els) for (const k of ["steer", "gas", "brake", "hand"]) els[k].classList.remove("la-down");
+      refreshActive();
+    }
+    // Cheap 100 ms visibility poll: coarse pointer + driving HUD visible.
+    setInterval(() => {
+      ensureDom();
+      if (!root) return;
+      const c = window.__lallaClock ? window.__lallaClock() : null;
+      const want = !!coarse.matches && !!(c && c.show) &&
+        !(document.body && document.body.classList.contains("clean"));
+      if (want === shown) return;
+      shown = want;
+      root.classList.toggle("on", shown);
+      document.body.classList.toggle("lalla-analog-on", shown);
+      if (shown) {
+        steerVis = Math.max(40, els.steer.clientWidth / 2 - 36);
+        pedalVis = Math.max(40, els.gas.clientHeight - 56);
+        paintSteer(); paintPedal("gas"); paintPedal("brake");
+      } else resetAll();
+    }, 100);
+  })();
+
   // ------------------------------------------------------------------ chase camera (BMW M3 E30 exterior)
   // Model: "[FREE] BMW M3 E30" by Martin Trafas, CC-BY-4.0 (THIRD_PARTY.md).
   // e30.glb is fetched lazily on first switch to chase; cockpit players
@@ -197,7 +418,16 @@
     try { if (localStorage.getItem("lalla.camera") === "chase") mode = "chase"; } catch (e) {}
     let env = null, root = null, wheels = [], tailMat = null;
     let loading = false, loaded = false, failed = false;
-    let spin = 0, lastT = null, smoothPos = null, smoothYaw = null;
+    let spin = 0, lastT = null;
+    // Camera / visual-car spring state (critically damped, velocity kept).
+    // All temps preallocated on first pose: no per-frame allocation.
+    let tmp = null, fx = null, needSnap = true;
+    let camPos = null, camVel = null, camYaw = 0, camYawVel = 0;
+    let lookPos = null, lookVel = null, fovCur = 62, fovVel = 0;
+    let carVis = null, carVisVel = null, carQuat = null, carAngVel = null;
+    let prevHeading = null, yawRateEst = 0, prevSpeed = null, accelSm = 0;
+    let rollSm = 0, rollVel = 0, pitchSm = 0, pitchVel = 0;
+    let prevTarget = null, carVel = null;
     const btn = document.createElement("button");
     btn.id = "lallaCamBtn"; btn.type = "button";
     btn.textContent = "CAM";
@@ -211,6 +441,7 @@
       btn.setAttribute("aria-pressed", mode === "chase" ? "true" : "false");
       window.__lallaChaseOn = mode === "chase" && loaded;
       if (root) root.visible = window.__lallaChaseOn;
+      if (fx && !window.__lallaChaseOn) { fx.smoke.visible = false; fx.skid.visible = false; }
     };
     function banner(msg) {
       ensureHud();
@@ -292,6 +523,7 @@
     }
     function toggle() {
       mode = mode === "chase" ? "cockpit" : "chase";
+      if (mode === "chase") needSnap = true; // no swoop from stale springs
       try { localStorage.setItem("lalla.camera", mode); } catch (e) {}
       paint();
       banner(mode === "chase" ? "CHASE CAMERA LOADING..." : "COCKPIT CAMERA");
@@ -321,44 +553,381 @@
     };
     ensureUi();
     setInterval(ensureUi, 500);
+    // --- spring helpers (exact critically damped, result in shared _spring)
+    const _spring = { v: 0, vel: 0 };
+    const clampN = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const wrapPi = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
+    function spring(cur, vel, target, omega, dt) {
+      const exp = Math.exp(-omega * dt);
+      const change = cur - target;
+      const temp = (vel + omega * change) * dt;
+      _spring.vel = (vel - omega * temp) * exp;
+      _spring.v = target + (change + temp) * exp;
+      return _spring;
+    }
+    // Velocity-feedforward variant: without it a critically damped spring
+    // tracking a moving target lags 2v/omega behind (13 m at 30 m/s for the
+    // camera), so the specified distance would never hold. ff<1 keeps a
+    // deliberate slice of lag.
+    function springFF(cur, vel, target, targetVel, ff, omega, dt) {
+      // target is the end-of-step position; reconstruct step-start error so
+      // target motion is not double-counted. Partial ff leaves steady lag
+      // eP = -2(1-ff)*targetVel/omega.
+      const exp = Math.exp(-omega * dt);
+      const eP = -2 * (1 - ff) * targetVel / omega;
+      const d0 = cur - (target - targetVel * dt) - eP;
+      const dVel = vel - targetVel;
+      const temp = (dVel + omega * d0) * dt;
+      _spring.vel = targetVel + (dVel - omega * temp) * exp;
+      _spring.v = target + eP + (d0 + temp) * exp;
+      return _spring;
+    }
+    function springVec(cur, vel, target, targetVel, ff, omegaXZ, omegaY, dt) {
+      let r = springFF(cur.x, vel.x, target.x, targetVel.x, ff, omegaXZ, dt); cur.x = r.v; vel.x = r.vel;
+      r = springFF(cur.y, vel.y, target.y, targetVel.y, ff, omegaY, dt); cur.y = r.v; vel.y = r.vel;
+      r = springFF(cur.z, vel.z, target.z, targetVel.z, ff, omegaXZ, dt); cur.z = r.v; vel.z = r.vel;
+    }
+
+    // --- tyre smoke + skid marks (chase only, pooled, preallocated)
+    // Smoke: 240-point pool, spawn gated by |beta|>0.18 & speed>6, rate
+    // halved/quartered when frame time exceeds 28/45 ms. Skids: 600 ribbon
+    // segments ring buffer, 8 s fade in shader (birth attribute).
+    function buildFx(T) {
+      if (fx || !env || !env.scene) return;
+      const cv = document.createElement("canvas");
+      cv.width = cv.height = 64;
+      const g = cv.getContext("2d");
+      for (const [x, y, r, a] of [[32, 32, 30, 0.55], [22, 26, 18, 0.35], [42, 38, 20, 0.35], [30, 44, 16, 0.3]]) {
+        const grad = g.createRadialGradient(x, y, 0, x, y, r);
+        grad.addColorStop(0, "rgba(255,255,255," + a + ")");
+        grad.addColorStop(1, "rgba(255,255,255,0)");
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 64, 64);
+      }
+      const tex = new T.CanvasTexture(cv);
+      const N = 240, SEG = 600;
+      const sPos = new Float32Array(N * 3), sSize = new Float32Array(N), sAlpha = new Float32Array(N);
+      const sGeo = new T.BufferGeometry();
+      const dyn = T.DynamicDrawUsage || 35048;
+      const aPos = new T.BufferAttribute(sPos, 3); aPos.setUsage(dyn);
+      const aSize = new T.BufferAttribute(sSize, 1); aSize.setUsage(dyn);
+      const aAlpha = new T.BufferAttribute(sAlpha, 1); aAlpha.setUsage(dyn);
+      sGeo.setAttribute("position", aPos);
+      sGeo.setAttribute("aSize", aSize);
+      sGeo.setAttribute("aAlpha", aAlpha);
+      const sMat = new T.ShaderMaterial({
+        uniforms: { uMap: { value: tex }, uScale: { value: 420 } },
+        vertexShader:
+          "attribute float aSize; attribute float aAlpha; varying float vA; uniform float uScale;" +
+          "void main(){ vA = aAlpha; vec4 mv = modelViewMatrix * vec4(position, 1.0);" +
+          "gl_PointSize = aSize * uScale / max(1.0, -mv.z); gl_Position = projectionMatrix * mv; }",
+        fragmentShader:
+          "uniform sampler2D uMap; varying float vA;" +
+          "void main(){ float a = texture2D(uMap, gl_PointCoord).a * vA;" +
+          "if (a < 0.003) discard; gl_FragColor = vec4(vec3(0.82, 0.84, 0.86), a); }",
+        transparent: true, depthWrite: false
+      });
+      const smoke = new T.Points(sGeo, sMat);
+      smoke.frustumCulled = false;
+      smoke.renderOrder = 20;
+      smoke.visible = false;
+      const kPos = new Float32Array(SEG * 4 * 3), kBirth = new Float32Array(SEG * 4).fill(-1e4);
+      const kIdx = new Uint32Array(SEG * 6);
+      for (let i = 0; i < SEG; i++) {
+        const v = i * 4, j = i * 6;
+        kIdx[j] = v; kIdx[j + 1] = v + 1; kIdx[j + 2] = v + 2;
+        kIdx[j + 3] = v + 1; kIdx[j + 4] = v + 3; kIdx[j + 5] = v + 2;
+      }
+      const kGeo = new T.BufferGeometry();
+      const kaPos = new T.BufferAttribute(kPos, 3); kaPos.setUsage(dyn);
+      const kaBirth = new T.BufferAttribute(kBirth, 1); kaBirth.setUsage(dyn);
+      kGeo.setAttribute("position", kaPos);
+      kGeo.setAttribute("aBirth", kaBirth);
+      kGeo.setIndex(new T.BufferAttribute(kIdx, 1));
+      const kMat = new T.ShaderMaterial({
+        uniforms: { uTime: { value: 0 } },
+        vertexShader:
+          "attribute float aBirth; uniform float uTime; varying float vA;" +
+          "void main(){ vA = clamp(1.0 - (uTime - aBirth) / 8.0, 0.0, 1.0) * 0.55;" +
+          "gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+        fragmentShader:
+          "varying float vA;" +
+          "void main(){ if (vA < 0.003) discard; gl_FragColor = vec4(vec3(0.02, 0.02, 0.02), vA); }",
+        transparent: true, depthWrite: false, side: T.DoubleSide
+      });
+      const skid = new T.Mesh(kGeo, kMat);
+      skid.frustumCulled = false;
+      skid.renderOrder = 4;
+      env.scene.add(skid, smoke);
+      fx = {
+        smoke, skid, sMat, kMat, aPos, aSize, aAlpha, kaPos, kaBirth,
+        sPos, sSize, sAlpha, kPos, kBirth, N, SEG,
+        vel: new Float32Array(N * 3), life: new Float32Array(N),
+        maxLife: new Float32Array(N), size0: new Float32Array(N),
+        cursor: 0, spawnAcc: 0, spawnSide: 0, skidCursor: 0, wasAlive: false,
+        last: [{ x: 0, z: 0, valid: false }, { x: 0, z: 0, valid: false }]
+      };
+    }
+    function clearFx() {
+      if (!fx) return;
+      fx.life.fill(0); fx.sAlpha.fill(0); fx.sSize.fill(0);
+      fx.aAlpha.needsUpdate = true; fx.aSize.needsUpdate = true;
+      fx.kBirth.fill(-1e4); fx.kaBirth.needsUpdate = true;
+      fx.last[0].valid = fx.last[1].valid = false;
+      fx.spawnAcc = 0; fx.wasAlive = false;
+      fx.smoke.visible = false;
+    }
+    function updateFx(st, dtRaw, dt, drifting, beta, absSpeed, groundY) {
+      if (!fx) return;
+      fx.kMat.uniforms.uTime.value = st.t;
+      fx.skid.visible = true;
+      // spawn
+      if (drifting && dt > 0) {
+        const intensity = clampN((Math.abs(beta) - 0.18) / 0.35, 0, 1) * clampN(absSpeed / 14, 0, 1);
+        const quality = dtRaw > 0.045 ? 0.25 : dtRaw > 0.028 ? 0.5 : 1;
+        fx.spawnAcc += (30 + 90 * intensity) * quality * dt;
+        while (fx.spawnAcc >= 1) {
+          fx.spawnAcc -= 1;
+          const i = fx.cursor;
+          fx.cursor = (fx.cursor + 1) % fx.N;
+          fx.spawnSide ^= 1;
+          const w = fx.spawnSide ? tmp.wheelR : tmp.wheelL;
+          const j = i * 3;
+          fx.sPos[j] = w.x + (Math.random() - 0.5) * 0.24;
+          fx.sPos[j + 1] = groundY + 0.16 + Math.random() * 0.12;
+          fx.sPos[j + 2] = w.z + (Math.random() - 0.5) * 0.24;
+          fx.vel[j] = -carVel.x * 0.22 + tmp.right.x * (Math.random() - 0.5) * 1.2;
+          fx.vel[j + 1] = 0.7 + Math.random() * 1.1;
+          fx.vel[j + 2] = -carVel.z * 0.22 + tmp.right.z * (Math.random() - 0.5) * 1.2;
+          fx.maxLife[i] = fx.life[i] = 0.7 + Math.random() * 0.8;
+          fx.size0[i] = 0.45 + Math.random() * 0.5;
+        }
+      } else fx.spawnAcc = 0;
+      // integrate smoke
+      let anyAlive = false;
+      const drag = Math.exp(-1.4 * dt);
+      for (let i = 0; i < fx.N; i++) {
+        if (fx.life[i] <= 0) { if (fx.sAlpha[i] !== 0) { fx.sAlpha[i] = 0; fx.sSize[i] = 0; } continue; }
+        fx.life[i] -= dt;
+        if (fx.life[i] <= 0) { fx.sAlpha[i] = 0; fx.sSize[i] = 0; continue; }
+        anyAlive = true;
+        const j = i * 3, frac = 1 - fx.life[i] / fx.maxLife[i];
+        fx.vel[j] *= drag; fx.vel[j + 2] *= drag;
+        fx.vel[j + 1] = fx.vel[j + 1] * drag + 0.55 * dt;
+        fx.sPos[j] += fx.vel[j] * dt;
+        fx.sPos[j + 1] += fx.vel[j + 1] * dt;
+        fx.sPos[j + 2] += fx.vel[j + 2] * dt;
+        fx.sSize[i] = fx.size0[i] * (1 + 2.6 * frac);
+        fx.sAlpha[i] = 0.32 * Math.sin(Math.PI * frac);
+      }
+      if (anyAlive || fx.wasAlive) {
+        fx.aPos.needsUpdate = true; fx.aSize.needsUpdate = true; fx.aAlpha.needsUpdate = true;
+      }
+      fx.wasAlive = anyAlive;
+      fx.smoke.visible = anyAlive;
+      // lay skid ribbons at rear wheels
+      if (!drifting) { fx.last[0].valid = fx.last[1].valid = false; return; }
+      const wheels2 = [tmp.wheelL, tmp.wheelR];
+      for (let s = 0; s < 2; s++) {
+        const c = wheels2[s], last = fx.last[s];
+        if (!last.valid) { last.x = c.x; last.z = c.z; last.valid = true; continue; }
+        const dx = c.x - last.x, dz = c.z - last.z;
+        if (dx * dx + dz * dz < 0.1225) continue; // lay every ~0.35 m
+        const seg = fx.skidCursor;
+        fx.skidCursor = (fx.skidCursor + 1) % fx.SEG;
+        const v = seg * 12, hw = 0.13, y = groundY + 0.02;
+        const rx = tmp.right.x * hw, rz = tmp.right.z * hw;
+        fx.kPos[v] = last.x - rx; fx.kPos[v + 1] = y; fx.kPos[v + 2] = last.z - rz;
+        fx.kPos[v + 3] = last.x + rx; fx.kPos[v + 4] = y; fx.kPos[v + 5] = last.z + rz;
+        fx.kPos[v + 6] = c.x - rx; fx.kPos[v + 7] = y; fx.kPos[v + 8] = c.z - rz;
+        fx.kPos[v + 9] = c.x + rx; fx.kPos[v + 10] = y; fx.kPos[v + 11] = c.z + rz;
+        const b = seg * 4;
+        fx.kBirth[b] = fx.kBirth[b + 1] = fx.kBirth[b + 2] = fx.kBirth[b + 3] = st.t;
+        fx.kaPos.needsUpdate = true;
+        fx.kaBirth.needsUpdate = true;
+        last.x = c.x; last.z = c.z;
+      }
+    }
+
     window.__lallaChase = {
       setEnv(e) { env = e; if (mode === "chase") ensureLoad(); paint(); },
       pose(o) {
-        if (mode !== "chase") { if (root) root.visible = false; window.__lallaChaseOn = false; return; }
+        if (mode !== "chase") {
+          if (root) root.visible = false;
+          if (fx) { fx.smoke.visible = false; fx.skid.visible = false; }
+          window.__lallaChaseOn = false;
+          return;
+        }
         if (!loaded) { ensureLoad(); return; }
         window.__lallaChaseOn = true;
         const { st, wc, T, renderOriginS, bodyOrientation } = o;
-        const dt = lastT == null ? 0 : Math.max(0, Math.min(0.1, st.t - lastT));
-        if (dt > 0) { lastT = st.t; spin += (st.speed || 0) * dt / 0.311; }
-        const carPos = new T.Vector3(st.x, (st.roadY || 0) + (st.ht || 0), renderOriginS - st.s);
-        root.position.copy(carPos);
-        root.quaternion.copy(bodyOrientation);
+        if (!tmp) {
+          tmp = {
+            target: new T.Vector3(), desired: new T.Vector3(), lookT: new T.Vector3(),
+            desiredVel: new T.Vector3(), lookVelV: new T.Vector3(),
+            fwd: new T.Vector3(), back: new T.Vector3(), right: new T.Vector3(),
+            wheelL: new T.Vector3(), wheelR: new T.Vector3(), err: new T.Vector3(),
+            qErr: new T.Quaternion(), qInv: new T.Quaternion(), qDq: new T.Quaternion(),
+            qOverlay: new T.Quaternion(), euler: new T.Euler(), lastFov: -1
+          };
+          camPos = new T.Vector3(); camVel = new T.Vector3();
+          lookPos = new T.Vector3(); lookVel = new T.Vector3();
+          carVis = new T.Vector3(); carVisVel = new T.Vector3();
+          carQuat = new T.Quaternion(); carAngVel = new T.Vector3();
+          prevTarget = new T.Vector3(); carVel = new T.Vector3();
+        }
+        // --- timing / snap detection (restart, teleport, mode switch)
+        let dtRaw = lastT == null ? 0 : st.t - lastT;
+        let snap = needSnap || lastT == null || dtRaw < 0 || dtRaw > 0.25;
+        if (snap) dtRaw = 1 / 60;
+        lastT = st.t;
+        const dt = Math.min(Math.max(dtRaw, 0), 0.05);
+        const speed = st.speed || 0, absSpeed = Math.abs(speed);
+        if (dtRaw > 0) spin += speed * Math.min(dtRaw, 0.1) / 0.311;
+        const beta = Number.isFinite(st.beta) ? clampN(st.beta, -0.95, 0.95) : 0;
+        const target = tmp.target.set(st.x, (st.roadY || 0) + (st.ht || 0), renderOriginS - st.s);
+        if (!snap && carVis.distanceToSquared(target) > 144) snap = true;
+        tmp.fwd.set(0, 0, -1).applyQuaternion(bodyOrientation);
+        const heading = Math.atan2(-tmp.fwd.x, -tmp.fwd.z);
+        // yaw rate: engine field if present, else heading derivative
+        let yawRate;
+        if (Number.isFinite(st.yawRate)) yawRate = st.yawRate;
+        else {
+          if (!snap && prevHeading != null && dtRaw > 0) {
+            const raw = clampN(wrapPi(heading - prevHeading) / dtRaw, -3, 3);
+            yawRateEst += (raw - yawRateEst) * (1 - Math.exp(-dt * 10));
+          }
+          yawRate = yawRateEst;
+        }
+        prevHeading = heading;
+        // car velocity estimate (for smoke drift-back)
+        if (!snap && dtRaw > 0) {
+          const k = 1 - Math.exp(-dt * 8);
+          carVel.x += ((target.x - prevTarget.x) / dtRaw - carVel.x) * k;
+          carVel.y += ((target.y - prevTarget.y) / dtRaw - carVel.y) * k;
+          carVel.z += ((target.z - prevTarget.z) / dtRaw - carVel.z) * k;
+        }
+        prevTarget.copy(target);
+
+        // --- visual car interpolation: critically damped spring toward
+        // physics state (small lag softens low-fps judder); y stays direct
+        // for ground contact.
+        if (snap) {
+          carVis.copy(target); carVisVel.set(0, 0, 0);
+          carQuat.copy(bodyOrientation); carAngVel.set(0, 0, 0);
+          carVel.set(0, 0, 0); yawRateEst = 0;
+          rollSm = pitchSm = rollVel = pitchVel = 0;
+          prevSpeed = speed; accelSm = 0;
+          clearFx();
+        } else {
+          let r = springFF(carVis.x, carVisVel.x, target.x, carVel.x, 1, 18, dt); carVis.x = r.v; carVisVel.x = r.vel;
+          r = springFF(carVis.z, carVisVel.z, target.z, carVel.z, 1, 18, dt); carVis.z = r.v; carVisVel.z = r.vel;
+          carVis.y = target.y; carVisVel.y = 0;
+          // quaternion PD spring (critically damped, substepped at low fps)
+          const omega = 15, steps = dt > 0.02 ? 2 : 1, h = dt / steps;
+          for (let i = 0; i < steps; i++) {
+            tmp.qErr.copy(bodyOrientation).multiply(tmp.qInv.copy(carQuat).invert());
+            if (tmp.qErr.w < 0) { tmp.qErr.x *= -1; tmp.qErr.y *= -1; tmp.qErr.z *= -1; tmp.qErr.w *= -1; }
+            const w = clampN(tmp.qErr.w, -1, 1), s = Math.sqrt(Math.max(0, 1 - w * w));
+            const angle = 2 * Math.acos(w);
+            if (s < 1e-4) tmp.err.set(tmp.qErr.x * 2, tmp.qErr.y * 2, tmp.qErr.z * 2);
+            else tmp.err.set(tmp.qErr.x / s * angle, tmp.qErr.y / s * angle, tmp.qErr.z / s * angle);
+            carAngVel.addScaledVector(tmp.err, omega * omega * h)
+              .addScaledVector(carAngVel, -2 * omega * h);
+            const av = carAngVel.length();
+            if (av > 1e-5) {
+              tmp.qDq.setFromAxisAngle(tmp.err.copy(carAngVel).multiplyScalar(1 / av), av * h);
+              carQuat.premultiply(tmp.qDq).normalize();
+            }
+          }
+          // --- body roll / pitch overlay
+          const rollT = clampN(-yawRate * speed * 0.0045, -0.06, 0.06);
+          if (prevSpeed != null && dtRaw > 0) {
+            const rawAccel = clampN((speed - prevSpeed) / dtRaw, -12, 12);
+            accelSm += (rawAccel - accelSm) * (1 - Math.exp(-dt * 7));
+          }
+          prevSpeed = speed;
+          const pitchT = clampN(accelSm * 0.006, -0.04, 0.04);
+          r = spring(rollSm, rollVel, rollT, 7, dt); rollSm = r.v; rollVel = r.vel;
+          r = spring(pitchSm, pitchVel, pitchT, 6, dt); pitchSm = r.v; pitchVel = r.vel;
+        }
+        root.position.copy(carVis);
+        root.position.y = target.y + Math.abs(rollSm) * 0.3;
+        tmp.qOverlay.setFromEuler(tmp.euler.set(pitchSm, 0, rollSm));
+        root.quaternion.copy(carQuat).multiply(tmp.qOverlay);
         root.visible = true;
         for (const w of wheels) {
           w.spinner.rotation.x = spin;
           if (w.front) w.pivot.rotation.y = -(st.delta || 0);
         }
         if (tailMat) tailMat.emissiveIntensity = 0.35 + 2.4 * Math.min(1, st.brake || 0);
-        // Smoothed yaw-only chase: lag behind heading so drift angle reads.
-        const fwd = new T.Vector3(0, 0, -1).applyQuaternion(bodyOrientation);
-        const yaw = Math.atan2(-fwd.x, -fwd.z);
-        if (smoothYaw == null || dt === 0 && !smoothPos) smoothYaw = yaw;
-        let dy = yaw - smoothYaw;
-        while (dy > Math.PI) dy -= 2 * Math.PI;
-        while (dy < -Math.PI) dy += 2 * Math.PI;
-        smoothYaw += dy * (dt > 0 ? 1 - Math.exp(-dt * 3.2) : 1);
-        const back = new T.Vector3(Math.sin(smoothYaw), 0, Math.cos(smoothYaw));
-        const dist = 7.2 + Math.min(2.2, Math.abs(st.speed || 0) * 0.045);
-        const desired = carPos.clone().addScaledVector(back, dist).add(new T.Vector3(0, 2.6, 0));
-        if (!smoothPos) smoothPos = desired.clone();
-        else if (dt > 0) smoothPos.lerp(desired, 1 - Math.exp(-dt * 5));
-        else smoothPos.copy(desired);
-        wc.position.copy(smoothPos);
-        const look = carPos.clone().addScaledVector(back, -6).add(new T.Vector3(0, 1.0, 0));
-        wc.lookAt(look);
-        wc.fov = Math.min(78, wc.fov * (1 + 0.07 * Math.min(1, Math.abs(st.speed || 0) / 40)));
-        wc.updateProjectionMatrix();
+        root.updateMatrixWorld();
+
+        // --- chase camera: yaw spring lagging heading, pulled toward the
+        // velocity side in drift (target yaw = heading - beta*0.55) so the
+        // car's side shows; distance 5.8 m pulling back to 7.5 m with
+        // speed, height 1.85 m; position/look/FOV all critically damped.
+        const yawT = heading - beta * 0.55;
+        if (snap) { camYaw = yawT; camYawVel = 0; }
+        else {
+          const omega = Math.abs(beta) > 0.18 ? 2.6 : 3.4;
+          const exp = Math.exp(-omega * dt);
+          // partial FF (0.85): steady extra lag -2*0.15*yawRate/omega
+          const eP = -2 * 0.15 * yawRate / omega;
+          const d0 = wrapPi(camYaw - (yawT - yawRate * dt)) - eP;
+          const dVel = camYawVel - yawRate;
+          const temp = (dVel + omega * d0) * dt;
+          camYawVel = yawRate + (dVel - omega * temp) * exp;
+          camYaw = yawT + eP + (d0 + temp) * exp;
+        }
+        tmp.back.set(Math.sin(camYaw), 0, Math.cos(camYaw));
+        tmp.fwd.set(-Math.sin(heading), 0, -Math.cos(heading));
+        tmp.right.set(Math.cos(heading), 0, -Math.sin(heading));
+        const dist = 5.8 + 1.7 * clampN(absSpeed / 34, 0, 1);
+        tmp.desired.copy(carVis).addScaledVector(tmp.back, dist);
+        tmp.desired.y = target.y + 1.85;
+        // desired-point velocity: car velocity + rotation of the back offset
+        tmp.desiredVel.copy(carVel);
+        tmp.desiredVel.x += Math.cos(camYaw) * camYawVel * dist;
+        tmp.desiredVel.z += -Math.sin(camYaw) * camYawVel * dist;
+        // look ahead into the bend: ahead along heading, offset toward turn
+        const ahead = 6.5 + Math.min(3, absSpeed * 0.08);
+        const side = clampN(-yawRate * 2.0, -2.6, 2.6);
+        tmp.lookT.copy(carVis).addScaledVector(tmp.fwd, ahead).addScaledVector(tmp.right, side);
+        tmp.lookT.y = target.y + 1.0;
+        tmp.lookVelV.copy(carVel)
+          .addScaledVector(tmp.right, -ahead * yawRate)
+          .addScaledVector(tmp.fwd, side * yawRate);
+        const fovT = 62 + 10 * clampN(absSpeed / 38, 0, 1);
+        if (snap) {
+          camPos.copy(tmp.desired); camVel.set(0, 0, 0);
+          lookPos.copy(tmp.lookT); lookVel.set(0, 0, 0);
+          fovCur = fovT; fovVel = 0;
+        } else {
+          springVec(camPos, camVel, tmp.desired, tmp.desiredVel, 0.94, 4.5, 6, dt);
+          springVec(lookPos, lookVel, tmp.lookT, tmp.lookVelV, 1, 6, 6, dt);
+          const r = spring(fovCur, fovVel, fovT, 2.2, dt); fovCur = r.v; fovVel = r.vel;
+        }
+        wc.position.copy(camPos);
+        wc.lookAt(lookPos);
+        wc.fov = fovCur; // absolute from stored base, never compounded
+        if (Math.abs(fovCur - tmp.lastFov) > 0.001) {
+          tmp.lastFov = fovCur;
+          wc.updateProjectionMatrix();
+        }
         wc.updateMatrixWorld();
+
+        // --- smoke / skids at rear wheels (root-local +-0.70, z +1.241)
+        buildFx(T);
+        if (fx) {
+          root.localToWorld(tmp.wheelL.set(-0.70, 0.28, 1.241));
+          root.localToWorld(tmp.wheelR.set(0.70, 0.28, 1.241));
+          fx.sMat.uniforms.uScale.value =
+            window.innerHeight * Math.min(window.devicePixelRatio || 1, 2) * 0.5 /
+            Math.tan(fovCur * Math.PI / 360);
+          updateFx(st, dtRaw, dt, Math.abs(beta) > 0.18 && absSpeed > 6, beta, absSpeed, target.y);
+        }
+        needSnap = false;
       }
     };
     paint();

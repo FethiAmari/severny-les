@@ -376,6 +376,7 @@ export const DRIFT_ASSIST_SRC = `
       if (exiting) yawDes = clamp(yawDes, -0.22, 0.22) - 0.9 * c.beta;
       let aRoadLat = (-side) * spd * turn * 0.55; // centripetal term (no road data)
       let aRoadFwd = 0;
+      let driftKappa = null; // road curvature, set in the road branch for the speed governor
       if (road) {
         // Lane target: steer chooses the line inside the road. Frozen while
         // counter-steering so the exit does not yank the target across.
@@ -389,7 +390,7 @@ export const DRIFT_ASSIST_SRC = `
         const phiDes = Math.atan2(dx, ds); // desired travel direction
         const ePhi = wrap(phiDes - road.phiVel);
         // Curvature feedforward from slope change over the lookahead.
-        const kappa = (rd.kA - rd.k) / Math.max(rd.look, 1) / Math.pow(1 + rd.k * rd.k, 1.5);
+        const kappa = driftKappa = (rd.kA - rd.k) / Math.max(rd.look, 1) / Math.pow(1 + rd.k * rd.k, 1.5);
         const ff = clamp(spd * kappa, -0.8, 0.8);
         // Body heading target: nose angled by slip target from travel direction.
         const bodyDes = phiDes - betaT;
@@ -419,11 +420,14 @@ export const DRIFT_ASSIST_SRC = `
       // push forward hard enough that the drift does not bog down to exit speed.
       const sustain = exiting ? 0.6 * inp.gas
         : 2.6 * inp.gas + (inp.hand > 0.12 ? 1.9 : 0) + Math.max(0, 13 - spd) * 0.16;
-      // Speed governor: sustain the drift, but cap ~76-86 km/h (tighter with
-      // more steer) and gently auto-brake a too-fast entry instead of
+      // Speed governor: sustain the drift, but cap 40-55 km/h by road
+      // curvature ahead (tighter bend = slower; steer-based fallback with
+      // no road data) and gently auto-brake a too-fast entry instead of
       // pushing wide into the trees.
-      const capSpd = 24 - 3 * Math.max(0, steerInto);
-      const governed = exiting ? sustain : Math.min(sustain, clamp((capSpd - spd) * 0.35, -2.2, sustain));
+      const capSpd = driftKappa !== null
+        ? clamp(15.3 - Math.abs(driftKappa) * 190, 11.1, 15.3)
+        : clamp(15.3 - 3.8 * Math.max(0, steerInto), 11.5, 15.3);
+      const governed = exiting ? sustain : Math.min(sustain, clamp((capSpd - spd) * 0.35, -3.0, sustain));
       out.F = mass * (governed + aRoadFwd) * st.blend;
       out.turn = turn; out.capSpd = capSpd;
       out.blend = st.blend;
@@ -567,11 +571,25 @@ export function applyLalla(htmlInput, { log = true } = {}) {
     "      const __look = driveClamp(spd * 1.2, 15, 45), __sA = c.s + __look, __kA = roadSlope(__sA), __nA = 1 / Math.hypot(1, __kA);\n" +
     "      const __da = lallaDriftAssist(c, { raw, gas: c.gas, hand: c.hand, brake: c.brake, spd, reverse, crashing: c.crashing, on: window.__lallaDriftAssistOn !== false, road: { off: c.x - roadX(c.s), k: roadSlope(c.s), kA: __kA, dx: roadX(__sA) - c.x, ds: __look, nx: __nA, ns: -__kA * __nA, look: __look, half: 4.86 } }, h2);\n" +
     "      M += __da.M; L += __da.L; F += __da.F;\n" +
+    // Hold gear 2 while the assist is active (Off => __da.active false => exact).
+    // Direct set mirroring selectDrive: nextGear must be 2, not 0 (0 = neutral;
+    // forwardGears assigns c.gear = c.nextGear mid-shift). gear !== 2 (not just
+    // > 2) because the auto box downshifts 2->1 below ~11.3 m/s, inside the
+    // 11.1 m/s governor floor; refreshed c.wait blocks forwardGears shifting.
+    "      if (__da.active && !reverse && c.gear > 0) { if (c.gear !== 2) { c.gear = c.fromGear = c.nextGear = 2; c.shift = -1; c.manualDownshift = false; } c.wait = max(c.wait, 0.3); }\n" +
     "      if (__da.blend > 0) c.delta += (driveClamp(c.beta * 0.95, -0.62, 0.62) - c.delta) * min(1, __da.blend * 0.85);\n" +
     "      window.__lallaDriftActive = __da.active;\n");
   replaceWinter("drift assist fn",
     "    function stepCar(c, input, h2) {\n",
     DRIFT_ASSIST_SRC + "    function stepCar(c, input, h2) {\n");
+  // Analog sliders (window.__lallaAnalog {steer,gas,brake,hand,active}, set by
+  // lalla-world.js) merged into the engine input. Anchor occurs twice (older +
+  // winter engine); replaceWinter patches the winter copy only. Inactive =>
+  // every term reduces to the original keyboard/gamepad expression.
+  replaceWinter("analog input merge",
+    "        return { steer: k || a, digital: !!k || !gp && !touchLayout?.steering, throttle: max(gas, held, readyGas ? 0.88 : 0), brake: max(brake, key(\"KeyS\", \"ArrowDown\")), handbrake: max(hand, +keys.has(\"Space\")), assist: assisted };\n",
+    "        const __an = window.__lallaAnalog, __anOn = !!(__an && __an.active);\n" +
+    "        return { steer: k || (__anOn ? __an.steer || 0 : 0) || a, digital: __anOn ? false : !!k || !gp && !touchLayout?.steering, throttle: max(gas, held, readyGas ? 0.88 : 0, __anOn ? __an.gas || 0 : 0), brake: max(brake, key(\"KeyS\", \"ArrowDown\"), __anOn ? __an.brake || 0 : 0), handbrake: max(hand, +keys.has(\"Space\"), __anOn ? __an.hand || 0 : 0), assist: assisted };\n");
   replaceWinter("steering lock",
     "      const low = smoothEdge(0.5, 7, spd), maxLock = 0.066 + 0.497 / (1 + 0.012 * spd * spd);\n",
     "      const low = smoothEdge(0.5, 7, spd), maxLock = 0.08 + 0.52 / (1 + 0.010 * spd * spd);\n");

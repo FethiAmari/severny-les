@@ -84,12 +84,12 @@ check("toggle OFF = zero assist", !off.activeSeen && off.maxBeta < 0.01, JSON.st
   let fo = null;
   for (let t = 0; t < 1; t += 1 / 240)
     fo = lallaDriftAssist(fast, { raw: 1, gas: 1, hand: 1, brake: 0, spd: 27, reverse: false, crashing: false, on: true }, 1 / 240);
-  check("governor auto-brakes 97km/h entry", fo.F < 0 && fo.capSpd <= 21.5, "F " + Math.round(fo.F) + " cap " + (fo.capSpd * 3.6).toFixed(0) + "km/h");
+  check("governor auto-brakes 97km/h entry", fo.F < 0 && fo.capSpd >= 11.1 && fo.capSpd <= 15.3, "F " + Math.round(fo.F) + " cap " + (fo.capSpd * 3.6).toFixed(0) + "km/h");
   const slow = { beta: -0.6, yawRate: 0.7 };
   let so = null;
   for (let t = 0; t < 1; t += 1 / 240)
-    so = lallaDriftAssist(slow, { raw: 1, gas: 1, hand: 1, brake: 0, spd: 15, reverse: false, crashing: false, on: true }, 1 / 240);
-  check("governor sustains at 54km/h", so.F > 0, "F " + Math.round(so.F));
+    so = lallaDriftAssist(slow, { raw: 1, gas: 1, hand: 1, brake: 0, spd: 11, reverse: false, crashing: false, on: true }, 1 / 240);
+  check("governor sustains at 40km/h", so.F > 0, "F " + Math.round(so.F));
 }
 // Road-following: real Lalla centreline, plant integrates position along
 // velocity direction phi = body + beta; beta/yaw plant as above.
