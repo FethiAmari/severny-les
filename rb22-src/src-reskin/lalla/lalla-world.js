@@ -424,7 +424,7 @@
   // download nothing. Toggle: key C or CAM button. Choice persisted.
   window.__lallaChaseOn = false;
   (function chaseCam() {
-    let mode = "cockpit";
+    let mode = "cockpit"; let carLights = null, contact = null;
     try { if (localStorage.getItem("lalla.camera") === "chase") mode = "chase"; } catch (e) {}
     let env = null, root = null, wheels = [], tailMat = null;
     let loading = false, loaded = false, failed = false;
@@ -433,7 +433,7 @@
     // All temps preallocated on first pose: no per-frame allocation.
     let tmp = null, fx = null, needSnap = true;
     let camPos = null, camVel = null, camYaw = 0, camYawVel = 0;
-    let lookPos = null, lookVel = null, fovCur = 62, fovVel = 0;
+    let lookPos = null, lookVel = null, fovCur = 60, fovVel = 0;
     let carVis = null, carVisVel = null, carQuat = null, carAngVel = null;
     let prevHeading = null, yawRateEst = 0, prevSpeed = null, accelSm = 0;
     let rollSm = 0, rollVel = 0, pitchSm = 0, pitchVel = 0;
@@ -450,7 +450,7 @@
       btn.style.width = "auto"; btn.style.padding = "0 14px"; btn.style.borderRadius = "999px";
       btn.setAttribute("aria-pressed", mode === "chase" ? "true" : "false");
       window.__lallaChaseOn = mode === "chase" && loaded;
-      if (root) root.visible = window.__lallaChaseOn;
+      if (root) root.visible = window.__lallaChaseOn; if (contact) contact.visible = window.__lallaChaseOn;
       if (fx && !window.__lallaChaseOn) { fx.smoke.visible = false; fx.skid.visible = false; }
     };
     function banner(msg) {
@@ -464,10 +464,21 @@
       const inner = gltf.scene;
       inner.rotation.y = Math.PI; // model nose is +z, engine forward is -z
       root.add(inner);
-      const hemi = new T.HemisphereLight(0xbfd4e6, 0x4a3a28, 1.15);
-      const sun = new T.DirectionalLight(0xffd9a8, 2.2);
-      sun.position.set(-6, 8, -4);
-      root.add(hemi, sun, sun.target);
+      const hemi = new T.HemisphereLight(0xffe3c0, 0x3d3226, 0.95);
+      const sun = new T.DirectionalLight(0xffc98a, 2.8);
+      const rim = new T.DirectionalLight(0x9fc4e8, 1.1);
+      carLights = { hemi, sun, rim };
+      env.scene.add(hemi, sun, sun.target, rim, rim.target);
+      // Soft contact shadow blob under car (engine has no shadow maps here).
+      const sc = document.createElement("canvas"); sc.width = sc.height = 128;
+      const sg = sc.getContext("2d");
+      const sgrad = sg.createRadialGradient(64, 64, 8, 64, 64, 62);
+      sgrad.addColorStop(0, "rgba(0,0,0,0.55)"); sgrad.addColorStop(0.7, "rgba(0,0,0,0.28)"); sgrad.addColorStop(1, "rgba(0,0,0,0)");
+      sg.fillStyle = sgrad; sg.fillRect(0, 0, 128, 128);
+      contact = new T.Mesh(new T.PlaneGeometry(2.6, 5.2),
+        new T.MeshBasicMaterial({ map: new T.CanvasTexture(sc), transparent: true, depthWrite: false, fog: false }));
+      contact.rotation.x = -Math.PI / 2; contact.renderOrder = 3; contact.visible = false;
+      env.scene.add(contact);
       inner.updateMatrixWorld(true);
       // Wheel corner groups (rim/tire/disc/caliper per corner, centres
       // x=+-0.70, y=0.311, z=+1.350 front / -1.241 rear in model space).
@@ -497,6 +508,15 @@
         if (o.isMesh) {
           o.frustumCulled = false;
           const m = o.material;
+          if (m) {
+            m.fog = false; // no fog wash on the hero car
+            if ("envMapIntensity" in m) m.envMapIntensity = 1.25;
+            if ("roughness" in m && !/TIRE/.test(o.name || "")) m.roughness = Math.min(m.roughness ?? 0.5, 0.42);
+            if ("metalness" in m) m.metalness = Math.min(m.metalness ?? 0, 0.35);
+            if ("clearcoat" in m) { m.clearcoat = 0.7; m.clearcoatRoughness = 0.25; }
+            if (m.color && /TIRE/.test(o.name || "")) m.color.multiplyScalar(0.55);
+            m.needsUpdate = true;
+          }
           if (m && /TAILLIGHT/.test(m.name || "")) tailMat = m;
           if (m && /WINDOWS|LENS/.test(m.name || "")) { m.transparent = true; m.opacity = 0.55; }
         }
@@ -866,6 +886,17 @@
         tmp.qOverlay.setFromEuler(tmp.euler.set(pitchSm, 0, rollSm));
         root.quaternion.copy(carQuat).multiply(tmp.qOverlay);
         root.visible = true;
+        if (carLights) {
+          carLights.sun.position.set(carVis.x - 18, target.y + 22, carVis.z - 10);
+          carLights.sun.target.position.copy(carVis);
+          carLights.rim.position.set(carVis.x + 14, target.y + 9, carVis.z + 16);
+          carLights.rim.target.position.copy(carVis);
+        }
+        if (contact) {
+          contact.visible = true;
+          contact.position.set(carVis.x, target.y + 0.03, carVis.z);
+          contact.rotation.z = heading;
+        }
         for (const w of wheels) {
           w.spinner.rotation.x = spin;
           if (w.front) w.pivot.rotation.y = -(st.delta || 0);
@@ -877,10 +908,10 @@
         // velocity side in drift (target yaw = heading - beta*0.55) so the
         // car's side shows; distance 5.8 m pulling back to 7.5 m with
         // speed, height 1.85 m; position/look/FOV all critically damped.
-        const yawT = heading - beta * 0.55;
+        const yawT = heading - beta * 0.72;
         if (snap) { camYaw = yawT; camYawVel = 0; }
         else {
-          const omega = Math.abs(beta) > 0.18 ? 2.6 : 3.4;
+          const omega = Math.abs(beta) > 0.18 ? 2.1 : 3.2;
           const exp = Math.exp(-omega * dt);
           // partial FF (0.85): steady extra lag -2*0.15*yawRate/omega
           const eP = -2 * 0.15 * yawRate / omega;
@@ -893,22 +924,22 @@
         tmp.back.set(Math.sin(camYaw), 0, Math.cos(camYaw));
         tmp.fwd.set(-Math.sin(heading), 0, -Math.cos(heading));
         tmp.right.set(Math.cos(heading), 0, -Math.sin(heading));
-        const dist = 5.8 + 1.7 * clampN(absSpeed / 34, 0, 1);
+        const dist = 4.7 + 0.9 * clampN(absSpeed / 34, 0, 1);
         tmp.desired.copy(carVis).addScaledVector(tmp.back, dist);
-        tmp.desired.y = target.y + 1.85;
+        tmp.desired.y = target.y + 1.42;
         // desired-point velocity: car velocity + rotation of the back offset
         tmp.desiredVel.copy(carVel);
         tmp.desiredVel.x += Math.cos(camYaw) * camYawVel * dist;
         tmp.desiredVel.z += -Math.sin(camYaw) * camYawVel * dist;
         // look ahead into the bend: ahead along heading, offset toward turn
-        const ahead = 6.5 + Math.min(3, absSpeed * 0.08);
+        const ahead = 4.2 + Math.min(2.2, absSpeed * 0.06);
         const side = clampN(-yawRate * 2.0, -2.6, 2.6);
         tmp.lookT.copy(carVis).addScaledVector(tmp.fwd, ahead).addScaledVector(tmp.right, side);
-        tmp.lookT.y = target.y + 1.0;
+        tmp.lookT.y = target.y + 1.05;
         tmp.lookVelV.copy(carVel)
           .addScaledVector(tmp.right, -ahead * yawRate)
           .addScaledVector(tmp.fwd, side * yawRate);
-        const fovT = 62 + 10 * clampN(absSpeed / 38, 0, 1);
+        const fovT = 60 + 6 * clampN(absSpeed / 38, 0, 1);
         if (snap) {
           camPos.copy(tmp.desired); camVel.set(0, 0, 0);
           lookPos.copy(tmp.lookT); lookVel.set(0, 0, 0);

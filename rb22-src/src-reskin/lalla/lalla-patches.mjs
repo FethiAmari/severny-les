@@ -286,7 +286,7 @@ const LALLA_BLOCK = `      const lalla = window.__lallaState = { lap: 1, laps: $
 export const DRIFT_ASSIST_SRC = `
     function lallaDriftAssist(c, inp, h2) {
       const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
-      const st = c.__lallaDrift || (c.__lallaDrift = { active: false, side: 0, blend: 0, exitT: 0, target: 0, steerSm: 0, lane: 0 });
+      const st = c.__lallaDrift || (c.__lallaDrift = { active: false, side: 0, blend: 0, exitT: 0, target: 0, steerSm: 0, lane: 0, intentT: 0 });
       const out = { M: 0, L: 0, F: 0, blend: 0, active: false, target: 0, turn: 0, capSpd: 0, lane: st.lane || 0, off: 0, wall: 0 };
       const mass = 1445, Iz = 2480;
       const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -324,23 +324,19 @@ export const DRIFT_ASSIST_SRC = `
       const slew = (Math.abs(raw) > Math.abs(st.steerSm) && Math.sign(raw) === Math.sign(st.steerSm || raw) ? 2.2 : 4.0) * h2;
       st.steerSm += clamp(raw - st.steerSm, -slew, slew);
       if (!inp.on || inp.reverse || inp.crashing || spd < 3.5 || inp.brake > 0.55) {
-        st.active = false; st.blend = 0; st.exitT = 0; st.target = 0;
+        st.active = false; st.blend = 0; st.exitT = 0; st.target = 0; st.intentT = 0;
         return out;
       }
       if (!st.active) {
-        // Arcade entry, no pre-slip needed. Keyboard: Space+steer, or full W+full steer.
-        const handEntry = inp.hand > 0.15 && Math.abs(raw) > 0.15 && spd > 5;
-        const powerEntry = inp.gas > 0.85 && Math.abs(raw) > 0.85 && spd > 8;
-        const slideEntry = inp.hand > 0.15 && Math.abs(c.beta) > 0.18 && spd > 5;
-        if (!handEntry && !powerEntry && !slideEntry) {
-          // Normal driving stays free; only edge prevention near the road edge.
-          const aWall = wallAccel(0.55);
-          if (aWall) {
-            const w = normalToCar(aWall);
-            out.L = mass * w.L; out.F = mass * w.F; out.wall = aWall;
-          }
-          return out;
-        }
+        // Explicit entry only, sustained 0.15s: handbrake+clear steer, or
+        // near-full throttle+near-full steer. Normal driving = zero assist
+        // forces (no soft wall either: it made the car slide by itself).
+        const handEntry = inp.hand > 0.5 && Math.abs(raw) > 0.35 && spd > 5.5;
+        const powerEntry = inp.gas > 0.92 && Math.abs(raw) > 0.92 && spd > 8.5;
+        if (!handEntry && !powerEntry) { st.intentT = 0; return out; }
+        st.intentT = (st.intentT || 0) + h2;
+        if (st.intentT < 0.10) return out;
+        st.intentT = 0;
         st.active = true;
         st.side = Math.abs(c.beta) > 0.09 ? Math.sign(c.beta) : -Math.sign(raw);
         st.exitT = 0;
@@ -351,6 +347,7 @@ export const DRIFT_ASSIST_SRC = `
       // Latched while Space/handbrake held: never exits mid-drift.
       // Exit only: handbrake released AND (counter-steer or straighten), or crawl speed.
       const wantExit = spd < 4 ||
+        (inp.hand < 0.12 && inp.gas < 0.45) ||
         (inp.hand < 0.12 && (steerInto < -0.35 || Math.abs(raw) < 0.15));
       st.exitT = wantExit ? st.exitT + h2 : 0;
       const exiting = st.exitT > 0.2;
@@ -364,7 +361,7 @@ export const DRIFT_ASSIST_SRC = `
       let target = 0.62 + 0.14 * Math.max(0, steerInto) + 0.05 * inp.gas - 0.18 * Math.max(0, -steerInto);
       target = clamp(target, 0.52, 0.78);
       // Ramp the angle in/out smoothly instead of snapping to target.
-      target = st.target + clamp(target - st.target, -h2 * 1.5, h2 * 1.5);
+      target = st.target + clamp(target - st.target, -h2 * 1.9, h2 * 1.9);
       if (exiting) target = Math.max(0, st.target - h2 * 1.8);
       st.target = target;
       const betaT = side * target;
@@ -552,10 +549,10 @@ export function applyLalla(htmlInput, { log = true } = {}) {
   }
 
   // ------------------------------------------------------------------ (d) easy road physics (dry, controlled drift, 6 gears, ~160 km/h)
-  // Front mu 1.05, rear 0.85: grippy, rear slides only on handbrake/throttle; lock 0.85.
+  // Front mu 1.05, rear 0.97: grippy, rear slides only on handbrake/throttle; lock 0.85.
   replaceWinter("mu road",
     "        const mu = (0.583 + 0.026 * rut + 0.019 * sin(ws * 0.131) + 9e-3 * sin(ws * 0.333 + off) - 0.157 * loose) * (front ? 1 : 1.034);\n",
-    "        const mu = (1.05 + 0.02 * rut - 0.55 * loose) * (front ? 1 : 0.81);\n");
+    "        const mu = (1.05 + 0.02 * rut - 0.55 * loose) * (front ? 1 : 0.92);\n");
   replaceWinter("brake demand",
     "        const brakeDemand = c.brake * (front ? 0.32 : 0.18) * mass * 7.7;\n",
     "        const brakeDemand = c.brake * (front ? 0.32 : 0.18) * mass * 10;\n");

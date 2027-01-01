@@ -160,10 +160,37 @@ check("toggle OFF = zero assist", !off.activeSeen && off.maxBeta < 0.01, JSON.st
     check("normal driving centre = no force", oMid.L === 0 && oMid.F === 0 && oMid.M === 0, JSON.stringify(oMid));
     const edge = { beta: 0, yawRate: 0, s: 170, x: roadX(170) + 4.2, body: Math.atan(roadSlope(170)) + 0.3 };
     const oEdge = lallaDriftAssist(edge, { raw: 0, gas: 1, hand: 0, brake: 0, spd: 15, reverse: false, crashing: false, on: true, road: roadInp(edge, 15) }, 1 / 240);
-    check("edge prevention pushes inward", oEdge.wall < 0 && oEdge.L < 0, "wall " + oEdge.wall.toFixed(2));
+    check("normal driving at edge = zero (no self-slide)", oEdge.L === 0 && oEdge.F === 0 && oEdge.M === 0, JSON.stringify(oEdge));
     const oOff = lallaDriftAssist(edge, { raw: 1, gas: 1, hand: 1, brake: 0, spd: 15, reverse: false, crashing: false, on: false, road: roadInp(edge, 15) }, 1 / 240);
     check("toggle OFF with road = zero", oOff.L === 0 && oOff.F === 0 && oOff.M === 0, JSON.stringify(oOff));
   }
+}
+
+// No self-slide: straight no-input, gentle bend, brief tap, partial inputs.
+{
+  const cases = [
+    ["straight no input", { raw: 0, gas: 0, hand: 0 }],
+    ["gentle bend gas+partial steer", { raw: 0.4, gas: 0.7, hand: 0 }],
+    ["full gas partial steer", { raw: 0.6, gas: 1, hand: 0 }],
+    ["handbrake no steer", { raw: 0, gas: 0.5, hand: 1 }],
+    ["handbrake small steer", { raw: 0.2, gas: 0.5, hand: 1 }],
+  ];
+  for (const [name, inp] of cases) {
+    const c = { beta: 0, yawRate: 0 }; let any = false;
+    for (let t = 0; t < 3; t += 1 / 240) {
+      const o = lallaDriftAssist(c, { ...inp, brake: 0, spd: 15, reverse: false, crashing: false, on: true }, 1 / 240);
+      if (o.M || o.L || o.F || o.active) any = true;
+    }
+    check("no self-slide: " + name, !any, "");
+  }
+  // Brief 0.08s tap must not enter; sustained does (covered above).
+  const c = { beta: 0, yawRate: 0 }; let any = false;
+  for (let t = 0; t < 1; t += 1 / 240) {
+    const inp = t < 0.08 ? { raw: 1, gas: 1, hand: 1 } : { raw: 0, gas: 0, hand: 0 };
+    const o = lallaDriftAssist(c, { ...inp, brake: 0, spd: 15, reverse: false, crashing: false, on: true }, 1 / 240);
+    if (o.active) any = true;
+  }
+  check("brief tap does not enter drift", !any, "");
 }
 console.log(fails ? fails + " FAILURES" : "ALL PASS");
 process.exit(fails ? 1 : 0);
