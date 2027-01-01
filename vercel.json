@@ -1,0 +1,1 @@
+{"$schema":"https://openapi.vercel.sh/vercel.json","buildCommand":"cd rb22-src && npm run build && npm run build:monza && npm run build:lalla","framework":null,"installCommand":"echo 'no dependencies needed for source builds'","outputDirectory":"."}
